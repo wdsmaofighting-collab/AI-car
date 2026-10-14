@@ -1,0 +1,128 @@
+{
+  "meta": {
+    "source": "懂车帝销量排行接口（零售量）",
+    "endpoint": "https://www.dongchedi.com/motor/pc/car/rank_data",
+    "note": "数据全部来自懂车帝，脚本不编造任何数字。级别(轿车/SUV/MPV×大小)与燃油维度需抓登录页接口后启用（见 README）。"
+  },
+  "维度取值说明": {
+    "time": "month=单月YYYYMM / half_year=近半年 / year=近一年 / ytd=年初至今(程序逐月求和)",
+    "energy": "all=全部 / pure_ev=纯电 / phev=插混 / erev=增程",
+    "price_band": "0-5 / 5-10 / 10-15 / 15-20 / 20-30 / 30+ （万元，客户端按价格区间切片）",
+    "brand_id": "品牌ID，需查 config/brand_ids.json"
+  },
+  "templates": [
+    {
+      "id": "T01",
+      "name": "月度纯电榜",
+      "kind": "纯电动车型",
+      "params": {"time": "month", "energy": "pure_ev", "count": 12},
+      "style": "bars",
+      "subtitle": "懂车帝 · 单月零售量",
+      "status": "ready"
+    },
+    {
+      "id": "T02",
+      "name": "月度插混榜",
+      "kind": "插混车型",
+      "params": {"time": "month", "energy": "phev", "count": 12},
+      "style": "bars",
+      "status": "ready"
+    },
+    {
+      "id": "T03",
+      "name": "月度增程榜",
+      "kind": "增程车型",
+      "params": {"time": "month", "energy": "erev", "count": 10},
+      "style": "bars",
+      "status": "ready"
+    },
+    {
+      "id": "T04",
+      "name": "月度全品类榜",
+      "kind": "全车型",
+      "params": {"time": "month", "energy": "all", "count": 15},
+      "style": "bars",
+      "status": "ready"
+    },
+    {
+      "id": "T05",
+      "name": "年度纯电榜",
+      "kind": "纯电动车型",
+      "params": {"time": "year", "energy": "pure_ev", "count": 20},
+      "style": "bars",
+      "status": "ready"
+    },
+    {
+      "id": "T06",
+      "name": "年初至今总榜",
+      "kind": "全车型",
+      "params": {"time": "ytd", "energy": "all", "count": 20},
+      "style": "table",
+      "status": "ready"
+    },
+    {
+      "id": "T07",
+      "name": "10-15万纯电榜",
+      "kind": "纯电(10-15万)",
+      "params": {"time": "month", "energy": "pure_ev", "count": 12, "price_band": "10-15"},
+      "style": "bars",
+      "status": "ready"
+    },
+    {
+      "id": "T08",
+      "name": "15-20万纯电榜",
+      "kind": "纯电(15-20万)",
+      "params": {"time": "month", "energy": "pure_ev", "count": 12, "price_band": "15-20"},
+      "style": "bars",
+      "status": "ready"
+    },
+    {
+      "id": "T09",
+      "name": "比亚迪战报",
+      "kind": "比亚迪(单月)",
+      "params": {"time": "month", "energy": "all", "count": 12, "brand_id": 16},
+      "style": "table",
+      "status": "ready"
+    },
+    {
+      "id": "T10",
+      "name": "月度SUV榜",
+      "kind": "SUV",
+      "params": {"time": "month", "energy": "all", "count": 15, "level": "SUV"},
+      "style": "bars",
+      "status": "pending"
+    },
+    {
+      "id": "T11",
+      "name": "月度轿车榜",
+      "kind": "轿车",
+      "params": {"time": "month", "energy": "all", "count": 15, "level": "CAR"},
+      "style": "bars",
+      "status": "pending"
+    },
+    {
+      "id": "T12",
+      "name": "月度燃油榜",
+      "kind": "燃油车",
+      "params": {"time": "month", "energy": "fuel", "count": 15},
+      "style": "bars",
+      "status": "ready"
+    },
+    {
+      "id": "T13",
+      "name": "月度黑马榜",
+      "kind": "名次飙升车型",
+      "params": {"time": "month", "energy": "all", "count": 10, "sort": "climb"},
+      "style": "bars",
+      "status": "ready"
+    },
+    {
+      "id": "T14",
+      "name": "新能源vs燃油对比",
+      "kind": "新能源 vs 燃油",
+      "params": {"time": "month", "energy": "compare", "count": 5},
+      "style": "compare",
+      "status": "ready"
+    }
+  ]
+}

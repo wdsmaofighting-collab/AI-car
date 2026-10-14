@@ -1,0 +1,31 @@
+# macOS 系统文件
+.DS_Store
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 周交付物（数据/图片/视频/发布物料快照，按周重建）
+流水线/周交付物/
+
+# 图片生成产物与缓存
+流水线/02_图片生成/output/
+流水线/02_图片生成/weeks/*/images/
+流水线/02_图片生成/assets/
+
+# 成片视频
+流水线/03_剪映成片/*.mp4
+流水线/03_剪映成片/*.mov
+
+# 通用媒体产物
+*.mp4
+*.mov
+
+# jianying-editor 演示素材与运行缓存
+jianying-editor/assets/
+**/__jycache__/
+**/cloud_cache/
+
+# 示例与本地工作目录
+示例/
+.workbuddy/
