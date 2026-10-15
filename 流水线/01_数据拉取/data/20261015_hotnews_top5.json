@@ -1,0 +1,53 @@
+{
+  "source": "https://www.dongchedi.com/",
+  "fetched_at": "2026-10-15 08:39:52",
+  "note": "数据来自懂车帝首页资讯流（编辑精选），按热点定义评分，未做任何编造",
+  "rule": "评分=品牌(0-3)+事件词(0-4)+位置(0-2)+时效(1)，≥6分入候选池",
+  "items": [
+    {
+      "title": "比亚迪大汉EV上市",
+      "brief": "比亚迪大汉EV上市",
+      "url": "",
+      "image": "",
+      "score": 8.5,
+      "tag": "发布",
+      "brand": "比亚迪"
+    },
+    {
+      "title": "捷豹Type 01正式亮相",
+      "brief": "捷豹Type 01正式亮相",
+      "url": "https://www.dongchedi.com/article/7693797150858461720",
+      "image": "//p3.dcarimg.com/img/tos-cn-i-dcdx/13c442fc750c4228b605e9fa27d4de2e~624x0.image",
+      "score": 8.0,
+      "tag": "发布",
+      "brand": "捷豹"
+    },
+    {
+      "title": "上汽大众ID. ERA 8X正式上市",
+      "brief": "上汽大众ID. ERA 8X正式上市",
+      "url": "",
+      "image": "",
+      "score": 8.0,
+      "tag": "发布",
+      "brand": "大众"
+    },
+    {
+      "title": "红旗天工07正式上市",
+      "brief": "红旗天工07正式上市",
+      "url": "",
+      "image": "",
+      "score": 6.5,
+      "tag": "发布",
+      "brand": "红旗"
+    },
+    {
+      "title": "开着蔚来ET5T全程智驾",
+      "brief": "开着蔚来ET5T全程智驾",
+      "url": "",
+      "image": "",
+      "score": 6,
+      "tag": "技术",
+      "brand": "蔚来"
+    }
+  ]
+}
