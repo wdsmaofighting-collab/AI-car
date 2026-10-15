@@ -69,6 +69,20 @@ def download_img(tag, url):
     return p if os.path.exists(p) and os.path.getsize(p) > 2000 else ""
 
 
+def load_series_data(series_id):
+    """读取懂车帝车型页数据（data/series_<id>.json，浏览器抓取沉淀），合并到卡片"""
+    if not series_id:
+        return None
+    p = os.path.join(ROOT, "..", "01_数据拉取", "data", f"series_{series_id}.json")
+    p = os.path.abspath(p)
+    if not os.path.exists(p):
+        return None
+    try:
+        return json.load(open(p, encoding="utf-8"))
+    except Exception:
+        return None
+
+
 def fmt_price(mn, mx):
     if not mn or not mx:
         return ""
@@ -98,15 +112,36 @@ def render(html, png, height=1440):
 
 # ---------- 版式一：单条精装版（车图 + 价格 + 销量 + 标签） ----------
 def build_single(it, title, date_label):
-    img_path = download_img("news_car", it.get("car_image") or it.get("image"))
+    # 合并懂车帝车型页专属数据（若候选带 series_id 且已沉淀系列数据文件）
+    sd = load_series_data(it.get("series_id"))
+    car_img_src = ""
+    if sd and sd.get("image"):
+        p = os.path.join(ROOT, sd["image"])  # series 数据中的 image 为相对 02_图片生成 的路径
+        if os.path.exists(p):
+            car_img_src = p
+    img_path = car_img_src or download_img("news_car", it.get("car_image") or it.get("image"))
     img_tag = f'<img class="car" src="file://{img_path}">' if img_path else '<div class="car car-empty">🚗 新车速递</div>'
 
+    # 价格优先级：车型页专属价 > 榜单反查价
+    mn, mx = None, None
+    if sd and sd.get("price_min"):
+        mn, mx = sd["price_min"], sd.get("price_max")
+    elif it.get("min_price"):
+        mn, mx = it.get("min_price"), it.get("max_price")
+    price = fmt_price(mn, mx)
+
+    # 亮点参数（车型页专属）
+    hl_html = ""
+    if sd and sd.get("highlights"):
+        cells = "".join(f'<div class="hl"><span class="hv">{esc(h)}</span></div>' for h in sd["highlights"])
+        hl_html = f'<div class="hlwrap">{cells}</div>'
+
     chips = []
-    if it.get("brand"):
-        chips.append(f'<span class="chip">{esc(it["brand"])}</span>')
+    brand = (sd or {}).get("brand") or it.get("brand")
+    if brand:
+        chips.append(f'<span class="chip">{esc(brand)}</span>')
     if it.get("tag"):
         chips.append(f'<span class="chip">{esc(it["tag"])}</span>')
-    price = fmt_price(it.get("min_price"), it.get("max_price"))
     if price:
         chips.append(f'<span class="chip price">{esc(price)}</span>')
     sale = fmt_sale(it.get("sale_count"))
@@ -122,14 +157,17 @@ body{{position:relative;width:1080px;min-height:1440px;background:radial-gradien
 .brand small{{color:rgba(255,255,255,.55);font-weight:400;margin-left:10px;font-size:21px}}
 h1{{font-size:58px;line-height:1.3;margin-top:18px;font-weight:800;text-shadow:0 4px 18px rgba(0,0,0,.45)}}
 .date{{margin-top:12px;font-size:22px;color:rgba(255,255,255,.5)}}
-.car{{width:100%;height:600px;object-fit:cover;border-radius:22px;margin-top:34px;box-shadow:0 18px 46px rgba(0,0,0,.5);background:rgba(255,255,255,.06)}}
+.car{{width:100%;height:620px;object-fit:cover;border-radius:22px;margin-top:30px;box-shadow:0 18px 46px rgba(0,0,0,.5);background:rgba(255,255,255,.06)}}
 .car-empty{{display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700;color:rgba(255,255,255,.35);background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}}
-.chips{{display:flex;gap:16px;flex-wrap:wrap;margin-top:30px}}
+.chips{{display:flex;gap:16px;flex-wrap:wrap;margin-top:28px}}
 .chip{{padding:12px 26px;border-radius:999px;background:rgba(255,255,255,.12);font-size:26px;font-weight:600;color:#fff}}
 .chip.price{{background:linear-gradient(135deg,#ffe08a,#f5a623);color:#3a2400}}
 .chip.sale{{background:rgba(124,255,178,.16);color:#7CFFB2}}
 .chip .sub{{font-size:18px;margin-left:6px;opacity:.7}}
-.foot{{margin-top:auto;padding-top:30px;border-top:1px solid rgba(255,255,255,.14);font-size:22px;color:rgba(255,255,255,.55)}}
+.hlwrap{{display:flex;gap:16px;flex-wrap:wrap;margin-top:26px}}
+.hl{{flex:1 1 200px;min-width:0;padding:16px 10px;border-radius:14px;background:rgba(255,255,255,.08);text-align:center;border:1px solid rgba(255,255,255,.1)}}
+.hv{{font-size:26px;font-weight:700;color:#ffd76a;line-height:1.3}}
+.foot{{margin-top:auto;padding-top:28px;border-top:1px solid rgba(255,255,255,.14);font-size:22px;color:rgba(255,255,255,.55)}}
 .foot b{{color:#ffd76a;font-weight:700}}
 </style></head><body>
   <div class="brand">AI评车 <small>说真的还得看真数据</small></div>
@@ -137,7 +175,8 @@ h1{{font-size:58px;line-height:1.3;margin-top:18px;font-weight:800;text-shadow:0
   <div class="date">{date_label} · 懂车帝资讯</div>
   {img_tag}
   <div class="chips">{chips_html}</div>
-  <div class="foot">数据来源：<b>懂车帝</b>（dongchedi.com 资讯流与销量数据）｜关注 AI评车，每天看懂车圈大事</div>
+  {hl_html}
+  <div class="foot">数据来源：<b>懂车帝</b>（dongchedi.com 车型页与销量数据）｜关注 AI评车，每天看懂车圈大事</div>
 </body></html>'''
 
 

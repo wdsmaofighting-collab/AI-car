@@ -183,16 +183,28 @@ def extract_candidates(html):
             img = im.group(1)
         cands.append({"title": alt, "url": url, "image": img, "pos": len(cands)})
 
-    # 2) 卡片标题文本（含事件词即可）
+    # 2) 卡片标题文本（含事件词即可）+ 从卡片容器回找配图
     seen_t = set()
-    for m in re.finditer(r'>([^<>{}]{8,50})<', html):
-        t = m.group(1).strip()
+    card_pat = re.compile(r'<a href="(/ugc/article/\d+|/article/\d+)"[^>]*>(?:(?!</a>).){0,1200}?</a>', re.S)
+    for m in card_pat.finditer(html):
+        card = m.group(0)
+        # 提取卡片标题
+        tm = re.search(r'>([^<>{}]{8,50})<', card)
+        if not tm:
+            continue
+        t = tm.group(1).strip()
         if not re.search(r'[\u4e00-\u9fff]', t) or not re.search(r'上市|发布|亮相|首发|预售|换代|改款|销量|战报|交付|万辆|降价|涨价|召回|停产|智驾|固态|超充|增程|出口|工厂|对比|对标', t):
             continue
         if any(b in t for b in BLACK) or t in seen_t:
             continue
         seen_t.add(t)
-        cands.append({"title": t, "url": "", "image": "", "pos": len(cands)})
+        # 卡片容器内配图（dcarimg 实拍/官方图）
+        img = ""
+        im = re.search(r'<img[^>]*src="(//p\d\.dcarimg\.com/img/[^"]+)"', card)
+        if im:
+            img = im.group(1)
+        url = "https://www.dongchedi.com" + m.group(1) if m.group(1).startswith("/") else m.group(1)
+        cands.append({"title": t, "url": url, "image": img, "pos": len(cands)})
 
     # 3) 首页「热门车型」模块（P1 榜单车动态候选；懂车帝点击热度高的在售车型）
     for m in re.finditer(r'<a target="_blank" href="(/auto/series/\d+)" title="([^"]+)"[^>]*>', html):
@@ -200,8 +212,9 @@ def extract_candidates(html):
         if not nm or nm in seen or DROP_RE.search(nm):
             continue
         seen.add(nm)
+        sid = m.group(1).split("/")[-1] if "/auto/series/" in m.group(1) else ""
         cands.append({"title": f"{nm}（热门车型）", "url": "https://www.dongchedi.com" + href,
-                      "image": "", "pos": len(cands), "hot_model": True})
+                      "image": "", "pos": len(cands), "hot_model": True, "series_id": sid})
 
     return cands
 
@@ -232,6 +245,7 @@ def score_and_pick(cands, top):
             "score": round(total, 1),
             "tag": etag or ("热门车型" if c.get("hot_model") else ("品牌" if bname else "")),
             "brand": bname or "",
+            "series_id": c.get("series_id", ""),
         })
     scored.sort(key=lambda x: -x["score"])
     return scored[:top]
