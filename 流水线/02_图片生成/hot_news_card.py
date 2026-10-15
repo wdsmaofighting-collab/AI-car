@@ -4,18 +4,24 @@
 AI评车流水线 · 阶段2b：热点新闻卡片图生成（与榜单图同视觉体系）
 ================================================================
 用法：
-  python3 hot_news_card.py ../01_数据拉取/data/20261015_hotnews_top6.json [--out output/20261015_热点.png] [--top 5] [--title 今日汽车热点]
+  python3 hot_news_card.py ../01_数据拉取/data/<hotnews>.json [--top 1|3|5] [--out out.png] [--title 标题]
 
-输入：fetch_news.py 产出的 JSON（含 items[].title / url / image）
-输出：1080x1440 竖版 PNG（深紫金风格，与榜单图统一）
-数据：仅使用输入 JSON 中的真实标题，绝不编造
+版式：
+  --top 1  单条「精装版」：事件标题 + 官方车型图（榜单反查真实图）+ 价格区间 + 月销量 + 标签
+           数据全部来自 fetch_news.py 的 JSON（懂车帝真实数据），无图/无价格则自动省略该行
+  --top>1  多条「列表版」：Top N 标题列表
+
 依赖：同 generate.py（本地 Chromium headless 截图）
 """
-import argparse, datetime, json, os, subprocess, sys, glob
+import argparse, datetime, json, os, subprocess, sys, glob, urllib.request
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "output")
+CACHE = os.path.join(ROOT, "assets", "cache")
 os.makedirs(OUT, exist_ok=True)
+os.makedirs(CACHE, exist_ok=True)
+
+UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126.0 Safari/537.36"}
 
 
 def find_chromium():
@@ -43,6 +49,43 @@ def esc(s):
     return (s or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
 
+def download_img(tag, url):
+    """下载配图到本地缓存，返回 file:// 路径（失败返回空）"""
+    if not url:
+        return ""
+    if not url.startswith("http"):
+        url = "https:" + url
+    ext = ".png" if "png" in url else ".jpg"
+    p = os.path.join(CACHE, f"{tag}{ext}")
+    if not os.path.exists(p) or os.path.getsize(p) == 0:
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            data = urllib.request.urlopen(req, timeout=15).read()
+            if len(data) > 2000:
+                with open(p, "wb") as f:
+                    f.write(data)
+        except Exception:
+            return ""
+    return p if os.path.exists(p) and os.path.getsize(p) > 2000 else ""
+
+
+def fmt_price(mn, mx):
+    if not mn or not mx:
+        return ""
+    if mn == mx:
+        return f"{mn}万"
+    return f"{mn}~{mx}万"
+
+
+def fmt_sale(n):
+    n = int(n or 0)
+    if n >= 10000:
+        return f"{n/10000:.1f}万辆"
+    if n > 0:
+        return f"{n:,}辆"
+    return ""
+
+
 def render(html, png, height=1440):
     bin_ = find_chromium()
     if not bin_:
@@ -53,18 +96,63 @@ def render(html, png, height=1440):
                    capture_output=True, timeout=90)
 
 
-def build_page(items, title, date_label):
+# ---------- 版式一：单条精装版（车图 + 价格 + 销量 + 标签） ----------
+def build_single(it, title, date_label):
+    img_path = download_img("news_car", it.get("car_image") or it.get("image"))
+    img_tag = f'<img class="car" src="file://{img_path}">' if img_path else '<div class="car car-empty">🚗 新车速递</div>'
+
+    chips = []
+    if it.get("brand"):
+        chips.append(f'<span class="chip">{esc(it["brand"])}</span>')
+    if it.get("tag"):
+        chips.append(f'<span class="chip">{esc(it["tag"])}</span>')
+    price = fmt_price(it.get("min_price"), it.get("max_price"))
+    if price:
+        chips.append(f'<span class="chip price">{esc(price)}</span>')
+    sale = fmt_sale(it.get("sale_count"))
+    if sale:
+        chips.append(f'<span class="chip sale">{esc(sale)}<span class="sub">月销</span></span>')
+    chips_html = "".join(chips) if chips else '<span class="chip">懂车帝资讯</span>'
+
+    big_title = esc(title) if title else esc(it["brief"])
+    return f'''<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}}
+body{{position:relative;width:1080px;min-height:1440px;background:radial-gradient(130% 100% at 18% 0%,#2e2150 0%,#221843 42%,#120d22 100%);color:#fff;padding:64px 60px 56px;display:flex;flex-direction:column}}
+.brand{{font-size:28px;color:#ffd76a;font-weight:700;letter-spacing:2px}}
+.brand small{{color:rgba(255,255,255,.55);font-weight:400;margin-left:10px;font-size:21px}}
+h1{{font-size:58px;line-height:1.3;margin-top:18px;font-weight:800;text-shadow:0 4px 18px rgba(0,0,0,.45)}}
+.date{{margin-top:12px;font-size:22px;color:rgba(255,255,255,.5)}}
+.car{{width:100%;height:600px;object-fit:cover;border-radius:22px;margin-top:34px;box-shadow:0 18px 46px rgba(0,0,0,.5);background:rgba(255,255,255,.06)}}
+.car-empty{{display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700;color:rgba(255,255,255,.35);background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}}
+.chips{{display:flex;gap:16px;flex-wrap:wrap;margin-top:30px}}
+.chip{{padding:12px 26px;border-radius:999px;background:rgba(255,255,255,.12);font-size:26px;font-weight:600;color:#fff}}
+.chip.price{{background:linear-gradient(135deg,#ffe08a,#f5a623);color:#3a2400}}
+.chip.sale{{background:rgba(124,255,178,.16);color:#7CFFB2}}
+.chip .sub{{font-size:18px;margin-left:6px;opacity:.7}}
+.foot{{margin-top:auto;padding-top:30px;border-top:1px solid rgba(255,255,255,.14);font-size:22px;color:rgba(255,255,255,.55)}}
+.foot b{{color:#ffd76a;font-weight:700}}
+</style></head><body>
+  <div class="brand">AI评车 <small>说真的还得看真数据</small></div>
+  <h1>{big_title}</h1>
+  <div class="date">{date_label} · 懂车帝资讯</div>
+  {img_tag}
+  <div class="chips">{chips_html}</div>
+  <div class="foot">数据来源：<b>懂车帝</b>（dongchedi.com 资讯流与销量数据）｜关注 AI评车，每天看懂车圈大事</div>
+</body></html>'''
+
+
+# ---------- 版式二：多条列表版 ----------
+def build_list(items, title, date_label):
     rows = ""
     for i, it in enumerate(items, 1):
         gold = 'style="background:linear-gradient(135deg,#ffe08a,#f5a623);color:#3a2400"' if i <= 1 else 'style="background:rgba(255,255,255,.12);color:#cbb8ff"'
         rows += f'''<div class="row">
   <div class="rank" {gold}>{i}</div>
-  <div class="txt"><div class="nm">{esc(it["title"])}</div></div>
+  <div class="txt"><div class="nm">{esc(it["brief"] or it["title"])}</div></div>
 </div>'''
     return f'''<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 *{{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}}
 body{{position:relative;width:1080px;min-height:1440px;background:radial-gradient(130% 100% at 18% 0%,#2e2150 0%,#221843 42%,#120d22 100%);color:#fff;padding:70px 60px 60px;display:flex;flex-direction:column}}
-body>*{{position:relative;z-index:1}}
 .brand{{font-size:28px;color:#ffd76a;font-weight:700;letter-spacing:2px}}
 .brand small{{color:rgba(255,255,255,.55);font-weight:400;margin-left:10px;font-size:21px}}
 h1{{font-size:64px;line-height:1.2;margin-top:18px;text-shadow:0 4px 18px rgba(0,0,0,.45)}}
@@ -90,8 +178,8 @@ def main():
     ap = argparse.ArgumentParser(description="热点新闻卡片图生成")
     ap.add_argument("json", help="fetch_news.py 输出的 JSON")
     ap.add_argument("--out", default="", help="PNG 输出路径")
-    ap.add_argument("--top", type=int, default=5, help="最多条数")
-    ap.add_argument("--title", default="今日汽车热点", help="卡片主标题")
+    ap.add_argument("--top", type=int, default=5, help="条数（1=单条精装版）")
+    ap.add_argument("--title", default="", help="卡片主标题（--top 1 时覆盖为事件大标题）")
     args = ap.parse_args()
 
     data = json.load(open(args.json, encoding="utf-8"))
@@ -103,14 +191,22 @@ def main():
     date_label = f"{today.year}年{today.month}月{today.day}日"
     out = args.out or os.path.join(OUT, f"{today.strftime('%Y%m%d')}_热点_top{len(items)}.png")
 
+    if len(items) == 1:
+        html_body = build_single(items[0], args.title, date_label)
+    else:
+        html_body = build_list(items, args.title or "今日汽车热点", date_label)
+
     html_tmp = os.path.join(OUT, "_hot_news_tmp.html")
     with open(html_tmp, "w", encoding="utf-8") as f:
-        f.write(build_page(items, args.title, date_label))
+        f.write(html_body)
     render(html_tmp, out, height=1440)
     os.remove(html_tmp)
-    print(f"✅ 热点卡片已生成: {out}（{len(items)} 条，来源：懂车帝资讯流）")
-    for i, it in enumerate(items, 1):
-        print(f"  {i}. {it['title']}")
+    print(f"✅ 热点卡片已生成: {out}（{len(items)} 条，来源：懂车帝）")
+    for it in items:
+        extra = ""
+        if it.get("match_series"):
+            extra = f" ｜车图+{fmt_price(it.get('min_price'), it.get('max_price'))}+{fmt_sale(it.get('sale_count'))}"
+        print(f"  - {it.get('brief') or it['title']}{extra}")
 
 
 if __name__ == "__main__":

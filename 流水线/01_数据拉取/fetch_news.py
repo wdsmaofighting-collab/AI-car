@@ -33,6 +33,7 @@ UA = {
     "Referer": "https://www.dongchedi.com/",
 }
 HOME_URL = "https://www.dongchedi.com/"
+RANK_API = "https://www.dongchedi.com/motor/pc/car/rank_data"
 
 # 广告/无关标题黑名单（出现即剔除）
 BLACK = ("logo", "副本", "再替换素材", "二手车卖车指南", "卡丁车公开课", "懂车帝", "进圈热聊", "车友进圈")
@@ -103,8 +104,67 @@ def fetch_home():
         return r.read().decode("utf-8", "ignore")
 
 
+def fetch_rank(month, energy=None, count=300):
+    """拉懂车帝销量排行（用于给热点车型补官方图/价格/销量，真实数据）"""
+    p = [f"month={month}", f"count={count}", "rank_data_type=11"]
+    if energy is not None:
+        p.append(f"new_energy_type={energy}")
+    url = RANK_API + "?" + "&".join(p)
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.load(r)["data"]["list"]
+
+
+def load_rank_index():
+    """拉最近月份全能源销量榜，建立 车型名→(image/min_price/max_price/count/rank) 索引"""
+    idx = {}
+    today = datetime.date.today()
+    for back in (1, 2):  # 最近2个月（新车可能本月刚上）
+        m = today.replace(day=1) - datetime.timedelta(days=back * 20)
+        month = f"{m.year}{m.month:02d}"
+        try:
+            rows = fetch_rank(month, None, 300)
+        except Exception:
+            continue
+        for r in rows:
+            sid = r["series_id"]
+            if sid not in idx or r["count"] > idx[sid].get("count", 0):
+                idx[sid] = {
+                    "series_name": r["series_name"], "brand_name": r["brand_name"],
+                    "image": r.get("image", ""), "min_price": r.get("min_price", 0),
+                    "max_price": r.get("max_price", 0), "count": r.get("count", 0),
+                    "month": month,
+                }
+    return idx
+
+
+def enrich_with_rank(cands, rank_idx):
+    """用销量榜索引给候选补车图/价格/销量（仅当标题里的车型完整出现在榜上，最长优先）"""
+    for c in cands:
+        title = c["title"]
+        best = None
+        for sid, info in rank_idx.items():
+            nm = info["series_name"]
+            if len(nm) < 2:
+                continue
+            # 完整出现在标题中（空格/大小写归一），避免"别克"前缀误匹配
+            norm_t, norm_n = title.replace(" ", "").lower(), nm.replace(" ", "").lower()
+            if norm_n not in norm_t:
+                continue
+            # 最长匹配优先，防止"汉"误配"大汉EV"以外的车型
+            if best is None or len(nm) > len(best["series_name"]):
+                best = dict(info, series_id=sid)
+        if best:
+            c["car_image"] = best.get("image", "")
+            c["min_price"] = best.get("min_price", 0)
+            c["max_price"] = best.get("max_price", 0)
+            c["sale_count"] = best.get("count", 0)
+            c["sale_month"] = best.get("month", "")
+            c["match_series"] = best.get("series_name", "")
+
+
 def extract_candidates(html):
-    """提取候选事件（title/url/image），带页面位置索引"""
+    """提取候选事件（title/url/image），带页面位置索引；含首页热门车型模块"""
     cands = []
     seen = set()
 
@@ -134,6 +194,15 @@ def extract_candidates(html):
         seen_t.add(t)
         cands.append({"title": t, "url": "", "image": "", "pos": len(cands)})
 
+    # 3) 首页「热门车型」模块（P1 榜单车动态候选；懂车帝点击热度高的在售车型）
+    for m in re.finditer(r'<a target="_blank" href="(/auto/series/\d+)" title="([^"]+)"[^>]*>', html):
+        href, nm = m.group(1), m.group(2).strip()
+        if not nm or nm in seen or DROP_RE.search(nm):
+            continue
+        seen.add(nm)
+        cands.append({"title": f"{nm}（热门车型）", "url": "https://www.dongchedi.com" + href,
+                      "image": "", "pos": len(cands), "hot_model": True})
+
     return cands
 
 
@@ -143,19 +212,25 @@ def score_and_pick(cands, top):
     for c in cands:
         bs, bname = brand_score(c["title"])
         ew, etag = event_score(c["title"])
-        if bs == 0 and ew == 0:
+        hot_bonus = 2 if c.get("hot_model") else 0  # P1 榜单车动态基础分
+        if bs == 0 and ew == 0 and not hot_bonus:
             continue  # 无品牌无事件 → 剔除
         pos_score = max(0, 2 - c["pos"] * 0.5)  # 越靠前分越高
-        total = bs + ew + pos_score + 1  # +1 时效
+        total = bs + ew + pos_score + 1 + hot_bonus  # +1 时效
         if total < 6:
             continue
         scored.append({
             "title": c["title"],
             "brief": brief_of(c["title"]),
             "url": c["url"],
-            "image": c["image"],
+            "image": c.get("image", ""),
+            "car_image": c.get("car_image", ""),
+            "min_price": c.get("min_price", 0),
+            "max_price": c.get("max_price", 0),
+            "sale_count": c.get("sale_count", 0),
+            "sale_month": c.get("sale_month", ""),
             "score": round(total, 1),
-            "tag": etag or ("品牌" if bname else ""),
+            "tag": etag or ("热门车型" if c.get("hot_model") else ("品牌" if bname else "")),
             "brand": bname or "",
         })
     scored.sort(key=lambda x: -x["score"])
@@ -177,6 +252,13 @@ def main():
     if not out:
         print("⚠ 候选评分后为空（无≥6分事件），可适当调低阈值", file=sys.stderr)
         sys.exit(1)
+
+    # 榜单反查：给候选补官方车图/价格/销量（真实数据，缺失则留空）
+    try:
+        rank_idx = load_rank_index()
+        enrich_with_rank(out, rank_idx)
+    except Exception as e:
+        print(f"  (榜单反查跳过: {e})", file=sys.stderr)
 
     today = datetime.date.today().strftime("%Y%m%d")
     path = args.json or os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", f"{today}_hotnews_top{len(out)}.json")
