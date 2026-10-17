@@ -48,7 +48,7 @@ cd 01_数据拉取 && python3 fetch_rank.py --month 202609 --count 15 --energy f
 # 阶段2：生成榜单图（复用阶段1同维度）
 cd ../02_图片生成 && python3 generate.py --template T01 --month 202609
 
-# 阶段3：剪映成片（参数约定：时长≤8s、不配音、BGM=剪映收藏四首随机）
+# 阶段3：剪映成片（参数约定：时长≤9s、带配音[内容简单有钩子]、BGM=剪映收藏四首随机）
 cd ../03_剪映成片 && python3 make_video.py --image ../02_图片生成/output/T01_202609.png \
     --name "AI评车_9月燃油SUV榜" --title "9月燃油SUV销量榜" --duration 8s --bgm-id <music_id>
 
@@ -146,6 +146,7 @@ cd .. && python3 build_week.py --week-dir 02_图片生成/weeks/2026-Wxx --reuse
 
 | 日期 | 变更 |
 | --- | --- |
+| 2026-10-17 | 成片参数更新：≤9s / **带配音**（内容简单有钩子）/ BGM=剪映收藏四首随机；W44 方案+配音沉淀至周 md |
 | 2026-10-15 | 新增子流水线：fetch_news.py（评分Top10）+ hot_news_card.py + 00_运营策略选题标准 + 每日11:30定时任务（10候选→选1→出图→确认→定时发布） |
 | 2026-10-14 | 成片参数定稿：≤8s / 无配音 / BGM=剪映收藏四首随机；声明原创+标注路径固化 |
 | 2026-10-14 | 推送 gitee（main 分支），跨平台 Mac/Windows 适配完成 |
