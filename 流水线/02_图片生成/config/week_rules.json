@@ -1,85 +1,631 @@
 {
-  "version": 1,
-  "brand_pool": [
-    {"id": 16,  "name": "比亚迪"},
-    {"id": 5,   "name": "丰田"},
-    {"id": 1,   "name": "大众"},
-    {"id": 73,  "name": "吉利"},
-    {"id": 858, "name": "吉利银河"},
-    {"id": 18,  "name": "奇瑞"},
-    {"id": 109, "name": "特斯拉"},
-    {"id": 358, "name": "理想"},
-    {"id": 112, "name": "问界"},
-    {"id": 120, "name": "长安"},
-    {"id": 88,  "name": "本田"}
+ "version": 1,
+ "brand_pool": [
+  {
+   "id": 16,
+   "name": "比亚迪"
+  },
+  {
+   "id": 5,
+   "name": "丰田"
+  },
+  {
+   "id": 1,
+   "name": "大众"
+  },
+  {
+   "id": 73,
+   "name": "吉利"
+  },
+  {
+   "id": 858,
+   "name": "吉利银河"
+  },
+  {
+   "id": 18,
+   "name": "奇瑞"
+  },
+  {
+   "id": 63,
+   "name": "特斯拉"
+  },
+  {
+   "id": 202,
+   "name": "理想"
+  },
+  {
+   "id": 483,
+   "name": "问界"
+  },
+  {
+   "id": 35,
+   "name": "长安"
+  },
+  {
+   "id": 9,
+   "name": "本田"
+  }
+ ],
+ "price_pool": [
+  "5-10",
+  "10-15",
+  "15-20",
+  "20-30",
+  "30+"
+ ],
+ "week_A": [
+  [
+   {
+    "tpl": "T01",
+    "energy": "pure_ev",
+    "count": 10,
+    "kind": "纯电车型",
+    "ctype": "month_energy",
+    "style": "bars",
+    "tags": [
+     "新能源",
+     "纯电",
+     "销量榜",
+     "购车指南",
+     "汽车榜单"
+    ],
+    "publish": "morning"
+   },
+   {
+    "tpl": "T04",
+    "energy": "all",
+    "count": 10,
+    "kind": "全车型",
+    "ctype": "month_energy",
+    "style": "bars",
+    "tags": [
+     "销量总榜",
+     "汽车",
+     "购车指南",
+     "月度榜单",
+     "汽车榜单"
+    ],
+    "publish": "evening"
+   }
   ],
-  "price_pool": ["5-10", "10-15", "15-20", "20-30", "30+"],
-  "week_A": [
-    [
-      {"tpl": "T01", "energy": "pure_ev", "count": 10, "kind": "纯电车型", "ctype": "month_energy", "style": "bars", "tags": ["新能源", "纯电", "销量榜", "购车指南", "汽车榜单"], "publish": "morning"},
-      {"tpl": "T04", "energy": "all", "count": 10, "kind": "全车型", "ctype": "month_energy", "style": "bars", "tags": ["销量总榜", "汽车", "购车指南", "月度榜单", "汽车榜单"], "publish": "evening"}
+  [
+   {
+    "tpl": "T02",
+    "energy": "phev",
+    "count": 10,
+    "kind": "插混车型",
+    "ctype": "month_energy",
+    "style": "bars",
+    "tags": [
+     "插混",
+     "新能源",
+     "销量榜",
+     "购车指南",
+     "汽车榜单"
     ],
-    [
-      {"tpl": "T02", "energy": "phev", "count": 10, "kind": "插混车型", "ctype": "month_energy", "style": "bars", "tags": ["插混", "新能源", "销量榜", "购车指南", "汽车榜单"], "publish": "morning"},
-      {"tpl": "T03", "energy": "erev", "count": 10, "kind": "增程车型", "ctype": "month_energy", "style": "bars", "tags": ["增程", "新能源", "销量榜", "购车指南", "汽车榜单"], "publish": "evening"}
+    "publish": "morning"
+   },
+   {
+    "tpl": "T03",
+    "energy": "erev",
+    "count": 10,
+    "kind": "增程车型",
+    "ctype": "month_energy",
+    "style": "bars",
+    "tags": [
+     "增程",
+     "新能源",
+     "销量榜",
+     "购车指南",
+     "汽车榜单"
     ],
-    [
-      {"tpl": "T12", "energy": "fuel", "count": 10, "kind": "燃油车", "ctype": "month_energy", "style": "bars", "tags": ["燃油车", "销量榜", "购车指南", "月度榜单", "汽车榜单"], "publish": "morning"},
-      {"tpl": "T06", "time": "ytd", "energy": "all", "count": 15, "kind": "全车型", "ctype": "ytd", "style": "table", "tags": ["年度榜单", "累计销量", "购车指南", "汽车榜单", "汽车"], "publish": "evening"}
-    ],
-    [
-      {"tpl": "T09", "energy": "all", "brand_id": 16, "brand_name": "比亚迪", "count": 12, "kind": "比亚迪", "ctype": "brand", "style": "table", "tags": ["比亚迪", "销量战报", "国产车", "新能源", "汽车榜单"], "publish": "morning"},
-      {"tpl": "T15", "energy": "pure_ev", "level": "SUV", "price_band": "10-15", "count": 10, "kind": "纯电SUV(10-15万)", "ctype": "price", "style": "bars", "tags": ["纯电SUV", "10到15万", "新能源", "购车指南", "汽车榜单"], "publish": "evening"}
-    ],
-    [
-      {"tpl": "T16", "energy": "pure_ev", "level": "轿车", "price_band": "10-15", "count": 10, "kind": "纯电轿车(10-15万)", "ctype": "price", "style": "bars", "tags": ["纯电轿车", "10到15万", "新能源", "购车指南", "汽车榜单"], "publish": "morning"},
-      {"tpl": "T17", "energy": "fuel", "level": "轿车", "price_band": "10-15", "count": 10, "kind": "燃油轿车(10-15万)", "ctype": "price", "style": "bars", "tags": ["燃油轿车", "10到15万", "家用车", "购车指南", "汽车榜单"], "publish": "evening"}
-    ],
-    [
-      {"tpl": "T10", "energy": "pure_ev", "level": "SUV", "count": 12, "kind": "纯电SUV", "ctype": "month_energy", "style": "bars", "tags": ["纯电SUV", "新能源", "销量榜", "购车指南", "汽车榜单"], "publish": "morning"},
-      {"tpl": "T09", "energy": "all", "brand_rotate": true, "count": 12, "kind": "{brand}", "ctype": "brand", "style": "table", "tags": ["品牌战报", "销量", "汽车榜单", "汽车", "购车指南"], "publish": "evening"}
-    ],
-    [
-      {"tpl": "T11", "energy": "pure_ev", "level": "轿车", "count": 12, "kind": "纯电轿车", "ctype": "month_energy", "style": "bars", "tags": ["纯电轿车", "新能源", "销量榜", "购车指南", "汽车榜单"], "publish": "morning"},
-      {"tpl": "T13", "energy": "all", "count": 10, "kind": "黑马车型", "ctype": "blackhorse", "style": "bars", "tags": ["销量黑马", "暴涨", "购车指南", "汽车榜单", "汽车"], "publish": "evening"}
-    ],
-    [
-      {"tpl": "T14", "style": "compare", "count": 5, "kind": "新能源 vs 燃油", "ctype": "compare", "tags": ["新能源", "燃油车", "对比", "销量榜", "汽车榜单"], "publish": "morning"},
-      {"tpl": "T04", "energy": "all", "time": "half_year", "count": 10, "kind": "全车型(近半年)", "ctype": "window", "style": "bars", "tags": ["近半年", "销量榜", "购车指南", "汽车榜单", "汽车"], "publish": "evening"}
-    ]
+    "publish": "evening"
+   }
   ],
-  "week_B": [
-    [
-      {"tpl": "T18", "energy": "fuel", "level": "SUV", "price_band": "10-15", "count": 10, "kind": "燃油SUV(10-15万)", "ctype": "price", "style": "bars", "tags": ["燃油SUV", "10到15万", "家用SUV", "购车指南", "汽车榜单"], "publish": "morning"},
-      {"tpl": "T19", "energy": "phev", "level": "SUV", "price_band": "15-20", "count": 10, "kind": "插混SUV(15-20万)", "ctype": "price", "style": "bars", "tags": ["插混SUV", "15到20万", "新能源", "购车指南", "汽车榜单"], "publish": "evening"}
+  [
+   {
+    "tpl": "T12",
+    "energy": "fuel",
+    "count": 10,
+    "kind": "燃油车",
+    "ctype": "month_energy",
+    "style": "bars",
+    "tags": [
+     "燃油车",
+     "销量榜",
+     "购车指南",
+     "月度榜单",
+     "汽车榜单"
     ],
-    [
-      {"tpl": "T09", "energy": "all", "brand_id": 16, "brand_name": "比亚迪", "count": 12, "kind": "比亚迪", "ctype": "brand", "style": "table", "tags": ["比亚迪", "销量战报", "国产车", "新能源", "汽车榜单"], "publish": "morning"},
-      {"tpl": "T09", "energy": "all", "brand_rotate": true, "count": 12, "kind": "{brand}", "ctype": "brand", "style": "table", "tags": ["品牌战报", "销量", "汽车榜单", "汽车", "购车指南"], "publish": "evening"}
+    "publish": "morning"
+   },
+   {
+    "tpl": "T06",
+    "time": "ytd",
+    "energy": "all",
+    "count": 15,
+    "kind": "全车型",
+    "ctype": "ytd",
+    "style": "table",
+    "tags": [
+     "年度榜单",
+     "累计销量",
+     "购车指南",
+     "汽车榜单",
+     "汽车"
     ],
-    [
-      {"tpl": "T20", "energy": "phev", "level": "轿车", "price_band": "10-15", "count": 10, "kind": "插混轿车(10-15万)", "ctype": "price", "style": "bars", "tags": ["插混轿车", "10到15万", "新能源", "购车指南", "汽车榜单"], "publish": "morning"},
-      {"tpl": "T10", "energy": "pure_ev", "level": "SUV", "count": 12, "kind": "纯电SUV", "ctype": "month_energy", "style": "bars", "tags": ["纯电SUV", "新能源", "销量榜", "购车指南", "汽车榜单"], "publish": "evening"}
+    "publish": "evening"
+   }
+  ],
+  [
+   {
+    "tpl": "T09",
+    "energy": "all",
+    "brand_id": 16,
+    "brand_name": "比亚迪",
+    "count": 12,
+    "kind": "比亚迪",
+    "ctype": "brand",
+    "style": "table",
+    "tags": [
+     "比亚迪",
+     "销量战报",
+     "国产车",
+     "新能源",
+     "汽车榜单"
     ],
-    [
-      {"tpl": "T06", "time": "ytd", "energy": "all", "count": 20, "kind": "全车型", "ctype": "ytd", "style": "table", "tags": ["年度榜单", "累计销量", "购车指南", "汽车榜单", "汽车"], "publish": "morning"},
-      {"tpl": "T04", "energy": "all", "time": "half_year", "count": 10, "kind": "全车型(近半年)", "ctype": "window", "style": "bars", "tags": ["近半年", "销量榜", "购车指南", "汽车榜单", "汽车"], "publish": "evening"}
+    "publish": "morning"
+   },
+   {
+    "tpl": "T15",
+    "energy": "pure_ev",
+    "level": "SUV",
+    "price_band": "10-15",
+    "count": 10,
+    "kind": "纯电SUV(10-15万)",
+    "ctype": "price",
+    "style": "bars",
+    "tags": [
+     "纯电SUV",
+     "10到15万",
+     "新能源",
+     "购车指南",
+     "汽车榜单"
     ],
-    [
-      {"tpl": "T05", "energy": "pure_ev", "time": "year", "count": 15, "kind": "纯电车型", "ctype": "window", "style": "bars", "tags": ["年度榜", "纯电", "新能源", "购车指南", "汽车榜单"], "publish": "morning"},
-      {"tpl": "T11", "energy": "pure_ev", "level": "轿车", "count": 12, "kind": "纯电轿车", "ctype": "month_energy", "style": "bars", "tags": ["纯电轿车", "新能源", "销量榜", "购车指南", "汽车榜单"], "publish": "evening"}
+    "publish": "evening"
+   }
+  ],
+  [
+   {
+    "tpl": "T16",
+    "energy": "pure_ev",
+    "level": "轿车",
+    "price_band": "10-15",
+    "count": 10,
+    "kind": "纯电轿车(10-15万)",
+    "ctype": "price",
+    "style": "bars",
+    "tags": [
+     "纯电轿车",
+     "10到15万",
+     "新能源",
+     "购车指南",
+     "汽车榜单"
     ],
-    [
-      {"tpl": "T09", "energy": "all", "brand_rotate": true, "count": 12, "kind": "{brand}", "ctype": "brand", "style": "table", "tags": ["品牌战报", "销量", "汽车榜单", "汽车", "购车指南"], "publish": "morning"},
-      {"tpl": "T14", "style": "compare", "count": 5, "kind": "新能源 vs 燃油", "ctype": "compare", "tags": ["新能源", "燃油车", "对比", "销量榜", "汽车榜单"], "publish": "evening"}
+    "publish": "morning"
+   },
+   {
+    "tpl": "T17",
+    "energy": "fuel",
+    "level": "轿车",
+    "price_band": "10-15",
+    "count": 10,
+    "kind": "燃油轿车(10-15万)",
+    "ctype": "price",
+    "style": "bars",
+    "tags": [
+     "燃油轿车",
+     "10到15万",
+     "家用车",
+     "购车指南",
+     "汽车榜单"
     ],
-    [
-      {"tpl": "T13", "energy": "all", "count": 10, "kind": "黑马车型", "ctype": "blackhorse", "style": "bars", "tags": ["销量黑马", "暴涨", "购车指南", "汽车榜单", "汽车"], "publish": "morning"},
-      {"tpl": "T04", "energy": "all", "time": "year", "count": 10, "kind": "全车型", "ctype": "window", "style": "bars", "tags": ["年度榜单", "销量榜", "购车指南", "汽车榜单", "汽车"], "publish": "evening"}
+    "publish": "evening"
+   }
+  ],
+  [
+   {
+    "tpl": "T10",
+    "energy": "pure_ev",
+    "level": "SUV",
+    "count": 12,
+    "kind": "纯电SUV",
+    "ctype": "month_energy",
+    "style": "bars",
+    "tags": [
+     "纯电SUV",
+     "新能源",
+     "销量榜",
+     "购车指南",
+     "汽车榜单"
     ],
-    [
-      {"tpl": "T02", "energy": "phev", "count": 10, "kind": "插混车型", "ctype": "month_energy", "style": "bars", "tags": ["插混", "新能源", "销量榜", "购车指南", "汽车榜单"], "publish": "morning"},
-      {"tpl": "T03", "energy": "erev", "count": 10, "kind": "增程车型", "ctype": "month_energy", "style": "bars", "tags": ["增程", "新能源", "销量榜", "购车指南", "汽车榜单"], "publish": "evening"}
-    ]
+    "publish": "morning"
+   },
+   {
+    "tpl": "T09",
+    "energy": "all",
+    "brand_rotate": true,
+    "count": 12,
+    "kind": "{brand}",
+    "ctype": "brand",
+    "style": "table",
+    "tags": [
+     "品牌战报",
+     "销量",
+     "汽车榜单",
+     "汽车",
+     "购车指南"
+    ],
+    "publish": "evening"
+   }
+  ],
+  [
+   {
+    "tpl": "T11",
+    "energy": "pure_ev",
+    "level": "轿车",
+    "count": 12,
+    "kind": "纯电轿车",
+    "ctype": "month_energy",
+    "style": "bars",
+    "tags": [
+     "纯电轿车",
+     "新能源",
+     "销量榜",
+     "购车指南",
+     "汽车榜单"
+    ],
+    "publish": "morning"
+   },
+   {
+    "tpl": "T13",
+    "energy": "all",
+    "count": 10,
+    "kind": "黑马车型",
+    "ctype": "blackhorse",
+    "style": "bars",
+    "tags": [
+     "销量黑马",
+     "暴涨",
+     "购车指南",
+     "汽车榜单",
+     "汽车"
+    ],
+    "publish": "evening"
+   }
+  ],
+  [
+   {
+    "tpl": "T14",
+    "style": "compare",
+    "count": 5,
+    "kind": "新能源 vs 燃油",
+    "ctype": "compare",
+    "tags": [
+     "新能源",
+     "燃油车",
+     "对比",
+     "销量榜",
+     "汽车榜单"
+    ],
+    "publish": "morning"
+   },
+   {
+    "tpl": "T04",
+    "energy": "all",
+    "time": "half_year",
+    "count": 10,
+    "kind": "全车型(近半年)",
+    "ctype": "window",
+    "style": "bars",
+    "tags": [
+     "近半年",
+     "销量榜",
+     "购车指南",
+     "汽车榜单",
+     "汽车"
+    ],
+    "publish": "evening"
+   }
   ]
+ ],
+ "week_B": [
+  [
+   {
+    "tpl": "T18",
+    "energy": "fuel",
+    "level": "SUV",
+    "price_band": "10-15",
+    "count": 10,
+    "kind": "燃油SUV(10-15万)",
+    "ctype": "price",
+    "style": "bars",
+    "tags": [
+     "燃油SUV",
+     "10到15万",
+     "家用SUV",
+     "购车指南",
+     "汽车榜单"
+    ],
+    "publish": "morning"
+   },
+   {
+    "tpl": "T19",
+    "energy": "phev",
+    "level": "SUV",
+    "price_band": "15-20",
+    "count": 10,
+    "kind": "插混SUV(15-20万)",
+    "ctype": "price",
+    "style": "bars",
+    "tags": [
+     "插混SUV",
+     "15到20万",
+     "新能源",
+     "购车指南",
+     "汽车榜单"
+    ],
+    "publish": "evening"
+   }
+  ],
+  [
+   {
+    "tpl": "T09",
+    "energy": "all",
+    "brand_id": 16,
+    "brand_name": "比亚迪",
+    "count": 12,
+    "kind": "比亚迪",
+    "ctype": "brand",
+    "style": "table",
+    "tags": [
+     "比亚迪",
+     "销量战报",
+     "国产车",
+     "新能源",
+     "汽车榜单"
+    ],
+    "publish": "morning"
+   },
+   {
+    "tpl": "T09",
+    "energy": "all",
+    "brand_rotate": true,
+    "count": 12,
+    "kind": "{brand}",
+    "ctype": "brand",
+    "style": "table",
+    "tags": [
+     "品牌战报",
+     "销量",
+     "汽车榜单",
+     "汽车",
+     "购车指南"
+    ],
+    "publish": "evening"
+   }
+  ],
+  [
+   {
+    "tpl": "T20",
+    "energy": "phev",
+    "level": "轿车",
+    "price_band": "10-15",
+    "count": 10,
+    "kind": "插混轿车(10-15万)",
+    "ctype": "price",
+    "style": "bars",
+    "tags": [
+     "插混轿车",
+     "10到15万",
+     "新能源",
+     "购车指南",
+     "汽车榜单"
+    ],
+    "publish": "morning"
+   },
+   {
+    "tpl": "T10",
+    "energy": "pure_ev",
+    "level": "SUV",
+    "count": 12,
+    "kind": "纯电SUV",
+    "ctype": "month_energy",
+    "style": "bars",
+    "tags": [
+     "纯电SUV",
+     "新能源",
+     "销量榜",
+     "购车指南",
+     "汽车榜单"
+    ],
+    "publish": "evening"
+   }
+  ],
+  [
+   {
+    "tpl": "T06",
+    "time": "ytd",
+    "energy": "all",
+    "count": 20,
+    "kind": "全车型",
+    "ctype": "ytd",
+    "style": "table",
+    "tags": [
+     "年度榜单",
+     "累计销量",
+     "购车指南",
+     "汽车榜单",
+     "汽车"
+    ],
+    "publish": "morning"
+   },
+   {
+    "tpl": "T04",
+    "energy": "all",
+    "time": "half_year",
+    "count": 10,
+    "kind": "全车型(近半年)",
+    "ctype": "window",
+    "style": "bars",
+    "tags": [
+     "近半年",
+     "销量榜",
+     "购车指南",
+     "汽车榜单",
+     "汽车"
+    ],
+    "publish": "evening"
+   }
+  ],
+  [
+   {
+    "tpl": "T05",
+    "energy": "pure_ev",
+    "time": "year",
+    "count": 15,
+    "kind": "纯电车型",
+    "ctype": "window",
+    "style": "bars",
+    "tags": [
+     "年度榜",
+     "纯电",
+     "新能源",
+     "购车指南",
+     "汽车榜单"
+    ],
+    "publish": "morning"
+   },
+   {
+    "tpl": "T11",
+    "energy": "pure_ev",
+    "level": "轿车",
+    "count": 12,
+    "kind": "纯电轿车",
+    "ctype": "month_energy",
+    "style": "bars",
+    "tags": [
+     "纯电轿车",
+     "新能源",
+     "销量榜",
+     "购车指南",
+     "汽车榜单"
+    ],
+    "publish": "evening"
+   }
+  ],
+  [
+   {
+    "tpl": "T09",
+    "energy": "all",
+    "brand_rotate": true,
+    "count": 12,
+    "kind": "{brand}",
+    "ctype": "brand",
+    "style": "table",
+    "tags": [
+     "品牌战报",
+     "销量",
+     "汽车榜单",
+     "汽车",
+     "购车指南"
+    ],
+    "publish": "morning"
+   },
+   {
+    "tpl": "T14",
+    "style": "compare",
+    "count": 5,
+    "kind": "新能源 vs 燃油",
+    "ctype": "compare",
+    "tags": [
+     "新能源",
+     "燃油车",
+     "对比",
+     "销量榜",
+     "汽车榜单"
+    ],
+    "publish": "evening"
+   }
+  ],
+  [
+   {
+    "tpl": "T13",
+    "energy": "all",
+    "count": 10,
+    "kind": "黑马车型",
+    "ctype": "blackhorse",
+    "style": "bars",
+    "tags": [
+     "销量黑马",
+     "暴涨",
+     "购车指南",
+     "汽车榜单",
+     "汽车"
+    ],
+    "publish": "morning"
+   },
+   {
+    "tpl": "T04",
+    "energy": "all",
+    "time": "year",
+    "count": 10,
+    "kind": "全车型",
+    "ctype": "window",
+    "style": "bars",
+    "tags": [
+     "年度榜单",
+     "销量榜",
+     "购车指南",
+     "汽车榜单",
+     "汽车"
+    ],
+    "publish": "evening"
+   }
+  ],
+  [
+   {
+    "tpl": "T02",
+    "energy": "phev",
+    "count": 10,
+    "kind": "插混车型",
+    "ctype": "month_energy",
+    "style": "bars",
+    "tags": [
+     "插混",
+     "新能源",
+     "销量榜",
+     "购车指南",
+     "汽车榜单"
+    ],
+    "publish": "morning"
+   },
+   {
+    "tpl": "T03",
+    "energy": "erev",
+    "count": 10,
+    "kind": "增程车型",
+    "ctype": "month_energy",
+    "style": "bars",
+    "tags": [
+     "增程",
+     "新能源",
+     "销量榜",
+     "购车指南",
+     "汽车榜单"
+    ],
+    "publish": "evening"
+   }
+  ]
+ ]
 }
