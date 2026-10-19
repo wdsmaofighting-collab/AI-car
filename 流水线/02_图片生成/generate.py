@@ -178,23 +178,22 @@ def watermark_html():
     return '<div class="wm">' + "".join(spans) + "</div>"
 
 def col_header():
-    """柱状版式的列字段说明表头。"""
-    return ('<div class="hd"><span class="h1">排名</span><span class="h2">车型 / 品牌</span>'
-            '<span class="h3"></span><span class="h4">销量走势</span>'
-            '<span class="h5">销量（辆）</span><span class="h6">较上月</span></div>')
+    """紧凑表格的列字段说明表头。"""
+    return ('<div class="hd"><span class="h1">排名</span><span class="h2">车型</span>'
+            '<span class="h3">车型 / 品牌</span>'
+            '<span class="h4">销量（辆）</span><span class="h5">较上月</span></div>')
 
 def row_html(i, r, hue, key):
     n = i + 1
-    w = max(8, round(r["count"] / max(1, ROW_MX[0]) * 58))
     ch, chc = rank_change(r)
     img = download_img(key, r.get("image"))
-    img_tag = f'<img src="file://{img}">' if img else ""
+    badge = "gold" if n == 1 else "silver" if n == 2 else "bronze" if n == 3 else "norm"
+    img_tag = f'<div class="ic"><img src="file://{img}"></div>' if img else '<div class="ic"></div>'
     return f'''
     <div class="row">
-      <div class="rank {'gold' if n<=3 else 'norm'}">{n}</div>
-      <div class="meta"><div class="nm">{r['series_name']}</div><div class="br">{r['brand_name']}</div></div>
+      <div class="rank {badge}">{n}</div>
       {img_tag}
-      <div class="track"><div class="fill" style="width:{w}%;background:linear-gradient(90deg,hsl({hue},95%,62%),hsl({hue-10},88%,50%))"></div></div>
+      <div class="meta"><div class="nm">{r['series_name']}</div><div class="br">{r['brand_name']}</div></div>
       <div class="val">{r['count']:,}</div>
       <div class="ch" style="color:{chc}">{ch}</div>
     </div>'''
@@ -203,11 +202,23 @@ ROW_MX = [1]
 
 def render_bars(rows, title_html, subtitle, unit):
     ROW_MX[0] = max((r["count"] for r in rows), default=1)
+    n = len(rows)
+    # 安全区预算：固定开销(品牌+标题+表头)≈555px，榜单行可用 1320-555≈765px
+    # 行高按行数均分，行数少时放大做卡片，行数多时压缩做表格
+    avail = 765
+    row_h = max(40, avail // n)
+    if n <= 5:
+        row_h = min(row_h, 160)
+        img_h = 90
+    elif n <= 12:
+        row_h = min(row_h, 80)
+        img_h = 60
+    else:
+        img_h = 46
     cards = col_header()
     for i, r in enumerate(rows):
-        hue = max(2, 42 - i * 3)
-        cards += row_html(i, r, hue, f"b{i}")
-    return page(cards, title_html, subtitle, unit, has_ch=True)
+        cards += row_html(i, r, 0, f"b{i}")
+    return page(cards, title_html, subtitle, unit, has_ch=True, row_h=row_h, img_h=img_h)
 
 def render_table(rows, title_html, subtitle, unit):
     show_ch = any(r.get("last_rank") for r in rows)
@@ -239,59 +250,58 @@ def render_compare(ev, fl, title_html, subtitle):
         body += row_html(i, r, 28, f"fl{i}")
     return page(body, title_html, subtitle, "辆", has_ch=True)
 
-def page(body, title_html, subtitle, unit, has_ch, table=False):
-    legend = ('<div class="legend">↑↓＝名次较上月升/降 · 持平＝与上月名次相同 · '
-              '新＝上月未上榜</div>') if has_ch else ""
+def page(body, title_html, subtitle, unit, has_ch, table=False, row_h=76, img_h=60):
+    legend = ('<div class="legend">↑↓＝名次较上月升/降 · 持平＝与上月名次相同 · 新＝上月未上榜</div>') if has_ch else ""
     return f'''<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 *{{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}}
-body{{position:relative;width:1080px;min-height:1440px;background:radial-gradient(130% 100% at 18% 0%,#2e2150 0%,#221843 42%,#120d22 100%);color:#fff;padding:60px 56px 50px;display:flex;flex-direction:column}}
-body>*:not(.wm){{position:relative;z-index:1}}
+body{{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(130% 100% at 18% 0%,#2e2150 0%,#221843 42%,#120d22 100%);color:#fff;padding:280px 60px 0;display:flex;flex-direction:column}}
+body>*:not(.wm):not(.foot){{position:relative;z-index:1}}
 .wm{{position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden;z-index:0;pointer-events:none}}
-.wm span{{position:absolute;font-size:86px;font-weight:800;color:rgba(255,255,255,.045);transform:rotate(-24deg);white-space:nowrap;letter-spacing:26px}}
-.brand{{font-size:28px;color:#ffd76a;font-weight:700;letter-spacing:2px}}
-.brand small{{color:rgba(255,255,255,.55);font-weight:400;margin-left:10px;font-size:21px}}
-h1{{font-size:60px;line-height:1.2;margin-top:16px;text-shadow:0 4px 18px rgba(0,0,0,.45)}}
+.wm span{{position:absolute;font-size:86px;font-weight:800;color:rgba(255,255,255,.04);transform:rotate(-24deg);white-space:nowrap;letter-spacing:26px}}
+.brand{{text-align:center;font-size:30px;color:#ffd76a;font-weight:700;letter-spacing:3px}}
+.brand small{{color:rgba(255,255,255,.5);font-weight:400;margin-left:12px;font-size:20px;letter-spacing:1px}}
+.subtitle{{margin-top:16px;text-align:center;font-size:24px;color:rgba(255,255,255,.55);letter-spacing:3px}}
+h1{{margin-top:10px;text-align:center;font-size:60px;line-height:1.15;font-weight:800;text-shadow:0 4px 18px rgba(0,0,0,.45)}}
 h1 em{{font-style:normal;color:#ffd76a}}
-.sub{{display:none}}
-.legend{{margin-top:14px;font-size:21px;color:rgba(255,255,255,.45)}}
-.list{{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;margin-top:26px}}
-.hd{{display:flex;align-items:center;gap:14px;font-size:22px;font-weight:600;color:rgba(255,255,255,.55);padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.14)}}
-.hd .h1{{width:52px;flex:none;text-align:center}}
-.hd .h2{{width:200px;flex:none}}
-.hd .h3{{width:108px;flex:none}}
-.hd .h4{{flex:1}}
-.hd .h5{{width:135px;flex:none;text-align:right}}
-.hd .h6{{width:60px;flex:none;text-align:right}}
-.sech{{font-size:34px;font-weight:800;margin:18px 0 6px;text-shadow:0 2px 10px rgba(0,0,0,.4)}}
-.row{{display:flex;align-items:center;gap:14px}}
-.rank{{width:52px;height:52px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800}}
+.legend{{margin-top:12px;text-align:center;font-size:20px;color:rgba(255,255,255,.4)}}
+.list{{margin-top:30px;display:flex;flex-direction:column}}
+.hd{{display:flex;align-items:center;font-size:20px;font-weight:600;color:rgba(255,255,255,.5);padding:0 4px 10px;border-bottom:1px solid rgba(255,255,255,.16)}}
+.hd .h1{{width:64px;flex:none;text-align:center}}
+.hd .h2{{width:130px;flex:none}}
+.hd .h3{{width:280px;flex:none;padding-left:14px}}
+.hd .h4{{width:140px;flex:none;text-align:right;padding-left:36px}}
+.hd .h5{{width:90px;flex:none;text-align:right;padding-left:20px}}
+.row{{display:flex;align-items:center;height:{row_h}px;border-bottom:1px solid rgba(255,255,255,.07)}}
+.rank{{width:46px;height:46px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;margin-left:9px}}
 .rank.gold{{background:linear-gradient(135deg,#ffe08a,#f5a623);color:#3a2400}}
+.rank.silver{{background:linear-gradient(135deg,#e5e7eb,#9ca3af);color:#1f2937}}
+.rank.bronze{{background:linear-gradient(135deg,#f0b27a,#b45309);color:#fff}}
 .rank.norm{{background:rgba(255,255,255,.12);color:#cbb8ff}}
-.meta{{width:200px;flex:none}}
-.nm{{font-size:29px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-.br{{font-size:21px;color:rgba(255,255,255,.6)}}
-.row img{{width:108px;height:68px;flex:none;object-fit:contain;background:rgba(255,255,255,.06);border-radius:10px;padding:4px}}
-.track{{flex:1}}
-.fill{{height:48px;border-radius:9px;box-shadow:inset 0 0 18px rgba(255,255,255,.12)}}
-.val{{width:135px;flex:none;text-align:right;font-size:32px;font-weight:800;color:#ffd76a}}
-.ch{{width:60px;flex:none;text-align:right;font-size:26px;font-weight:700}}
-table{{width:100%;border-collapse:collapse;font-size:28px}}
+.ic{{width:130px;flex:none;display:flex;justify-content:center}}
+.row img{{width:120px;height:{img_h}px;object-fit:contain;background:rgba(255,255,255,.06);border-radius:8px;padding:4px}}
+.meta{{width:280px;flex:none;padding-left:14px}}
+.nm{{font-size:28px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.br{{font-size:19px;color:rgba(255,255,255,.55);margin-top:2px}}
+.val{{width:140px;flex:none;text-align:right;padding-left:36px;font-size:30px;font-weight:800;color:#ffd76a}}
+.ch{{width:90px;flex:none;text-align:right;padding-left:20px;font-size:24px;font-weight:700}}
+table{{width:100%;border-collapse:collapse;font-size:26px}}
 th{{color:rgba(255,255,255,.55);font-weight:600;text-align:left;padding:14px 10px;border-bottom:2px solid rgba(255,255,255,.15)}}
-td{{padding:15px 10px;border-bottom:1px solid rgba(255,255,255,.08)}}
+td{{padding:16px 10px;border-bottom:1px solid rgba(255,255,255,.08)}}
 td.nm{{font-weight:700}}
 td.num{{color:#ffd76a;font-weight:800;text-align:right}}
 td.pr{{color:rgba(255,255,255,.75);text-align:right}}
 td.gold{{color:#ffd76a;font-weight:800}}
-table img{{width:100px;height:62px;object-fit:contain;background:rgba(255,255,255,.06);border-radius:8px;padding:3px}}
-.foot{{display:flex;justify-content:space-between;align-items:center;margin-top:24px;font-size:21px;color:rgba(255,255,255,.5)}}
-.foot b{{color:#ffd76a}}
+table img{{width:100px;height:60px;object-fit:contain;background:rgba(255,255,255,.06);border-radius:8px;padding:3px}}
+.foot{{position:absolute;top:1340px;left:60px;right:60px;text-align:center;font-size:20px;color:rgba(255,255,255,.42)}}
+.foot b{{color:rgba(255,255,255,.65)}}
 </style></head><body>
 {watermark_html()}
 <div class="brand">AI评车 <small>看懂车，不踩坑</small></div>
+<div class="subtitle">{subtitle}</div>
 <h1>{title_html}</h1>
 {legend}
 <div class="list">{body}</div>
-<div class="foot"><span>数据来源：网络公开销量数据（零售量）</span><span>单位：{unit} · <b>AI评车</b>出品</span></div>
+<div class="foot">数据来源：懂车帝公开销量数据（零售量） · <b>AI评车</b>出品</div>
 </body></html>'''
 
 # ---------- 截图 ----------
@@ -321,7 +331,7 @@ def screenshot(html, png, height=1440):
         raise SystemExit("未找到 Chromium，请按 README 安装 playwright 或 Chrome")
     # file:// 必须用绝对路径，否则 chromium 解析相对路径失败 → 截出空白图
     html_abs = os.path.abspath(html)
-    subprocess.run([bin_, "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
+    subprocess.run([bin_, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
                     f"--window-size=1080,{height}", "--screenshot=" + png, "file://" + html_abs],
                    capture_output=True, timeout=90)
 
@@ -558,11 +568,10 @@ def gen_slot(slot, month, img_path):
         style = slot.get("style", "bars")
         if style == "table":
             html = render_table(rows, title_html, sub, "辆")
-            per, base = 106, 620
         else:
             html = render_bars(rows, title_html, sub, "辆")
-            per, base = 80, 620
-        height = max(1440, base + len(rows) * per)
+        # 视频号竖屏满幅 1080×1920，安全区布局（见 图片版式规范.md），不再动态增高
+        height = 1920
     html_tmp = img_path + ".html"
     open(html_tmp, "w").write(html)
     screenshot(html_tmp, img_path, height)

@@ -105,7 +105,7 @@ def render(html, png, height=1440):
     if not bin_:
         raise SystemExit("未找到 Chromium，请按 README 安装 playwright 或 Chrome")
     html_abs = os.path.abspath(html)
-    subprocess.run([bin_, "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
+    subprocess.run([bin_, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
                     f"--window-size=1080,{height}", "--screenshot=" + png, "file://" + html_abs],
                    capture_output=True, timeout=90)
 
