@@ -20,21 +20,17 @@ Y0 = 570      # 第一行顶部
 FLOOR = 1330  # 最后一行底部上限（数据来源 1340）
 
 def layout_for(n):
-    """行高自适应（图片版式规范第4节）：行少放大卡片，行多压缩表格。"""
-    avail = FLOOR - Y0
+    """行高自适应：行多压缩表格。行高=步长（无缝拼接，行间用1px分隔线，杜绝黑缝）。"""
+    avail = FLOOR - Y0 - 110   # 预留数据来源区域
     if n <= 5:
         step = min(120, avail // n)
-        row_h = step - 12
     elif n <= 9:
-        step = 82
-        row_h = 74
+        step = min(82, avail // n)
     elif n <= 12:
-        step = 76
-        row_h = 68
+        step = min(76, avail // n)
     else:
-        step = 56
-        row_h = 50
-    return step, row_h
+        step = min(56, avail // n)
+    return step, step
 
 def find_chromium():
     pats = [
@@ -91,30 +87,49 @@ def rank_change(r):
 def badge(n):
     return "gold" if n == 1 else "silver" if n == 2 else "bronze" if n == 3 else "norm"
 
-def row_html(i, r, compact=False):
+def row_html(i, r, compact=False, rh_=46):
     n = i + 1
     ch, chc = rank_change(r)
     img = download_img(r.get("image"))
     img_tag = f'<img src="file://{img}">' if img else ""
     if compact:
         return (f'<div class="row"><div class="rank">{n}</div>'
-                f'<div class="ic"><img style="height:40px" src="file://{img}"></div>'
-                f'<div class="meta"><div class="nm" style="font-size:24px">{r["series_name"]}</div>'
-                f'<div class="br" style="font-size:15px">{r["brand_name"]}</div></div>'
-                f'<div class="val" style="font-size:25px">{r["count"]:,}</div>'
-                f'<div class="ch" style="font-size:21px;color:{chc}">{ch}</div></div>')
+                f'<div class="ic"><img src="file://{img}"></div>'
+                f'<div class="meta"><div class="nm" style="font-size:{max(15,int(rh_*0.5))}px">{r["series_name"]}</div>'
+                f'<div class="br" style="font-size:{max(11,int(rh_*0.32))}px">{r["brand_name"]}</div></div>'
+                f'<div class="val" style="font-size:{max(16,int(rh_*0.53))}px">{r["count"]:,}</div>'
+                f'<div class="ch" style="font-size:{max(14,int(rh_*0.45))}px;color:{chc}">{ch}</div></div>')
     return (f'<div class="row"><div class="rank {badge(n)}">{n}</div>'
             f'<div class="ic">{img_tag}</div>'
             f'<div class="meta"><div class="nm">{r["series_name"]}</div><div class="br">{r["brand_name"]}</div></div>'
             f'<div class="val">{r["count"]:,}</div>'
             f'<div class="ch" style="color:{chc}">{ch}</div></div>')
 
-def build_html(rows, title, subtitle, show_rows):
+FOOT_DIV = '<div class="foot">数据来源：懂车帝公开销量数据（零售量） · <b>AI评车</b>出品</div>'
+FOOT_Y0, FOOT_Y1 = 1320, 1395  # 数据来源行裁剪区（模板 top:1340px + 字号20px）
+
+def build_html(rows, title, subtitle, show_rows, include_foot=True):
     tpl = open(os.path.join(WORK, "rank_anim.html"), encoding="utf-8").read()
     compact = len(rows) > 12
-    rows_html = "".join(row_html(i, r, compact) for i, r in enumerate(rows)) if show_rows else ""
+    step, rh = layout_for(len(rows))
+    # 行内元素按行高自适应（去黑缝版式：行高=裁切高，行距=step-rh，无黑色投影）
+    rk = max(28, min(46, int(rh * 0.78)))
+    rf = max(17, min(24, int(rh * 0.44)))
+    nf = max(18, min(27, int(rh * 0.50)))
+    bf = max(13, min(18, int(rh * 0.32)))
+    vf = max(19, min(28, int(rh * 0.53)))
+    cf = max(17, min(23, int(rh * 0.45)))
+    ih = max(32, min(56, int(rh * 0.85)))
+    iw = 100
+    for k, v in [("{rh}", rh), ("{mg}", 0), ("{rk}", rk), ("{rf}", rf),
+                 ("{nf}", nf), ("{bf}", bf), ("{vf}", vf), ("{cf}", cf),
+                 ("{iw}", iw), ("{ih}", ih)]:
+        tpl = tpl.replace(k, str(v))
+    rows_html = "".join(row_html(i, r, compact, rh) for i, r in enumerate(rows)) if show_rows else ""
     if not show_rows:
-        rows_html = "".join(f'<div class="row" style="opacity:0">{row_html(i, r, compact)}</div>' for i, r in enumerate(rows))
+        rows_html = "".join(f'<div class="row" style="opacity:0">{row_html(i, r, compact, rh)}</div>' for i, r in enumerate(rows))
+    if not include_foot:
+        tpl = tpl.replace(FOOT_DIV, "")
     return (tpl.replace("{title}", title)
                .replace("{subtitle}", subtitle)
                .replace("{rows}", rows_html))
@@ -132,13 +147,13 @@ def main():
     args = ap.parse_args()
 
     data = json.load(open(args.json, encoding="utf-8"))
-    rows = data[:args.rows]
-    print(f"数据 {len(rows)} 行，标题 {args.title}")
+    rows = data[:min(args.rows, 10)]   # 铁律：榜单最多只保留 top10
+    print(f"数据 {len(data)} 行 → 取 top{len(rows)}，标题 {args.title}")
 
     full_html = os.path.join(WORK, "full.html")
     bg_html = os.path.join(WORK, "bg.html")
     open(full_html, "w", encoding="utf-8").write(build_html(rows, args.title, args.subtitle, True))
-    open(bg_html, "w", encoding="utf-8").write(build_html(rows, args.title, args.subtitle, False))
+    open(bg_html, "w", encoding="utf-8").write(build_html(rows, args.title, args.subtitle, False, include_foot=False))
     print("渲染 full/bg ...")
     screenshot(full_html, os.path.join(WORK, "full.png"))
     screenshot(bg_html, os.path.join(WORK, "bg.png"))
@@ -156,6 +171,8 @@ def main():
     for i in range(len(rows)):
         y = Y0 + i * STEP
         rows_img.append(full.crop((0, y, W, y + ROW_H)))
+    foot_px = full.crop((0, FOOT_Y0, W, FOOT_Y1))  # 含来源文字的完整块（背景与 bg 同源）
+    foot_base = bg.crop((0, FOOT_Y0, W, FOOT_Y1))  # 无来源文字的底块
 
     total = int(args.seconds * args.fps)
     fps = args.fps
@@ -171,8 +188,12 @@ def main():
     for fi in range(total):
         t = fi / fps
         frame = bg.copy()
+        n_rows = len(rows_img)
+        # 铁律：每条数据弹出间隔固定 0.5s；首行 0.55s 弹入，最后一行弹完后来源淡入，定格到结束
+        anim_end = 1.0 + (n_rows - 1) * 0.5
+        interval = 0.5
         for i, row in enumerate(rows_img):
-            t0 = 0.55 + i * 0.8        # 弹入起始
+            t0 = 0.55 + i * interval    # 弹入起始
             if t < t0:
                 continue
             p = ease_out((t - t0) / 0.45)  # 动画时长 0.45s
@@ -190,6 +211,12 @@ def main():
             cx = (W - sw) // 2
             cy = Y0 + i * STEP + (ROW_H - sh) // 2 + int(60 * (1 - p))
             frame.paste(sc, (cx, cy))
+        # 数据来源：最后一行弹完后淡入（避免动画期间来源文字悬空）
+        foot_t0 = anim_end + 0.3
+        if t >= foot_t0:
+            fa = min(1.0, (t - foot_t0) / 0.3)
+            region = frame.crop((0, FOOT_Y0, W, FOOT_Y1))
+            frame.paste(Image.blend(region, foot_px, fa), (0, FOOT_Y0))
         frame.save(os.path.join(WORK, "frames", f"f_{fi:04d}.png"))
         if fi % 60 == 0:
             print(f"  frame {fi}/{total}")
@@ -204,9 +231,9 @@ def main():
         cmd = ["ffmpeg", "-y", "-v", "error", "-framerate", str(fps),
                "-i", os.path.join(WORK, "frames", "f_%04d.png"),
                "-i", args.bgm, "-filter_complex",
-               f"[1:a]atrim=0:{args.seconds},volume=0.14[a];[0:v]format=yuv420p[v]",
+               f"[1:a]atrim=0:{args.seconds},apad=pad_dur=1,volume=0.14[a];[0:v]format=yuv420p[v]",
                "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "20", "-r", str(fps),
-               "-shortest", out_mp4]
+               "-t", str(args.seconds), out_mp4]
     subprocess.run(cmd, check=True)
     print("OK:", out_mp4)
 

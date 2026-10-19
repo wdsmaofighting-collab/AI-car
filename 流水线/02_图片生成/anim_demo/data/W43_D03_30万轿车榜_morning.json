@@ -1,0 +1,44 @@
+[
+ {
+  "rank": 9,
+  "series_name": "小米SU7",
+  "brand_name": "小米汽车",
+  "count": 15751,
+  "last_rank": 9
+ },
+ {
+  "rank": 10,
+  "series_name": "Model 3",
+  "brand_name": "特斯拉",
+  "count": 14478,
+  "last_rank": 5
+ },
+ {
+  "rank": 61,
+  "series_name": "奔驰E级",
+  "brand_name": "奔驰",
+  "count": 8200,
+  "last_rank": 43
+ },
+ {
+  "rank": 64,
+  "series_name": "奥迪A6L",
+  "brand_name": "奥迪",
+  "count": 8022,
+  "last_rank": 67
+ },
+ {
+  "rank": 80,
+  "series_name": "宝马5系",
+  "brand_name": "宝马",
+  "count": 6863,
+  "last_rank": 78
+ },
+ {
+  "rank": 178,
+  "series_name": "领克03",
+  "brand_name": "领克",
+  "count": 2528,
+  "last_rank": 175
+ }
+]

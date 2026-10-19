@@ -1,0 +1,102 @@
+[
+ {
+  "rank": 8,
+  "series_name": "RAV4荣放",
+  "brand_name": "丰田",
+  "count": 16738,
+  "last_rank": 14,
+  "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/e8651090ef4344d1be51b524ff1904bf~tplv-resize:640:0.png?psm=motor.rank.data",
+  "climb": null,
+  "orig_rank": null
+ },
+ {
+  "rank": 14,
+  "series_name": "钛7 EV",
+  "brand_name": "方程豹",
+  "count": 13871,
+  "last_rank": 19,
+  "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/23d71782bceb420abb9e385b829ae904~tplv-resize:640:0.png?psm=motor.rank.data",
+  "climb": null,
+  "orig_rank": null
+ },
+ {
+  "rank": 15,
+  "series_name": "钛7 PHEV",
+  "brand_name": "方程豹",
+  "count": 13673,
+  "last_rank": 29,
+  "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/3bb475c050b541e494e0fc3c10da4d40~tplv-resize:640:0.png?psm=motor.rank.data",
+  "climb": null,
+  "orig_rank": null
+ },
+ {
+  "rank": 18,
+  "series_name": "星越L",
+  "brand_name": "吉利汽车",
+  "count": 13354,
+  "last_rank": 17,
+  "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/588bea89ef084984b66a2ee353b261ff~tplv-resize:640:0.png?psm=motor.rank.data",
+  "climb": null,
+  "orig_rank": null
+ },
+ {
+  "rank": 21,
+  "series_name": "途观L",
+  "brand_name": "大众",
+  "count": 12980,
+  "last_rank": 24,
+  "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/531775569f224f82a4f363c9ae6461f7~tplv-resize:640:0.png?psm=motor.rank.data",
+  "climb": null,
+  "orig_rank": null
+ },
+ {
+  "rank": 29,
+  "series_name": "探岳",
+  "brand_name": "大众",
+  "count": 11044,
+  "last_rank": 23,
+  "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/7eefe32d76bd4d3a97d5a24b520a2df7~tplv-resize:640:0.png?psm=motor.rank.data",
+  "climb": null,
+  "orig_rank": null
+ },
+ {
+  "rank": 43,
+  "series_name": "海狮06EV",
+  "brand_name": "比亚迪",
+  "count": 9942,
+  "last_rank": 40,
+  "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/2f4d4de44df0441383cd118517635fda~tplv-resize:640:0.png?psm=motor.rank.data",
+  "climb": null,
+  "orig_rank": null
+ },
+ {
+  "rank": 56,
+  "series_name": "本田CR-V",
+  "brand_name": "本田",
+  "count": 8492,
+  "last_rank": 44,
+  "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/541410e4d8134f54ab910e4d8fc59005~tplv-resize:640:0.png?psm=motor.rank.data",
+  "climb": null,
+  "orig_rank": null
+ },
+ {
+  "rank": 69,
+  "series_name": "华境S",
+  "brand_name": "华境",
+  "count": 7416,
+  "last_rank": 65,
+  "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/7f78edd30fe14b1eb199e85aa264f170~tplv-resize:640:0.png?psm=motor.rank.data",
+  "climb": null,
+  "orig_rank": null
+ },
+ {
+  "rank": 97,
+  "series_name": "昂科威",
+  "brand_name": "别克",
+  "count": 5638,
+  "last_rank": 71,
+  "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/dc18eb3ac0974de39301da05d78203e4~tplv-resize:640:0.png?psm=motor.rank.data",
+  "climb": null,
+  "orig_rank": null
+ }
+]
