@@ -29,3 +29,14 @@ jianying-editor/assets/
 # 示例与本地工作目录
 示例/
 .workbuddy/
+
+# 动画中间产物（可再生）
+流水线/02_图片生成/anim_demo/frames/
+流水线/02_图片生成/anim_demo/assets/
+流水线/02_图片生成/anim_demo/tts/
+流水线/02_图片生成/anim_demo/full.png
+流水线/02_图片生成/anim_demo/bg.png
+流水线/02_图片生成/anim_demo/*_chk*.png
+流水线/参考/tmp_frames/
+流水线/参考/tmp_tile.png
+流水线/03_剪映成片/tmp/

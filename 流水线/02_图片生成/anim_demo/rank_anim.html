@@ -1,0 +1,45 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+body{position:relative;width:1080px;height:1920px;background:radial-gradient(130% 100% at 18% 0%,#2e2150 0%,#221843 42%,#120d22 100%);color:#fff;padding:0 60px;overflow:hidden}
+/* ===== 安全区规范：顶部0-280禁放内容，核心安全带280-1380，底部1380-1920禁放 ===== */
+.brand{position:absolute;top:288px;left:60px;right:60px;text-align:center;font-size:30px;color:#ffd76a;font-weight:700;letter-spacing:3px}
+.brand small{color:rgba(255,255,255,.5);font-weight:400;margin-left:12px;font-size:20px;letter-spacing:1px}
+h1{position:absolute;top:336px;left:60px;right:60px;text-align:center;font-size:60px;line-height:1.15;font-weight:800;text-shadow:0 4px 18px rgba(0,0,0,.45)}
+h1 em{font-style:normal;color:#ffd76a}
+.subtitle{position:absolute;top:424px;left:60px;right:60px;text-align:center;font-size:26px;color:rgba(255,255,255,.55);letter-spacing:3px}
+.legend{position:absolute;top:470px;left:60px;right:60px;text-align:center;font-size:20px;color:rgba(255,255,255,.4)}
+/* 表头：列宽固定 64/130/280/140/90，车名与销量紧邻 */
+.hd{position:absolute;top:518px;left:60px;right:60px;display:flex;align-items:center;height:44px;font-size:20px;font-weight:600;color:rgba(255,255,255,.5);border-bottom:1px solid rgba(255,255,255,.16)}
+.hd .h1{width:64px;flex:none;text-align:center}
+.hd .h2{width:130px;flex:none}
+.hd .h3{width:280px;flex:none;padding-left:14px}
+.hd .h4{width:140px;flex:none;text-align:right}
+.hd .h5{width:90px;flex:none;text-align:right}
+/* 榜单行区：y=570 起，8行×88 = 704 → 到1274，数据来源1340 */
+.rows{position:absolute;top:570px;left:60px;right:60px}
+.row{height:78px;margin-bottom:10px;display:flex;align-items:center;border-radius:14px;background:rgba(255,255,255,.07);padding:0 12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.2)}
+.rank{width:46px;height:46px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800}
+.rank.gold{background:linear-gradient(135deg,#ffe08a,#f5a623);color:#3a2400}
+.rank.silver{background:linear-gradient(135deg,#e5e7eb,#9ca3af);color:#1f2937}
+.rank.bronze{background:linear-gradient(135deg,#f0b27a,#b45309);color:#fff}
+.rank.norm{background:rgba(255,255,255,.12);color:#cbb8ff}
+.ic{width:130px;flex:none;display:flex;justify-content:center}
+.row img{width:120px;height:56px;object-fit:contain;background:rgba(255,255,255,.06);border-radius:8px;padding:3px}
+.meta{width:280px;flex:none;padding-left:14px;min-width:0}
+.nm{font-size:27px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br{font-size:18px;color:rgba(255,255,255,.55);margin-top:1px}
+.val{width:140px;flex:none;text-align:right;font-size:28px;font-weight:800;color:#ffd76a}
+.ch{width:90px;flex:none;text-align:right;font-size:23px;font-weight:700}
+.foot{position:absolute;top:1340px;left:60px;right:60px;text-align:center;font-size:20px;color:rgba(255,255,255,.42)}
+.foot b{color:rgba(255,255,255,.65)}
+</style></head><body>
+<div class="brand">AI评车 <small>看懂车，不踩坑</small></div>
+<h1>{title}</h1>
+<div class="subtitle">{subtitle}</div>
+<div class="legend">↑↓＝名次较上月升/降 · 持平＝相同 · 新＝上月未上榜</div>
+<div class="hd"><span class="h1">排名</span><span class="h2"></span><span class="h3">车型 / 品牌</span><span class="h4">销量（辆）</span><span class="h5">较上月</span></div>
+<div class="rows">
+{rows}
+</div>
+<div class="foot">数据来源：懂车帝公开销量数据（零售量） · <b>AI评车</b>出品</div>
+</body></html>
