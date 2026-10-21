@@ -11,7 +11,9 @@ __pycache__/
 # 图片生成产物与缓存
 流水线/02_图片生成/output/
 流水线/02_图片生成/weeks/*/images/
-流水线/02_图片生成/assets/
+流水线/02_图片生成/assets/*
+!流水线/02_图片生成/assets/brand_logos/
+!流水线/02_图片生成/assets/brand_logos/*.png
 
 # 成片视频
 流水线/03_剪映成片/*.mp4

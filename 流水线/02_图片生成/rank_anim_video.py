@@ -19,6 +19,41 @@ UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit
 Y0 = 570      # 第一行顶部
 FLOOR = 1330  # 最后一行底部上限（数据来源 1340）
 
+# ---- 品牌小图标素材库（铁律：每行必须带品牌小图标）----
+LOGO_DIR = os.path.join(ROOT, "assets", "brand_logos")
+# 品牌名归一化：数据中的 brand_name → 素材库文件名（素材缺的留空走首字圆徽兜底）
+BRAND_ALIAS = {
+    "吉利汽车": "吉利", "零跑汽车": "零跑", "小鹏汽车": "小鹏", "理想汽车": "理想",
+    "五菱汽车": "五菱", "深蓝汽车": "深蓝", "AITO问界": "问界", "小米汽车": "小米",
+    "奇瑞QQ": "奇瑞QQ", "名爵": "MG", "MG汽车": "MG", "特斯拉汽车": "特斯拉",
+    "长安汽车": "长安", "哈弗汽车": "哈弗", "比亚迪汽车": "比亚迪", "丰田汽车": "丰田",
+    "大众汽车": "大众", "本田汽车": "本田", "宝马汽车": "宝马", "奥迪汽车": "奥迪",
+    "奔驰汽车": "奔驰", "红旗汽车": "红旗", "蔚来汽车": "蔚来", "极氪汽车": "极氪",
+    "领克汽车": "领克", "别克汽车": "别克", "福特汽车": "福特", "捷途汽车": "捷途",
+    "方程豹汽车": "方程豹", "埃安汽车": "埃安", "坦克汽车": "坦克", "奔腾汽车": "奔腾",
+    "长安启源汽车": "长安启源", "吉利银河汽车": "吉利银河", "华境汽车": "华境",
+    "firefly萤火虫": "firefly萤火虫",
+}
+
+def brand_logo_path(brand_name):
+    """按品牌名匹配本地 logo 素材，返回 file:// 路径；无素材返回 ''（渲染端用首字圆徽兜底）"""
+    if not brand_name:
+        return ""
+    key = (BRAND_ALIAS.get(brand_name) or brand_name).strip()
+    for cand in (key, key.replace("汽车", ""), key.replace("汽车", "").replace("品牌", "")):
+        p = os.path.join(LOGO_DIR, cand + ".png")
+        if os.path.exists(p):
+            return "file://" + p
+    return ""
+
+def brand_logo_html(brand_name, size=34):
+    """生成品牌小图标 HTML：有素材用 logo 图（白底圆形容器内嵌），无素材用首字圆徽兜底。绝不留白。"""
+    p = brand_logo_path(brand_name)
+    if p:
+        return (f'<div class="bl"><img src="{p}" alt=""></div>')
+    ch = (brand_name or "车")[0]
+    return f'<div class="bl bl-fallback">{ch}</div>'
+
 def layout_for(n):
     """行高自适应：行多压缩表格。行高=步长（无缝拼接，行间用1px分隔线，杜绝黑缝）。"""
     avail = FLOOR - Y0 - 110   # 预留数据来源区域
@@ -92,23 +127,68 @@ def row_html(i, r, compact=False, rh_=46):
     ch, chc = rank_change(r)
     img = download_img(r.get("image"))
     img_tag = f'<img src="file://{img}">' if img else ""
+    logo = brand_logo_html(r.get("brand_name"))
     if compact:
         return (f'<div class="row"><div class="rank">{n}</div>'
                 f'<div class="ic"><img src="file://{img}"></div>'
                 f'<div class="meta"><div class="nm" style="font-size:{max(15,int(rh_*0.5))}px">{r["series_name"]}</div>'
-                f'<div class="br" style="font-size:{max(11,int(rh_*0.32))}px">{r["brand_name"]}</div></div>'
+                f'<div class="br" style="font-size:{max(11,int(rh_*0.32))}px">{logo}<span>{r["brand_name"]}</span></div></div>'
                 f'<div class="val" style="font-size:{max(16,int(rh_*0.53))}px">{r["count"]:,}</div>'
                 f'<div class="ch" style="font-size:{max(14,int(rh_*0.45))}px;color:{chc}">{ch}</div></div>')
     return (f'<div class="row"><div class="rank {badge(n)}">{n}</div>'
             f'<div class="ic">{img_tag}</div>'
-            f'<div class="meta"><div class="nm">{r["series_name"]}</div><div class="br">{r["brand_name"]}</div></div>'
+            f'<div class="meta"><div class="nm">{r["series_name"]}</div><div class="br">{logo}<span>{r["brand_name"]}</span></div></div>'
             f'<div class="val">{r["count"]:,}</div>'
             f'<div class="ch" style="color:{chc}">{ch}</div></div>')
 
 FOOT_DIV = '<div class="foot">数据来源：懂车帝公开销量数据（零售量） · <b>AI评车</b>出品</div>'
 FOOT_Y0, FOOT_Y1 = 1320, 1395  # 数据来源行裁剪区（模板 top:1340px + 字号20px）
 
-def build_html(rows, title, subtitle, show_rows, include_foot=True):
+# ---- 多配色主题（body 背景渐变 + CSS 变量）----
+THEMES = {
+    # 深紫金（默认）：经典版式
+    "purple": dict(
+        bg="radial-gradient(130% 100% at 18% 0%,#2e2150 0%,#221843 42%,#120d22 100%)",
+        accent="#ffd76a", accent2="#ffb84d", rowa="rgba(255,255,255,.14)", rowb="rgba(255,255,255,.08)",
+        line="rgba(255,255,255,.16)", sub="rgba(255,255,255,.55)", faint="rgba(255,255,255,.42)",
+        gold="#ffe08a", gold2="#f5a623", goldtxt="#3a2400", normtxt="#cbb8ff"),
+    # 曜石黑金：黑底金边，冷峻高级
+    "blackgold": dict(
+        bg="radial-gradient(130% 100% at 18% 0%,#1f1f24 0%,#141419 45%,#07070a 100%)",
+        accent="#ffd76a", accent2="#e8a33d", rowa="rgba(255,255,255,.12)", rowb="rgba(255,255,255,.05)",
+        line="rgba(255,215,106,.22)", sub="rgba(255,255,255,.52)", faint="rgba(255,255,255,.40)",
+        gold="#ffe08a", gold2="#f5a623", goldtxt="#2a1b05", normtxt="#cbb8ff"),
+    # 深海蓝金：科技商务
+    "ocean": dict(
+        bg="radial-gradient(130% 100% at 18% 0%,#0e2a4a 0%,#0a1e38 45%,#04101f 100%)",
+        accent="#7fd0ff", accent2="#4aa8e8", rowa="rgba(127,208,255,.14)", rowb="rgba(127,208,255,.06)",
+        line="rgba(127,208,255,.22)", sub="rgba(255,255,255,.55)", faint="rgba(255,255,255,.42)",
+        gold="#ffe08a", gold2="#f5a623", goldtxt="#3a2400", normtxt="#a8d8ff"),
+    # 翡翠绿金：沉稳质感
+    "jade": dict(
+        bg="radial-gradient(130% 100% at 18% 0%,#0f3d2e 0%,#0b2b20 45%,#041710 100%)",
+        accent="#ffd76a", accent2="#e8a33d", rowa="rgba(255,255,255,.12)", rowb="rgba(255,255,255,.05)",
+        line="rgba(255,215,106,.22)", sub="rgba(255,255,255,.52)", faint="rgba(255,255,255,.40)",
+        gold="#ffe08a", gold2="#f5a623", goldtxt="#2a1b05", normtxt="#cbb8ff"),
+    # 酒红鎏金：节日/喜庆
+    "wine": dict(
+        bg="radial-gradient(130% 100% at 18% 0%,#4a1424 0%,#330c18 45%,#190409 100%)",
+        accent="#ffd76a", accent2="#e8a33d", rowa="rgba(255,255,255,.12)", rowb="rgba(255,255,255,.05)",
+        line="rgba(255,215,106,.20)", sub="rgba(255,255,255,.52)", faint="rgba(255,255,255,.40)",
+        gold="#ffe08a", gold2="#f5a623", goldtxt="#2a1b05", normtxt="#cbb8ff"),
+}
+
+def theme_css(name):
+    """返回 body 上 CSS 变量 + 背景渐变的注入片段；未知主题回退默认。"""
+    t = THEMES.get(name or "purple", THEMES["purple"])
+    return (f'background:{t["bg"]};'
+            f'--accent:{t["accent"]};--accent2:{t["accent2"]};'
+            f'--rowa:{t["rowa"]};--rowb:{t["rowb"]};'
+            f'--line:{t["line"]};--sub:{t["sub"]};--faint:{t["faint"]};'
+            f'--gold:{t["gold"]};--gold2:{t["gold2"]};--goldtxt:{t["goldtxt"]};'
+            f'--normtxt:{t["normtxt"]};')
+
+def build_html(rows, title, subtitle, show_rows, include_foot=True, theme="purple"):
     tpl = open(os.path.join(WORK, "rank_anim.html"), encoding="utf-8").read()
     compact = len(rows) > 12
     step, rh = layout_for(len(rows))
@@ -130,6 +210,7 @@ def build_html(rows, title, subtitle, show_rows, include_foot=True):
         rows_html = "".join(f'<div class="row" style="opacity:0">{row_html(i, r, compact, rh)}</div>' for i, r in enumerate(rows))
     if not include_foot:
         tpl = tpl.replace(FOOT_DIV, "")
+    tpl = tpl.replace("{THEME_BG}", theme_css(theme))
     return (tpl.replace("{title}", title)
                .replace("{subtitle}", subtitle)
                .replace("{rows}", rows_html))
@@ -143,6 +224,8 @@ def main():
     ap.add_argument("--seconds", type=float, default=9.0)
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--bgm", default="")
+    ap.add_argument("--theme", default="purple",
+                    help="配色主题：purple/blackgold/ocean/jade/wine")
     ap.add_argument("--out", default="rank_anim_demo.mp4")
     args = ap.parse_args()
 
@@ -152,8 +235,8 @@ def main():
 
     full_html = os.path.join(WORK, "full.html")
     bg_html = os.path.join(WORK, "bg.html")
-    open(full_html, "w", encoding="utf-8").write(build_html(rows, args.title, args.subtitle, True))
-    open(bg_html, "w", encoding="utf-8").write(build_html(rows, args.title, args.subtitle, False, include_foot=False))
+    open(full_html, "w", encoding="utf-8").write(build_html(rows, args.title, args.subtitle, True, theme=args.theme))
+    open(bg_html, "w", encoding="utf-8").write(build_html(rows, args.title, args.subtitle, False, include_foot=False, theme=args.theme))
     print("渲染 full/bg ...")
     screenshot(full_html, os.path.join(WORK, "full.png"))
     screenshot(bg_html, os.path.join(WORK, "bg.png"))

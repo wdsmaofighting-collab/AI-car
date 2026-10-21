@@ -21,6 +21,38 @@ CACHE = os.path.join(ROOT, "assets", "cache")
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(CACHE, exist_ok=True)
 
+# 品牌小图标素材库（铁律：图内必须有品牌小图标）——与 rank_anim_video.py 共用同一逻辑
+LOGO_DIR = os.path.join(ROOT, "assets", "brand_logos")
+BRAND_ALIAS = {
+    "吉利汽车": "吉利", "零跑汽车": "零跑", "小鹏汽车": "小鹏", "理想汽车": "理想",
+    "五菱汽车": "五菱", "深蓝汽车": "深蓝", "AITO问界": "问界", "小米汽车": "小米",
+    "奇瑞QQ": "奇瑞QQ", "名爵": "MG", "MG汽车": "MG", "特斯拉汽车": "特斯拉",
+    "长安汽车": "长安", "哈弗汽车": "哈弗", "比亚迪汽车": "比亚迪", "丰田汽车": "丰田",
+    "大众汽车": "大众", "本田汽车": "本田", "宝马汽车": "宝马", "奥迪汽车": "奥迪",
+    "奔驰汽车": "奔驰", "红旗汽车": "红旗", "蔚来汽车": "蔚来", "极氪汽车": "极氪",
+    "领克汽车": "领克", "别克汽车": "别克", "福特汽车": "福特", "捷途汽车": "捷途",
+    "方程豹汽车": "方程豹", "埃安汽车": "埃安", "坦克汽车": "坦克", "奔腾汽车": "奔腾",
+    "长安启源汽车": "长安启源", "吉利银河汽车": "吉利银河", "华境汽车": "华境",
+    "firefly萤火虫": "firefly萤火虫",
+}
+
+def brand_logo_path(brand_name):
+    if not brand_name:
+        return ""
+    key = (BRAND_ALIAS.get(brand_name) or brand_name).strip()
+    for cand in (key, key.replace("汽车", ""), key.replace("汽车", "").replace("品牌", "")):
+        p = os.path.join(LOGO_DIR, cand + ".png")
+        if os.path.exists(p):
+            return "file://" + p
+    return ""
+
+def brand_logo_html(brand_name, size=30):
+    p = brand_logo_path(brand_name)
+    if p:
+        return f'<span class="bl"><img src="{p}" alt=""></span>'
+    ch = (brand_name or "车")[0]
+    return f'<span class="bl bl-fallback">{ch}</span>'
+
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126.0 Safari/537.36"}
 
 
@@ -139,7 +171,7 @@ def build_single(it, title, date_label):
     chips = []
     brand = (sd or {}).get("brand") or it.get("brand")
     if brand:
-        chips.append(f'<span class="chip">{esc(brand)}</span>')
+        chips.append(f'<span class="chip">{brand_logo_html(brand, 30)}<b>{esc(brand)}</b></span>')
     if it.get("tag"):
         chips.append(f'<span class="chip">{esc(it["tag"])}</span>')
     if price:
@@ -160,7 +192,12 @@ h1{{font-size:58px;line-height:1.3;margin-top:18px;font-weight:800;text-shadow:0
 .car{{width:100%;height:620px;object-fit:cover;border-radius:22px;margin-top:30px;box-shadow:0 18px 46px rgba(0,0,0,.5);background:rgba(255,255,255,.06)}}
 .car-empty{{display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700;color:rgba(255,255,255,.35);background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}}
 .chips{{display:flex;gap:16px;flex-wrap:wrap;margin-top:28px}}
-.chip{{padding:12px 26px;border-radius:999px;background:rgba(255,255,255,.12);font-size:26px;font-weight:600;color:#fff}}
+.chip{{padding:10px 22px;border-radius:999px;background:rgba(255,255,255,.12);font-size:26px;font-weight:600;color:#fff;display:inline-flex;align-items:center;gap:10px}}
+.chip b{{font-weight:600}}
+/* 品牌小图标（铁律）：白底圆形容器内嵌 logo，无素材用首字圆徽兜底 */
+.bl{{width:30px;height:30px;flex:none;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.35)}}
+.bl img{{width:80%;height:80%;object-fit:contain;background:transparent;padding:0;border-radius:0}}
+.bl-fallback{{background:linear-gradient(135deg,#ffe08a,#f5a623);color:#2a1b05;font-size:15px;font-weight:800}}
 .chip.price{{background:linear-gradient(135deg,#ffe08a,#f5a623);color:#3a2400}}
 .chip.sale{{background:rgba(124,255,178,.16);color:#7CFFB2}}
 .chip .sub{{font-size:18px;margin-left:6px;opacity:.7}}
