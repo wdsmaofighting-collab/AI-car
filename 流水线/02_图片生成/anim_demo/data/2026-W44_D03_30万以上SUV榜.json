@@ -1,0 +1,102 @@
+[
+  {
+    "rank": 20,
+    "series_name": "蔚来ES8",
+    "brand_name": "蔚来",
+    "count": 10539,
+    "last_rank": 16,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/3ee6d8e17f414ad9b5a4546607ec9877~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 20
+  },
+  {
+    "rank": 22,
+    "series_name": "问界M9",
+    "brand_name": "AITO问界",
+    "count": 10262,
+    "last_rank": 21,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/06badbbc5cfd4dbdbd39ae9e86c2b739~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 22
+  },
+  {
+    "rank": 41,
+    "series_name": "蔚来ES9",
+    "brand_name": "蔚来",
+    "count": 7706,
+    "last_rank": 46,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/2160db5d5c2644c9af3d6363103c8d8e~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 41
+  },
+  {
+    "rank": 51,
+    "series_name": "宝马X5",
+    "brand_name": "宝马",
+    "count": 6131,
+    "last_rank": 74,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/bf84f7f297c74b4ab69467bef101e7e1~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 51
+  },
+  {
+    "rank": 58,
+    "series_name": "ZEEKR 9X",
+    "brand_name": "极氪",
+    "count": 5175,
+    "last_rank": 89,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/aa455b63a7a54255ad80d02ec31a7c1c~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 58
+  },
+  {
+    "rank": 64,
+    "series_name": "理想L8",
+    "brand_name": "理想汽车",
+    "count": 4924,
+    "last_rank": 47,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/0c601ce68ac14d28b32c1060a1a5be02~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 64
+  },
+  {
+    "rank": 91,
+    "series_name": "ZEEKR 8X",
+    "brand_name": "极氪",
+    "count": 2825,
+    "last_rank": 102,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/0c80ca14584f41119a8904a0045fc2af~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 91
+  },
+  {
+    "rank": 104,
+    "series_name": "理想L9",
+    "brand_name": "理想汽车",
+    "count": 2386,
+    "last_rank": 105,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/61f3326ce80a4d7a82d5f1e0a37be281~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 104
+  },
+  {
+    "rank": 114,
+    "series_name": "奔驰GLE",
+    "brand_name": "奔驰",
+    "count": 2100,
+    "last_rank": 165,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/08c985b65acf4f558131de2b2c9f1e25~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 114
+  },
+  {
+    "rank": 152,
+    "series_name": "问界M8",
+    "brand_name": "AITO问界",
+    "count": 1216,
+    "last_rank": 136,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/5dd7baa13f2349d6adbab30c5f58e168~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 152
+  }
+]

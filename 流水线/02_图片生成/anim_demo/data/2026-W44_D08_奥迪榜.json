@@ -1,0 +1,52 @@
+[
+  {
+    "rank": 64,
+    "series_name": "奥迪A6L",
+    "brand_name": "奥迪",
+    "count": 8022,
+    "last_rank": 67,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/91eaac8446114757841144c12ddb8d37~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 64
+  },
+  {
+    "rank": 88,
+    "series_name": "奥迪Q5L",
+    "brand_name": "奥迪",
+    "count": 6172,
+    "last_rank": 82,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/0eb7058e774841969c92d987e64c09f5~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 88
+  },
+  {
+    "rank": 100,
+    "series_name": "奥迪A3",
+    "brand_name": "奥迪",
+    "count": 5376,
+    "last_rank": 109,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/2440a980eef1436cb95453dd91fbddb3~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 100
+  },
+  {
+    "rank": 141,
+    "series_name": "奥迪A5L",
+    "brand_name": "奥迪",
+    "count": 3251,
+    "last_rank": 154,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/aee9d99cbdc84431af52691092176642~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 141
+  },
+  {
+    "rank": 201,
+    "series_name": "奥迪A4L",
+    "brand_name": "奥迪",
+    "count": 2146,
+    "last_rank": 201,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/da440185e7f349d6b0d58938facb129d~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 201
+  }
+]
