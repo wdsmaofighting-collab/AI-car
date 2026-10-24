@@ -138,32 +138,79 @@ def select_ai_mark():
 
 
 def set_schedule(date_str, time_str):
-    """date_str: 2026-10-19, time_str: 18:00"""
-    # 1 切定时
-    _js("const w2 = doc.querySelector('.post-time-wrap'); if (!w2) return 'no'; const h = Array.from(w2.querySelectorAll('div,span,label,[class*=radio]')).find(c => (c.textContent||'').trim() === '定时'); if (h) ['pointerdown','mousedown','mouseup','click'].forEach(ev => h.dispatchEvent(new MouseEvent(ev,{bubbles:true,cancelable:true,view:window}))); return 'ok';")
-    time.sleep(1.2)
-    # 2 翻月 + 选日
+    """date_str: 2026-10-19, time_str: 18:00。
+    发布页 Vue 组件只响应真实鼠标事件：
+      - 打开日历面板 = 真实坐标点击「发表时间」输入框（切定时后该输入框才出现）
+      - 翻月/选日 = td/箭头 getBoundingClientRect 换算 0-1000 坐标后 bu.click_xy 真实点击
+      - 选时分 = JS dispatchEvent 点击 li（实证有效，比坐标点击稳）
+    返回输入框最终值用于校验。
+    """
     month_part = date_str[5:7]
     day_part = date_str[8:10]
-    r = _js("const pk = doc.querySelector('.weui-desktop-picker__date'); if (!pk) return 'no-picker'; let label = pk.querySelector('.weui-desktop-picker__panel__label'); if (!label) return 'no-label'; if (label.textContent.trim().indexOf('月') < 0) { const ls = pk.querySelectorAll('.weui-desktop-picker__panel__label'); label = ls[ls.length-1]; } if ((label.textContent||'').trim().replace('月','') !== %r) { const rb = pk.querySelector('.weui-desktop-btn__icon__right'); if (rb) rb.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window})); } return 'month-ok';" % str(int(month_part)))
-    # 若翻月，等待渲染
-    if '月' not in month_part and month_part != '10':
-        time.sleep(0.8)
-    r2 = _js("const pk2 = doc.querySelector('.weui-desktop-picker__date'); if (!pk2) return 'no'; const td = Array.from(pk2.querySelectorAll('td')).find(c => (c.textContent||'').trim() === %r); if (!td) return 'no-day'; const a = td.querySelector('a') || td; ['mousedown','mouseup','click'].forEach(ev => a.dispatchEvent(new MouseEvent(ev,{bubbles:true,cancelable:true,view:window}))); return 'day-ok';" % day_part)
-    time.sleep(0.8)
-    # 3 展开时间面板
-    _js("const dd = doc.querySelector('.weui-desktop-picker__dd'); if (!dd) return 'no'; const ic = dd.querySelector('.weui-desktop-icon__time') || doc.querySelector('.weui-desktop-icon__time'); if (ic) ['pointerdown','mousedown','mouseup','click'].forEach(ev => ic.dispatchEvent(new MouseEvent(ev,{bubbles:true,cancelable:true,view:window}))); return 'ok';")
-    time.sleep(1)
-    # 4 选时分
     hour_part = time_str[:2]
     min_part = time_str[3:5]
-    r3 = _js("const ddt = doc.querySelector('.weui-desktop-picker__dd__time'); if (!ddt) return 'no-time-dd'; const ps = ddt.querySelectorAll('.weui-desktop-picker__time__panel'); if (!ps.length) return 'no-panels'; const hl = Array.from(ps[0].querySelectorAll('li')).find(x => (x.textContent||'').trim() === %r); if (hl) ['pointerdown','mousedown','mouseup','click'].forEach(ev => hl.dispatchEvent(new MouseEvent(ev,{bubbles:true,cancelable:true,view:window}))); const ml = Array.from(ps[1].querySelectorAll('li')).find(x => (x.textContent||'').trim() === %r); if (ml) ['pointerdown','mousedown','mouseup','click'].forEach(ev => ml.dispatchEvent(new MouseEvent(ev,{bubbles:true,cancelable:true,view:window}))); return 'time-ok';" % (hour_part, min_part))
-    time.sleep(0.8)
-    # 5 关闭面板
-    bu.click_xy(150, 200)
+
+    # 1 切定时（如已定时则跳过）
+    _js("const w2 = doc.querySelector('.post-time-wrap'); if (!w2) return 'no'; const h = Array.from(w2.querySelectorAll('div,span,label,[class*=radio]')).find(c => (c.textContent||'').trim() === '定时'); if (h) ['pointerdown','mousedown','mouseup','click'].forEach(ev => h.dispatchEvent(new MouseEvent(ev,{bubbles:true,cancelable:true,view:window}))); return 'ok';")
+    time.sleep(1.5)
+
+    # 2 点击「发表时间」输入框打开日历面板（关键：不点不渲染）
+    r_open = _js("const ins = Array.from(doc.querySelectorAll('input.weui-desktop-form__input')); const di = ins.find(i => (i.value||'').indexOf('20') >= 0); if (!di) return 'no-input'; const rc = di.getBoundingClientRect(); if (rc.width < 5) return 'hidden'; return JSON.stringify({x: Math.round(rc.x+rc.width/2), y: Math.round(rc.y+rc.height/2), vw: window.innerWidth, vh: window.innerHeight});")
+    if r_open.startswith('{'):
+        p = json.loads(r_open)
+        bu.click_xy(int(p['x']/p['vw']*1000), int(p['y']/p['vh']*1000))
+        time.sleep(1.5)
+    else:
+        return 'open-fail:' + r_open
+
+    # 3 翻月：label 形如 "2026年10月"，目标月份不在则点右箭头翻月
+    def _label():
+        return _js("const pk = doc.querySelector('.weui-desktop-picker__date'); if (!pk) return 'no-picker'; const ls = pk.querySelectorAll('.weui-desktop-picker__panel__label'); let label = pk.querySelector('.weui-desktop-picker__panel__label'); if (label && label.textContent.trim().indexOf('月') < 0) label = ls[ls.length-1]; if (!label) return 'no-label'; const rc = label.getBoundingClientRect(); if (rc.width < 5) return 'hidden'; return (label.textContent||'').trim();")
+    label_txt = _label()
+    if label_txt in ('no-picker', 'no-label', 'hidden'):
+        return 'month-fail:' + label_txt
+    month_key = str(int(month_part)) + '月'
+    for _ in range(2):
+        if month_key in label_txt.replace(' ', ''):
+            break
+        r_turn = _js("const pk = doc.querySelector('.weui-desktop-picker__date'); if (!pk) return 'no'; const rb = pk.querySelector('.weui-desktop-btn__icon__right'); if (!rb) return 'no-arrow'; const rc = rb.getBoundingClientRect(); if (rc.width < 5) return 'small'; return JSON.stringify({x: Math.round(rc.x+rc.width/2), y: Math.round(rc.y+rc.height/2), vw: window.innerWidth, vh: window.innerHeight});")
+        if r_turn.startswith('{'):
+            pt = json.loads(r_turn)
+            bu.click_xy(int(pt['x']/pt['vw']*1000), int(pt['y']/pt['vh']*1000))
+            time.sleep(1.2)
+            label_txt = _label()
+        else:
+            return 'turn-fail:' + r_turn
+
+    # 4 选日：真实坐标点击 td
+    r2 = _js("const pk2 = doc.querySelector('.weui-desktop-picker__date'); if (!pk2) return 'no'; const td = Array.from(pk2.querySelectorAll('td')).find(c => (c.textContent||'').trim() === %r); if (!td) return 'no-day'; const rc = td.getBoundingClientRect(); if (rc.width < 5) return 'small'; return JSON.stringify({x: Math.round(rc.x+rc.width/2), y: Math.round(rc.y+rc.height/2), vw: window.innerWidth, vh: window.innerHeight});" % day_part)
+    if r2.startswith('{'):
+        p2 = json.loads(r2)
+        bu.click_xy(int(p2['x']/p2['vw']*1000), int(p2['y']/p2['vh']*1000))
+    else:
+        return 'day-fail:' + r2
     time.sleep(1.2)
-    # 6 验证
-    r4 = _js("const ins = Array.from(doc.querySelectorAll('input.weui-desktop-form__input')); const di = ins.find(i => i.getAttribute('placeholder') === '请选择发表时间'); return di ? di.value : 'no-val';")
+
+    # 5 点击时间文本展开时分面板（真实坐标）
+    r_t = _js("const dd = doc.querySelector('.weui-desktop-picker__dd'); if (!dd) return 'no-dd'; const tm = dd.querySelector('.weui-desktop-picker__time'); if (!tm) return 'no-time'; const rc = tm.getBoundingClientRect(); if (rc.width < 5) return 'small'; return JSON.stringify({x: Math.round(rc.x+rc.width/2), y: Math.round(rc.y+rc.height/2), vw: window.innerWidth, vh: window.innerHeight});")
+    if r_t.startswith('{'):
+        pt = json.loads(r_t)
+        bu.click_xy(int(pt['x']/pt['vw']*1000), int(pt['y']/pt['vh']*1000))
+        time.sleep(1.2)
+    else:
+        return 'time-open-fail:' + r_t
+
+    # 6 选时分：JS dispatch li（实证有效）
+    r3 = _js("const ddt = doc.querySelector('.weui-desktop-picker__dd__time'); if (!ddt) return 'no-time-dd'; const ps = ddt.querySelectorAll('.weui-desktop-picker__time__panel'); if (!ps.length) return 'no-panels'; const hl = Array.from(ps[0].querySelectorAll('li')).find(x => (x.textContent||'').trim() === %r); if (!hl) return 'no-hour'; const ml = Array.from(ps[1].querySelectorAll('li')).find(x => (x.textContent||'').trim() === %r); if (!ml) return 'no-min'; ['mousedown','mouseup','click'].forEach(ev => hl.dispatchEvent(new MouseEvent(ev,{bubbles:true,cancelable:true,view:window}))); ['mousedown','mouseup','click'].forEach(ev => ml.dispatchEvent(new MouseEvent(ev,{bubbles:true,cancelable:true,view:window}))); return 'ok';" % (hour_part, min_part))
+    if r3 != 'ok':
+        return 'time-fail:' + r3
+    time.sleep(1)
+
+    # 7 关闭面板
+    bu.click_xy(150, 200)
+    time.sleep(1.5)
+    # 8 验证
+    r4 = _js("const ins = Array.from(doc.querySelectorAll('input.weui-desktop-form__input')); const di = ins.find(i => (i.value||'').indexOf('20') >= 0); return di ? di.value : 'no-val';")
     return r4
 
 
