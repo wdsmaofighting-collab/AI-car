@@ -1,0 +1,55 @@
+{
+  "source": "https://www.dongchedi.com/",
+  "fetched_at": "2026-10-24 11:30:20",
+  "note": "数据来自懂车帝首页资讯流（编辑精选），按热点定义评分，未做任何编造",
+  "rule": "评分=品牌(0-3)+事件词(0-4)+位置(0-2)+时效(1)，≥6分入候选池",
+  "items": [
+    {
+      "title": "能飞天的特斯拉火箭版不量产",
+      "brief": "能飞天的特斯拉火箭版不量产",
+      "url": "https://www.dongchedi.com/article/7697464936952365593",
+      "image": "//p3.dcarimg.com/img/tos-cn-i-dcdx/98db60168b6b4225ae5c1e1e23b92468~624x0.image",
+      "car_image": "",
+      "min_price": 0,
+      "max_price": 0,
+      "sale_count": 0,
+      "sale_month": "",
+      "score": 6.0,
+      "tag": "品牌",
+      "brand": "特斯拉",
+      "series_id": ""
+    },
+    {
+      "title": "奥迪A6L（热门车型）",
+      "brief": "奥迪A6L（热门车型）",
+      "url": "https://www.dongchedi.com/auto/series/99",
+      "image": "",
+      "car_image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/91eaac8446114757841144c12ddb8d37~tplv-resize:640:0.png?psm=motor.rank.data",
+      "min_price": 26.33,
+      "max_price": 45.67,
+      "sale_count": 8022,
+      "sale_month": "202609",
+      "score": 6.0,
+      "tag": "热门车型",
+      "brand": "奥迪",
+      "series_id": "99",
+      "match_series": "奥迪A6L"
+    },
+    {
+      "title": "小米SU7（热门车型）",
+      "brief": "小米SU7（热门车型）",
+      "url": "https://www.dongchedi.com/auto/series/6187",
+      "image": "",
+      "car_image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/cbdad660b73c48808f6c6317e38738e2~tplv-resize:640:0.png?psm=motor.rank.data",
+      "min_price": 21.99,
+      "max_price": 30.39,
+      "sale_count": 16518,
+      "sale_month": "202608",
+      "score": 6,
+      "tag": "热门车型",
+      "brand": "小米",
+      "series_id": "6187",
+      "match_series": "小米SU7"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "title": "国产全尺寸SUV巅峰对决",
+  "subtitle": "坦克700 Hi4-T vs 问界M9 · 尺寸与指导价对比",
+  "A": {
+    "name": "坦克700 Hi4-T",
+    "price": "50.80万起",
+    "image": "/Users/peace/Desktop/money/AI评车/流水线/02_图片生成/assets/compare_tmp/tank700_1.png",
+    "dims": [["车长", 5105], ["车宽", 2061], ["车高", 1985], ["轴距", 3000]]
+  },
+  "B": {
+    "name": "问界M9",
+    "price": "47.98万起",
+    "image": "/Users/peace/Desktop/money/AI评车/流水线/02_图片生成/assets/compare_tmp/m9_1.png",
+    "dims": [["车长", 5285], ["车宽", 2026], ["车高", 1845], ["轴距", 3125]]
+  },
+  "source": "尺寸/指导价：懂车帝车型页实测 · 2026-10-24"
+}

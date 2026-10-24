@@ -1,0 +1,1502 @@
+{
+"5382": {
+"name": "卡罗拉锐放",
+"brand": "丰田",
+"type": "SUV"
+},
+"6025": {
+"name": "博越L",
+"brand": "吉利汽车",
+"type": "SUV"
+},
+"393": {
+"name": "朗逸",
+"brand": "大众",
+"type": "轿车"
+},
+"546": {
+"name": "RAV4荣放",
+"brand": "丰田",
+"type": "SUV"
+},
+"4857": {
+"name": "星越L",
+"brand": "吉利汽车",
+"type": "SUV"
+},
+"1145": {
+"name": "轩逸",
+"brand": "日产",
+"type": "轿车"
+},
+"414": {
+"name": "速腾",
+"brand": "大众",
+"type": "轿车"
+},
+"2835": {
+"name": "探岳",
+"brand": "大众",
+"type": "SUV"
+},
+"404": {
+"name": "途观L",
+"brand": "大众",
+"type": "SUV"
+},
+"415": {
+"name": "迈腾",
+"brand": "大众",
+"type": "轿车"
+},
+"535": {
+"name": "凯美瑞",
+"brand": "丰田",
+"type": "轿车"
+},
+"398": {
+"name": "帕萨特",
+"brand": "大众",
+"type": "轿车"
+},
+"2975": {
+"name": "缤越",
+"brand": "吉利汽车",
+"type": "SUV"
+},
+"5369": {
+"name": "锋兰达",
+"brand": "丰田",
+"type": "SUV"
+},
+"145": {
+"name": "宝马3系",
+"brand": "宝马",
+"type": "轿车"
+},
+"214": {
+"name": "奔驰E级",
+"brand": "奔驰",
+"type": "轿车"
+},
+"280": {
+"name": "本田CR-V",
+"brand": "本田",
+"type": "SUV"
+},
+"3476": {
+"name": "星瑞",
+"brand": "吉利汽车",
+"type": "轿车"
+},
+"2794": {
+"name": "瑞虎8",
+"brand": "奇瑞",
+"type": "SUV"
+},
+"4172": {
+"name": "威兰达",
+"brand": "丰田",
+"type": "SUV"
+},
+"3196": {
+"name": "长安CS75 PLUS",
+"brand": "长安",
+"type": "SUV"
+},
+"3068": {
+"name": "亚洲龙",
+"brand": "丰田",
+"type": "轿车"
+},
+"4567": {
+"name": "北京越野BJ30",
+"brand": "北京越野",
+"type": "SUV"
+},
+"216": {
+"name": "奔驰GLC",
+"brand": "奔驰",
+"type": "SUV"
+},
+"542": {
+"name": "卡罗拉",
+"brand": "丰田",
+"type": "轿车"
+},
+"99": {
+"name": "奥迪A6L",
+"brand": "奥迪",
+"type": "轿车"
+},
+"733": {
+"name": "帝豪",
+"brand": "吉利汽车",
+"type": "轿车"
+},
+"352": {
+"name": "昂科威",
+"brand": "别克",
+"type": "SUV"
+},
+"212": {
+"name": "奔驰C级",
+"brand": "奔驰",
+"type": "轿车"
+},
+"5223": {
+"name": "赛那",
+"brand": "丰田",
+"type": "MPV"
+},
+"146": {
+"name": "宝马5系",
+"brand": "宝马",
+"type": "轿车"
+},
+"4563": {
+"name": "长城大狗",
+"brand": "哈弗",
+"type": "SUV"
+},
+"2916": {
+"name": "奥迪Q5L",
+"brand": "奥迪",
+"type": "SUV"
+},
+"1455": {
+"name": "逸动",
+"brand": "长安",
+"type": "轿车"
+},
+"2836": {
+"name": "途岳",
+"brand": "大众",
+"type": "SUV"
+},
+"5852": {
+"name": "艾瑞泽8",
+"brand": "奇瑞",
+"type": "轿车"
+},
+"2812": {
+"name": "宝马X3",
+"brand": "宝马",
+"type": "SUV"
+},
+"289": {
+"name": "雅阁",
+"brand": "本田",
+"type": "轿车"
+},
+"536": {
+"name": "汉兰达",
+"brand": "丰田",
+"type": "SUV"
+},
+"95": {
+"name": "奥迪A3",
+"brand": "奥迪",
+"type": "轿车"
+},
+"6132": {
+"name": "红旗H5",
+"brand": "红旗",
+"type": "轿车"
+},
+"4079": {
+"name": "皓影",
+"brand": "本田",
+"type": "SUV"
+},
+"347": {
+"name": "君越",
+"brand": "别克",
+"type": "轿车"
+},
+"409": {
+"name": "宝来",
+"brand": "大众",
+"type": "轿车"
+},
+"5563": {
+"name": "捷途旅行者",
+"brand": "捷途",
+"type": "SUV"
+},
+"6227": {
+"name": "瑞虎9",
+"brand": "奇瑞",
+"type": "SUV"
+},
+"5273": {
+"name": "宝马X5",
+"brand": "宝马",
+"type": "SUV"
+},
+"148": {
+"name": "宝马X1",
+"brand": "宝马",
+"type": "SUV"
+},
+"5858": {
+"name": "格瑞维亚",
+"brand": "丰田",
+"type": "MPV"
+},
+"1794": {
+"name": "传祺M8",
+"brand": "广汽传祺",
+"type": "MPV"
+},
+"4840": {
+"name": "皇冠陆放",
+"brand": "丰田",
+"type": "SUV"
+},
+"24521": {
+"name": "奥迪A5L",
+"brand": "奥迪",
+"type": "轿车"
+},
+"861": {
+"name": "凯迪拉克XT5",
+"brand": "凯迪拉克",
+"type": "SUV"
+},
+"100": {
+"name": "奥迪Q3",
+"brand": "奥迪",
+"type": "SUV"
+},
+"1623": {
+"name": "领克03",
+"brand": "领克",
+"type": "轿车"
+},
+"353": {
+"name": "别克GL8",
+"brand": "别克",
+"type": "MPV"
+},
+"1310": {
+"name": "伊兰特",
+"brand": "现代",
+"type": "轿车"
+},
+"1147": {
+"name": "天籁",
+"brand": "日产",
+"type": "轿车"
+},
+"96": {
+"name": "奥迪A4L",
+"brand": "奥迪",
+"type": "轿车"
+},
+"3159": {
+"name": "红旗HS5",
+"brand": "红旗",
+"type": "SUV"
+},
+"2875": {
+"name": "英仕派",
+"brand": "本田",
+"type": "轿车"
+},
+"3736": {
+"name": "凯迪拉克CT5",
+"brand": "凯迪拉克",
+"type": "轿车"
+},
+"1282": {
+"name": "沃尔沃XC60",
+"brand": "沃尔沃",
+"type": "SUV"
+},
+"5929": {
+"name": "揽巡",
+"brand": "大众",
+"type": "SUV"
+},
+"1281": {
+"name": "沃尔沃S90",
+"brand": "沃尔沃",
+"type": "轿车"
+},
+"579": {
+"name": "蒙迪欧",
+"brand": "福特",
+"type": "轿车"
+},
+"649": {
+"name": "哈弗H6",
+"brand": "哈弗",
+"type": "SUV"
+},
+"276": {
+"name": "思域",
+"brand": "本田",
+"type": "轿车"
+},
+"585": {
+"name": "锐界",
+"brand": "福特",
+"type": "SUV"
+},
+"348": {
+"name": "君威",
+"brand": "别克",
+"type": "轿车"
+},
+"4615": {
+"name": "坦克300",
+"brand": "坦克",
+"type": "SUV"
+},
+"24944": {
+"name": "奥迪A5L Sportback",
+"brand": "奥迪",
+"type": "轿车"
+},
+"5288": {
+"name": "长安UNI-V",
+"brand": "长安",
+"type": "轿车"
+},
+"1279": {
+"name": "沃尔沃S60",
+"brand": "沃尔沃",
+"type": "轿车"
+},
+"164": {
+"name": "北京越野BJ40",
+"brand": "北京越野",
+"type": "SUV"
+},
+"547": {
+"name": "普拉多",
+"brand": "丰田",
+"type": "SUV"
+},
+"410": {
+"name": "高尔夫",
+"brand": "大众",
+"type": "轿车"
+},
+"617": {
+"name": "传祺GS8",
+"brand": "广汽传祺",
+"type": "SUV"
+},
+"397": {
+"name": "凌渡",
+"brand": "大众",
+"type": "轿车"
+},
+"25991": {
+"name": "奔驰GLE",
+"brand": "奔驰",
+"type": "SUV"
+},
+"405": {
+"name": "途昂",
+"brand": "大众",
+"type": "SUV"
+},
+"291": {
+"name": "奥德赛",
+"brand": "本田",
+"type": "MPV"
+},
+"1318": {
+"name": "索纳塔",
+"brand": "现代",
+"type": "轿车"
+},
+"5440": {
+"name": "林肯Z",
+"brand": "林肯",
+"type": "轿车"
+},
+"5417": {
+"name": "红旗H6",
+"brand": "红旗",
+"type": "轿车"
+},
+"4284": {
+"name": "探险者",
+"brand": "福特",
+"type": "SUV"
+},
+"416": {
+"name": "大众CC",
+"brand": "大众",
+"type": "轿车"
+},
+"653": {
+"name": "哈弗H9",
+"brand": "哈弗",
+"type": "SUV"
+},
+"1014": {
+"name": "马自达3 昂克赛拉",
+"brand": "马自达",
+"type": "轿车"
+},
+"292": {
+"name": "冠道",
+"brand": "本田",
+"type": "SUV"
+},
+"768": {
+"name": "瑞风M3",
+"brand": "江淮瑞风",
+"type": "MPV"
+},
+"4302": {
+"name": "奥迪A7L",
+"brand": "奥迪",
+"type": "轿车"
+},
+"4355": {
+"name": "红旗H9",
+"brand": "红旗",
+"type": "轿车"
+},
+"5340": {
+"name": "型格",
+"brand": "本田",
+"type": "轿车"
+},
+"9350": {
+"name": "福特烈马",
+"brand": "福特",
+"type": "SUV"
+},
+"6321": {
+"name": "哈弗H5",
+"brand": "哈弗",
+"type": "SUV"
+},
+"37": {
+"name": "MG7",
+"brand": "MG",
+"type": "轿车"
+},
+"993": {
+"name": "揽胜极光",
+"brand": "路虎",
+"type": "SUV"
+},
+"859": {
+"name": "凯迪拉克CT6",
+"brand": "凯迪拉克",
+"type": "轿车"
+},
+"3164": {
+"name": "凯迪拉克XT6",
+"brand": "凯迪拉克",
+"type": "SUV"
+},
+"20154": {
+"name": "星愿",
+"brand": "吉利银河",
+"type": "轿车"
+},
+"9267": {
+"name": "零跑A10",
+"brand": "零跑汽车",
+"type": "SUV"
+},
+"4363": {
+"name": "Model Y",
+"brand": "特斯拉",
+"type": "SUV"
+},
+"9689": {
+"name": "元UP",
+"brand": "比亚迪",
+"type": "SUV"
+},
+"3762": {
+"name": "Model 3",
+"brand": "特斯拉",
+"type": "轿车"
+},
+"25634": {
+"name": "长安启源Q05",
+"brand": "长安启源",
+"type": "SUV"
+},
+"25557": {
+"name": "理想i6",
+"brand": "理想汽车",
+"type": "SUV"
+},
+"5008": {
+"name": "海豚",
+"brand": "比亚迪",
+"type": "轿车"
+},
+"6187": {
+"name": "小米SU7",
+"brand": "小米汽车",
+"type": "轿车"
+},
+"26039": {
+"name": "缤果Pro",
+"brand": "五菱汽车",
+"type": "轿车"
+},
+"20041": {
+"name": "小米YU7",
+"brand": "小米汽车",
+"type": "SUV"
+},
+"5828": {
+"name": "MG4",
+"brand": "MG",
+"type": "轿车"
+},
+"25994": {
+"name": "钛7 EV",
+"brand": "方程豹",
+"type": "SUV"
+},
+"25678": {
+"name": "QQ3 EV",
+"brand": "奇瑞QQ",
+"type": "轿车"
+},
+"4499": {
+"name": "五菱宏光MINIEV",
+"brand": "五菱汽车",
+"type": "轿车"
+},
+"1616": {
+"name": "蔚来ES8",
+"brand": "蔚来",
+"type": "SUV"
+},
+"5952": {
+"name": "海鸥",
+"brand": "比亚迪",
+"type": "轿车"
+},
+"25400": {
+"name": "海狮06EV",
+"brand": "比亚迪",
+"type": "SUV"
+},
+"8987": {
+"name": "铂智3X",
+"brand": "丰田",
+"type": "SUV"
+},
+"9268": {
+"name": "零跑B10",
+"brand": "零跑汽车",
+"type": "SUV"
+},
+"5859": {
+"name": "长安Lumin",
+"brand": "长安启源",
+"type": "轿车"
+},
+"10170": {
+"name": "小鹏MONA M03",
+"brand": "小鹏汽车",
+"type": "轿车"
+},
+"26031": {
+"name": "零跑A05",
+"brand": "零跑汽车",
+"type": "轿车"
+},
+"25922": {
+"name": "宋Ultra EV",
+"brand": "比亚迪",
+"type": "SUV"
+},
+"25934": {
+"name": "大唐EV",
+"brand": "比亚迪",
+"type": "SUV"
+},
+"25139": {
+"name": "海狮05EV",
+"brand": "比亚迪",
+"type": "SUV"
+},
+"5248": {
+"name": "元PLUS",
+"brand": "比亚迪",
+"type": "SUV"
+},
+"25904": {
+"name": "蔚来ES9",
+"brand": "蔚来",
+"type": "SUV"
+},
+"25571": {
+"name": "缤果S",
+"brand": "五菱汽车",
+"type": "轿车"
+},
+"25172": {
+"name": "ZEEKR 007GT",
+"brand": "极氪",
+"type": "轿车"
+},
+"25116": {
+"name": "firefly萤火虫",
+"brand": "firefly萤火虫",
+"type": "轿车"
+},
+"25573": {
+"name": "极狐 贝塔S3",
+"brand": "ARCFOX极狐",
+"type": "SUV"
+},
+"9249": {
+"name": "钛3",
+"brand": "方程豹",
+"type": "SUV"
+},
+"25401": {
+"name": "极狐 贝塔T1",
+"brand": "ARCFOX极狐",
+"type": "SUV"
+},
+"8956": {
+"name": "奔腾小马",
+"brand": "奔腾",
+"type": "轿车"
+},
+"26049": {
+"name": "海豹08EV",
+"brand": "比亚迪",
+"type": "轿车"
+},
+"25238": {
+"name": "海豹06EV",
+"brand": "比亚迪",
+"type": "轿车"
+},
+"9266": {
+"name": "零跑B01",
+"brand": "零跑汽车",
+"type": "轿车"
+},
+"9778": {
+"name": "ZEEKR 7X",
+"brand": "极氪",
+"type": "SUV"
+},
+"10026": {
+"name": "银河E5",
+"brand": "吉利银河",
+"type": "SUV"
+},
+"25920": {
+"name": "尚界Z7",
+"brand": "尚界",
+"type": "SUV"
+},
+"10205": {
+"name": "海豹06GT",
+"brand": "比亚迪",
+"type": "轿车"
+},
+"26013": {
+"name": "MG 4X",
+"brand": "MG",
+"type": "轿车"
+},
+"24800": {
+"name": "AION RT",
+"brand": "埃安",
+"type": "轿车"
+},
+"6148": {
+"name": "熊猫",
+"brand": "吉利银河",
+"type": "轿车"
+},
+"25878": {
+"name": "AION N60",
+"brand": "埃安",
+"type": "SUV"
+},
+"9833": {
+"name": "乐道L60",
+"brand": "乐道",
+"type": "SUV"
+},
+"4899": {
+"name": "秦PLUS EV",
+"brand": "比亚迪",
+"type": "轿车"
+},
+"25565": {
+"name": "乐道L80",
+"brand": "乐道",
+"type": "SUV"
+},
+"5878": {
+"name": "ZEEKR 009",
+"brand": "极氪",
+"type": "MPV"
+},
+"10070": {
+"name": "腾势Z9GT EV",
+"brand": "腾势",
+"type": "轿车"
+},
+"25682": {
+"name": "零跑Lafa5",
+"brand": "零跑汽车",
+"type": "轿车"
+},
+"25716": {
+"name": "银河星舰7 EV",
+"brand": "吉利银河",
+"type": "SUV"
+},
+"10040": {
+"name": "iCAR超级V23",
+"brand": "iCAR",
+"type": "SUV"
+},
+"6126": {
+"name": "丰田bZ3",
+"brand": "丰田",
+"type": "轿车"
+},
+"25989": {
+"name": "银河A7 EV",
+"brand": "吉利银河",
+"type": "轿车"
+},
+"26030": {
+"name": "领克10",
+"brand": "领克",
+"type": "轿车"
+},
+"25234": {
+"name": "乐道L90",
+"brand": "乐道",
+"type": "SUV"
+},
+"9657": {
+"name": "铂智7",
+"brand": "丰田",
+"type": "轿车"
+},
+"5842": {
+"name": "腾势D9 EV",
+"brand": "腾势",
+"type": "MPV"
+},
+"25576": {
+"name": "星光730 EV",
+"brand": "五菱汽车",
+"type": "MPV"
+},
+"4300": {
+"name": "汉EV",
+"brand": "比亚迪",
+"type": "轿车"
+},
+"24919": {
+"name": "悦意03",
+"brand": "奔腾",
+"type": "SUV"
+},
+"20136": {
+"name": "风神L7 EV",
+"brand": "东风风神",
+"type": "SUV"
+},
+"24927": {
+"name": "五菱之光EV",
+"brand": "五菱汽车",
+"type": "MPV"
+},
+"25188": {
+"name": "比亚迪e7",
+"brand": "比亚迪",
+"type": "轿车"
+},
+"25715": {
+"name": "欧拉5SUV纯电版",
+"brand": "欧拉",
+"type": "SUV"
+},
+"25846": {
+"name": "奥迪E7X",
+"brand": "奥迪AUDI",
+"type": "SUV"
+},
+"26147": {
+"name": "岚图追光S",
+"brand": "岚图",
+"type": "轿车"
+},
+"4320": {
+"name": "五菱荣光EV",
+"brand": "五菱汽车",
+"type": "MPV"
+},
+"26005": {
+"name": "尚界Z7T",
+"brand": "尚界",
+"type": "SUV"
+},
+"25924": {
+"name": "奔驰GLC EV",
+"brand": "奔驰",
+"type": "SUV"
+},
+"9126": {
+"name": "蔚来ET5T",
+"brand": "蔚来",
+"type": "轿车"
+},
+"4319": {
+"name": "五菱宏光纯电版",
+"brand": "五菱汽车",
+"type": "MPV"
+},
+"5855": {
+"name": "江豚",
+"brand": "开瑞",
+"type": "MPV"
+},
+"10178": {
+"name": "理想i8",
+"brand": "理想汽车",
+"type": "SUV"
+},
+"3101": {
+"name": "AION S",
+"brand": "埃安",
+"type": "轿车"
+},
+"3352": {
+"name": "小鹏P7",
+"brand": "小鹏汽车",
+"type": "轿车"
+},
+"25076": {
+"name": "秦L EV",
+"brand": "比亚迪",
+"type": "轿车"
+},
+"25140": {
+"name": "荣威D6",
+"brand": "荣威",
+"type": "轿车"
+},
+"5015": {
+"name": "ZEEKR 001",
+"brand": "极氪",
+"type": "轿车"
+},
+"25875": {
+"name": "秦MAX EV",
+"brand": "比亚迪",
+"type": "轿车"
+},
+"25014": {
+"name": "AION UT",
+"brand": "埃安",
+"type": "轿车"
+},
+"4814": {
+"name": "AION Y",
+"brand": "埃安",
+"type": "SUV"
+},
+"10177": {
+"name": "岚图知音",
+"brand": "岚图",
+"type": "SUV"
+},
+"9660": {
+"name": "智己L6",
+"brand": "智己汽车",
+"type": "轿车"
+},
+"5257": {
+"name": "冰淇淋",
+"brand": "奇瑞QQ",
+"type": "轿车"
+},
+"5322": {
+"name": "smart精灵#1",
+"brand": "smart",
+"type": "SUV"
+},
+"4635": {
+"name": "欧拉好猫",
+"brand": "欧拉",
+"type": "轿车"
+},
+"25314": {
+"name": "丰田bZ5",
+"brand": "丰田",
+"type": "SUV"
+},
+"4426": {
+"name": "AION V",
+"brand": "埃安",
+"type": "SUV"
+},
+"6060": {
+"name": "拾月",
+"brand": "凯翼",
+"type": "轿车"
+},
+"2843": {
+"name": "蔚来ES6",
+"brand": "蔚来",
+"type": "SUV"
+},
+"25094": {
+"name": "日产N7",
+"brand": "日产",
+"type": "轿车"
+},
+"9261": {
+"name": "纳米01",
+"brand": "东风奕派",
+"type": "轿车"
+},
+"9255": {
+"name": "瑞驰EC75",
+"brand": "瑞驰",
+"type": "MPV"
+},
+"5092": {
+"name": "红旗E-QM5",
+"brand": "红旗",
+"type": "轿车"
+},
+"5416": {
+"name": "岚图梦想家 EV",
+"brand": "岚图",
+"type": "MPV"
+},
+"26412": {
+"name": "星海V6 PLUS",
+"brand": "东风风行",
+"type": "MPV"
+},
+"4838": {
+"name": "宝马i3",
+"brand": "宝马",
+"type": "轿车"
+},
+"3504": {
+"name": "宋Pro DM",
+"brand": "比亚迪",
+"type": "SUV"
+},
+"25559": {
+"name": "钛7 PHEV",
+"brand": "方程豹",
+"type": "SUV"
+},
+"26044": {
+"name": "长城H10",
+"brand": "哈弗",
+"type": "SUV"
+},
+"20138": {
+"name": "海狮05DM",
+"brand": "比亚迪",
+"type": "SUV"
+},
+"4802": {
+"name": "秦PLUS DM",
+"brand": "比亚迪",
+"type": "轿车"
+},
+"26027": {
+"name": "宋Ultra DM",
+"brand": "比亚迪",
+"type": "SUV"
+},
+"25695": {
+"name": "华境S",
+"brand": "华境",
+"type": "SUV"
+},
+"9824": {
+"name": "海豹06DM",
+"brand": "比亚迪",
+"type": "轿车"
+},
+"25880": {
+"name": "星光L",
+"brand": "五菱汽车",
+"type": "轿车"
+},
+"26011": {
+"name": "领克07GT",
+"brand": "领克",
+"type": "轿车"
+},
+"8959": {
+"name": "坦克300 Hi4-T",
+"brand": "坦克",
+"type": "SUV"
+},
+"25137": {
+"name": "海豹05DM",
+"brand": "比亚迪",
+"type": "轿车"
+},
+"25871": {
+"name": "银河M7",
+"brand": "吉利银河",
+"type": "SUV"
+},
+"5924": {
+"name": "岚图梦想家 PHEV",
+"brand": "岚图",
+"type": "MPV"
+},
+"25910": {
+"name": "别克至境E7",
+"brand": "别克",
+"type": "SUV"
+},
+"6303": {
+"name": "高山 PHEV",
+"brand": "魏牌",
+"type": "MPV"
+},
+"25399": {
+"name": "海狮06DM",
+"brand": "比亚迪",
+"type": "SUV"
+},
+"25549": {
+"name": "腾势N8L DM",
+"brand": "腾势",
+"type": "SUV"
+},
+"9113": {
+"name": "哈弗猛龙PHEV",
+"brand": "哈弗",
+"type": "SUV"
+},
+"9912": {
+"name": "别克GL8 PHEV",
+"brand": "别克",
+"type": "MPV"
+},
+"25828": {
+"name": "风云T9L",
+"brand": "奇瑞风云",
+"type": "SUV"
+},
+"9796": {
+"name": "秦L DM",
+"brand": "比亚迪",
+"type": "轿车"
+},
+"25739": {
+"name": "银河星耀7",
+"brand": "吉利银河",
+"type": "SUV"
+},
+"5843": {
+"name": "腾势D9 DM",
+"brand": "腾势",
+"type": "MPV"
+},
+"8884": {
+"name": "豹5",
+"brand": "方程豹",
+"type": "SUV"
+},
+"25611": {
+"name": "银河星耀6",
+"brand": "吉利银河",
+"type": "轿车"
+},
+"24670": {
+"name": "ZEEKR 9X",
+"brand": "极氪",
+"type": "SUV"
+},
+"24788": {
+"name": "银河星舰7 EM-i",
+"brand": "吉利银河",
+"type": "SUV"
+},
+"25436": {
+"name": "捷途山海L7 PLUS",
+"brand": "捷途山海",
+"type": "SUV"
+},
+"20012": {
+"name": "宋L DM",
+"brand": "比亚迪",
+"type": "SUV"
+},
+"25547": {
+"name": "银河A7 EM",
+"brand": "吉利银河",
+"type": "轿车"
+},
+"25132": {
+"name": "长安启源Q07",
+"brand": "长安启源",
+"type": "SUV"
+},
+"25521": {
+"name": "银河M9",
+"brand": "吉利银河",
+"type": "SUV"
+},
+"9184": {
+"name": "传祺E8 PHEV",
+"brand": "广汽传祺",
+"type": "MPV"
+},
+"25555": {
+"name": "ZEEKR 8X",
+"brand": "极氪",
+"type": "SUV"
+},
+"25236": {
+"name": "银河星耀8 PHEV",
+"brand": "吉利银河",
+"type": "SUV"
+},
+"10120": {
+"name": "红旗HS3 PHEV",
+"brand": "红旗",
+"type": "SUV"
+},
+"25488": {
+"name": "领克10 EM-P",
+"brand": "领克",
+"type": "SUV"
+},
+"8796": {
+"name": "领克08 EM-P",
+"brand": "领克",
+"type": "SUV"
+},
+"25071": {
+"name": "传祺向往S7",
+"brand": "广汽传祺",
+"type": "SUV"
+},
+"8985": {
+"name": "风云A9L",
+"brand": "奇瑞风云",
+"type": "轿车"
+},
+"25598": {
+"name": "红旗HS6 PHEV",
+"brand": "红旗",
+"type": "SUV"
+},
+"9636": {
+"name": "坦克700 Hi4-T",
+"brand": "坦克",
+"type": "SUV"
+},
+"311": {
+"name": "唐DM",
+"brand": "比亚迪",
+"type": "SUV"
+},
+"26133": {
+"name": "ID. ERA 5S",
+"brand": "大众",
+"type": "SUV"
+},
+"10270": {
+"name": "坦克400 Hi4-T",
+"brand": "坦克",
+"type": "SUV"
+},
+"25485": {
+"name": "沃尔沃XC70",
+"brand": "沃尔沃",
+"type": "SUV"
+},
+"26032": {
+"name": "秦MAX DM",
+"brand": "比亚迪",
+"type": "轿车"
+},
+"25587": {
+"name": "海豹06DM旅行版",
+"brand": "比亚迪",
+"type": "轿车"
+},
+"25161": {
+"name": "领克900",
+"brand": "领克",
+"type": "SUV"
+},
+"25636": {
+"name": "日产N6",
+"brand": "日产",
+"type": "轿车"
+},
+"25956": {
+"name": "魏牌V9X PHEV",
+"brand": "魏牌",
+"type": "SUV"
+},
+"24726": {
+"name": "腾势N9 DM",
+"brand": "腾势",
+"type": "SUV"
+},
+"26048": {
+"name": "魏牌V8X PHEV",
+"brand": "魏牌",
+"type": "SUV"
+},
+"8943": {
+"name": "捷途旅行者C-DM",
+"brand": "捷途",
+"type": "SUV"
+},
+"4228": {
+"name": "汉DM",
+"brand": "比亚迪",
+"type": "轿车"
+},
+"5830": {
+"name": "坦克500 Hi4-T",
+"brand": "坦克",
+"type": "SUV"
+},
+"25421": {
+"name": "别克至境世家",
+"brand": "别克",
+"type": "SUV"
+},
+"3801": {
+"name": "红旗H5 PHEV",
+"brand": "红旗",
+"type": "轿车"
+},
+"25883": {
+"name": "岚图泰山X8 PHEV",
+"brand": "岚图",
+"type": "SUV"
+},
+"25894": {
+"name": "海豹08DM",
+"brand": "比亚迪",
+"type": "MPV"
+},
+"25574": {
+"name": "星光730 PHEV",
+"brand": "五菱汽车",
+"type": "MPV"
+},
+"25535": {
+"name": "东风风神L8 PHEV",
+"brand": "东风风神",
+"type": "SUV"
+},
+"9641": {
+"name": "捷途山海T1",
+"brand": "捷途山海",
+"type": "SUV"
+},
+"9651": {
+"name": "长安UNI-Z PHEV",
+"brand": "长安",
+"type": "SUV"
+},
+"25546": {
+"name": "荣威M7 DMH",
+"brand": "荣威",
+"type": "轿车"
+},
+"10171": {
+"name": "腾势Z9GT DM",
+"brand": "腾势",
+"type": "SUV"
+},
+"20021": {
+"name": "海豹07DM",
+"brand": "比亚迪",
+"type": "轿车"
+},
+"9246": {
+"name": "豹8",
+"brand": "方程豹",
+"type": "SUV"
+},
+"25841": {
+"name": "探岳L PHEV",
+"brand": "大众",
+"type": "SUV"
+},
+"3142": {
+"name": "迈腾PHEV",
+"brand": "大众",
+"type": "轿车"
+},
+"25412": {
+"name": "猛士M817",
+"brand": "猛士",
+"type": "SUV"
+},
+"25609": {
+"name": "星光560 PHEV",
+"brand": "五菱汽车",
+"type": "MPV"
+},
+"24597": {
+"name": "夏",
+"brand": "比亚迪",
+"type": "MPV"
+},
+"8948": {
+"name": "红旗HQ9 PHEV",
+"brand": "红旗",
+"type": "MPV"
+},
+"25619": {
+"name": "岚图泰山 PHEV",
+"brand": "岚图",
+"type": "SUV"
+},
+"6204": {
+"name": "蓝电E5",
+"brand": "蓝电",
+"type": "SUV"
+},
+"25604": {
+"name": "smart精灵#5 EHD超级电混",
+"brand": "smart",
+"type": "SUV"
+},
+"25147": {
+"name": "汉L DM",
+"brand": "比亚迪",
+"type": "轿车"
+},
+"6305": {
+"name": "昆仑iHD",
+"brand": "凯翼",
+"type": "SUV"
+},
+"9235": {
+"name": "五菱星光PHEV",
+"brand": "五菱汽车",
+"type": "轿车"
+},
+"9374": {
+"name": "星海V9",
+"brand": "东风风行",
+"type": "MPV"
+},
+"25135": {
+"name": "海狮07DM",
+"brand": "比亚迪",
+"type": "SUV"
+},
+"25078": {
+"name": "唐L DM",
+"brand": "比亚迪",
+"type": "SUV"
+},
+"25870": {
+"name": "smart精灵#6 EHD超级电混",
+"brand": "smart",
+"type": "SUV"
+},
+"25288": {
+"name": "传祺向往S9",
+"brand": "广汽传祺",
+"type": "SUV"
+},
+"9825": {
+"name": "红旗HS7 PHEV",
+"brand": "红旗",
+"type": "SUV"
+},
+"9173": {
+"name": "荣威D7 DMH",
+"brand": "荣威",
+"type": "轿车"
+},
+"8795": {
+"name": "哈弗枭龙MAX",
+"brand": "哈弗",
+"type": "SUV"
+},
+"8967": {
+"name": "星途瑶光C-DM",
+"brand": "星途",
+"type": "SUV"
+},
+"10132": {
+"name": "荣威iMAX8 DMH",
+"brand": "荣威",
+"type": "MPV"
+},
+"25073": {
+"name": "大通G50 PHEV",
+"brand": "大通",
+"type": "MPV"
+},
+"6124": {
+"name": "哈弗大狗PLUS PHEV",
+"brand": "哈弗",
+"type": "SUV"
+},
+"5290": {
+"name": "驱逐舰05",
+"brand": "比亚迪",
+"type": "轿车"
+},
+"25647": {
+"name": "岚图追光L",
+"brand": "岚图",
+"type": "轿车"
+},
+"25095": {
+"name": "仰望U7 PHEV",
+"brand": "仰望",
+"type": "MPV"
+},
+"2989": {
+"name": "帕萨特PHEV",
+"brand": "大众",
+"type": "轿车"
+},
+"6087": {
+"name": "传祺E9 PHEV",
+"brand": "广汽传祺",
+"type": "MPV"
+},
+"9829": {
+"name": "大家7超混",
+"brand": "大通",
+"type": "MPV"
+},
+"25138": {
+"name": "悦意07",
+"brand": "奔腾",
+"type": "SUV"
+}
+}

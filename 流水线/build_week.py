@@ -47,7 +47,7 @@ if not _ffmpeg:
     else:
         _ffmpeg = "/usr/local/bin/ffmpeg"      # brew 默认
 FFMPEG = _ffmpeg if os.path.exists(_ffmpeg) else None
-DURATION = 8  # 每张图 8 秒（用户定稿：视频统一 ≤8s）
+DURATION = 9  # 每张图 9 秒（2026-10-17 起铁律口径：视频统一 ≤9s 带配音；旧 8s 口径作废）
 W = 1080
 H = 1920
 
