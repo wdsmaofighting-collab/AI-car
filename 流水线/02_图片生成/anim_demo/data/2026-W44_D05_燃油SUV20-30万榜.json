@@ -1,0 +1,102 @@
+[
+  {
+    "rank": 14,
+    "series_name": "奔驰GLC",
+    "brand_name": "奔驰",
+    "count": 7920,
+    "last_rank": 14,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/99afdf53229145caadf53e1be4f54ff5~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 14
+  },
+  {
+    "rank": 15,
+    "series_name": "奥迪Q5L",
+    "brand_name": "奥迪",
+    "count": 6172,
+    "last_rank": 17,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/0eb7058e774841969c92d987e64c09f5~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 15
+  },
+  {
+    "rank": 21,
+    "series_name": "宝马X3",
+    "brand_name": "宝马",
+    "count": 4959,
+    "last_rank": 19,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/fb1e7339815e45b8a6a0ed3751e70b39~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 21
+  },
+  {
+    "rank": 22,
+    "series_name": "汉兰达",
+    "brand_name": "丰田",
+    "count": 4950,
+    "last_rank": 21,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/c01c88a195ec4e568a89fc6b250ff423~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 22
+  },
+  {
+    "rank": 29,
+    "series_name": "皇冠陆放",
+    "brand_name": "丰田",
+    "count": 3018,
+    "last_rank": 31,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/0bcfc8eba77b4c61895a20e86c196bd7~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 29
+  },
+  {
+    "rank": 41,
+    "series_name": "沃尔沃XC60",
+    "brand_name": "沃尔沃",
+    "count": 1804,
+    "last_rank": 46,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/3e80f01f2cf448f9ac80f28a621be7f5~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 41
+  },
+  {
+    "rank": 42,
+    "series_name": "揽巡",
+    "brand_name": "大众",
+    "count": 1784,
+    "last_rank": 47,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c6f5423785fd4fe7a919c455ef317ad5~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 42
+  },
+  {
+    "rank": 44,
+    "series_name": "凯迪拉克XT5",
+    "brand_name": "凯迪拉克",
+    "count": 1748,
+    "last_rank": 35,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/a7afef1b740b4f6d9baf0c3d88671967~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 44
+  },
+  {
+    "rank": 63,
+    "series_name": "途昂",
+    "brand_name": "大众",
+    "count": 951,
+    "last_rank": 63,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/3a9fd474f4514a36b166ef56106ed877~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 63
+  },
+  {
+    "rank": 78,
+    "series_name": "航海家",
+    "brand_name": "林肯",
+    "count": 426,
+    "last_rank": 75,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/d1d4c4d05651471aabefb00b4c747831~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 78
+  }
+]

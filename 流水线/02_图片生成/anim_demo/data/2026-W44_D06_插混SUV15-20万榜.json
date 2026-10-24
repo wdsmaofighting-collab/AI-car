@@ -1,0 +1,102 @@
+[
+  {
+    "rank": 1,
+    "series_name": "钛7 PHEV",
+    "brand_name": "方程豹",
+    "count": 13673,
+    "last_rank": 2,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/3bb475c050b541e494e0fc3c10da4d40~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 1
+  },
+  {
+    "rank": 3,
+    "series_name": "长城H10",
+    "brand_name": "哈弗",
+    "count": 9103,
+    "last_rank": 3,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/fd5727949df64d33aeee843f31360349~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 3
+  },
+  {
+    "rank": 13,
+    "series_name": "别克至境E7",
+    "brand_name": "别克",
+    "count": 3770,
+    "last_rank": 10,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/17d0ecd22bfb42abb0d589713861f349~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 13
+  },
+  {
+    "rank": 21,
+    "series_name": "红旗HS6 PHEV",
+    "brand_name": "红旗",
+    "count": 1894,
+    "last_rank": 26,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/47e95923cec94166b410a8f9be7e3b57~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 21
+  },
+  {
+    "rank": 22,
+    "series_name": "银河M9",
+    "brand_name": "吉利银河",
+    "count": 1848,
+    "last_rank": 21,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/4ce0a4be183540a58d72ad06dabed315~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 22
+  },
+  {
+    "rank": 28,
+    "series_name": "领克08 EM-P",
+    "brand_name": "领克",
+    "count": 1441,
+    "last_rank": 24,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/03554e383d9e415eb339bb2c931c529a~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 28
+  },
+  {
+    "rank": 33,
+    "series_name": "唐DM",
+    "brand_name": "比亚迪",
+    "count": 989,
+    "last_rank": 28,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/db15adf4a0ab478589e5ab61807df13c~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 33
+  },
+  {
+    "rank": 49,
+    "series_name": "探岳L PHEV",
+    "brand_name": "大众",
+    "count": 257,
+    "last_rank": 42,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/4c16d16df9d741289b8fbaa660c043bd~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 49
+  },
+  {
+    "rank": 50,
+    "series_name": "银河战舰700",
+    "brand_name": "吉利银河",
+    "count": 239,
+    "last_rank": 0,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/e322d8a2e08f4cca9408609eece42b5c~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": false,
+    "orig_rank": 50
+  },
+  {
+    "rank": 51,
+    "series_name": "传祺向往S9",
+    "brand_name": "广汽传祺",
+    "count": 215,
+    "last_rank": 51,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/319c05782337493682f7edb872c7a673~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 51
+  }
+]

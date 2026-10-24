@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-视频号批量定时发布脚本（W43/W44 成片，2026-10-17 用户授权）
+视频号批量定时发布脚本（W43/W44 成片，2026-10-17 用户授权；2026-10-24 复核口径）
 用法：在 mac_computer_use_tool(plane="bu") cell 中 exec 本文件后调用
       results = run_batch(queue, dry=False)
 运行环境：Mac 桌面浏览器（bu = seed_browser_use）
-约定：不用声明原创；勾含AI生成内容；合集「9月汽车销售榜单」；发布页定时设置
+约定：声明原创必勾；含AI生成内容必勾；合集「9月汽车销售榜单」；发布页定时设置
 """
 import time
 import json
@@ -137,6 +137,22 @@ def select_ai_mark():
     return r
 
 
+def select_original():
+    """声明原创（必勾，2026-10-24 铁律）：
+    发布页点「声明原创」开关 → 弹窗勾选协议复选框 → 确认。"""
+    # 1 发布页找「声明原创」可点元素
+    r = _js("const els = Array.from(doc.querySelectorAll('div,span,label,button,[class*=original],[class*=copyright]')).filter(x => x.offsetParent && (x.textContent||'').trim().indexOf('声明原创') >= 0 && (x.textContent||'').trim().length <= 12); if (!els.length) return 'no-switch'; const el = els[els.length-1]; ['pointerdown','mousedown','mouseup','click'].forEach(ev => el.dispatchEvent(new MouseEvent(ev,{bubbles:true,cancelable:true,view:window}))); return 'clicked';")
+    if r != 'clicked':
+        return r
+    time.sleep(1.5)
+    # 2 弹窗勾选协议复选框
+    r2 = _js("const dl = doc.querySelector('.weui-desktop-dialog, .intercept-original-dialog, [class*=dialog]'); if (!dl) return 'no-dialog'; const cb = Array.from(dl.querySelectorAll('input[type=checkbox], .weui-desktop-form__checkbox')).filter(x => x.offsetParent); if (!cb.length) return 'no-checkbox'; const s = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value'); cb[0].checked = true; cb[0].dispatchEvent(new Event('change',{bubbles:true})); ['pointerdown','mousedown','mouseup','click'].forEach(ev => (cb[0].parentElement||cb[0]).dispatchEvent(new MouseEvent(ev,{bubbles:true,cancelable:true,view:window}))); return 'checked';")
+    time.sleep(0.8)
+    # 3 点弹窗确认（「声明原创」按钮，文本短于12字）
+    r3 = _js("const dl = doc.querySelector('.weui-desktop-dialog, .intercept-original-dialog, [class*=dialog]'); if (!dl) return 'no-dialog2'; const bn = Array.from(dl.querySelectorAll('button')).find(x => x.offsetParent && (x.textContent||'').trim() === '声明原创'); if (!bn) return 'no-confirm'; ['pointerdown','mousedown','mouseup','click'].forEach(ev => bn.dispatchEvent(new MouseEvent(ev,{bubbles:true,cancelable:true,view:window}))); return 'ok';")
+    return r3
+
+
 def set_schedule(date_str, time_str):
     """date_str: 2026-10-19, time_str: 18:00。
     发布页 Vue 组件只响应真实鼠标事件：
@@ -246,10 +262,11 @@ def _click_publish_button():
 
 def publish_and_confirm():
     st = _click_publish_button()
-    # 弹窗出现后，用 JS dispatchEvent 点击"直接发表"（坐标点击易受渲染时机影响）
+    # 弹窗出现后，用 JS dispatchEvent 点击「声明原创」确认（2026-10-24 铁律：声明原创必勾；
+    # 旧逻辑点「直接发表」= 未声明原创，已按铁律废弃）
     for _ in range(10):
         time.sleep(1.2)
-        r2 = _js("const dl = doc.querySelector('.intercept-original-dialog'); if (!dl) return 'no-dialog'; const bn = Array.from(dl.querySelectorAll('button')).find(x => (x.textContent||'').trim() === '直接发表'); if (!bn) return 'no-btn'; ['pointerdown','mousedown','mouseup','click'].forEach(ev => bn.dispatchEvent(new MouseEvent(ev,{bubbles:true,cancelable:true,view:window}))); return 'js-clicked';")
+        r2 = _js("const dl = doc.querySelector('.intercept-original-dialog'); if (!dl) return 'no-dialog'; const bn = Array.from(dl.querySelectorAll('button')).find(x => (x.textContent||'').trim() === '声明原创' || (x.textContent||'').trim() === '确认'); if (!bn) return 'no-btn'; ['pointerdown','mousedown','mouseup','click'].forEach(ev => bn.dispatchEvent(new MouseEvent(ev,{bubbles:true,cancelable:true,view:window}))); return 'js-clicked';")
         if r2 == 'js-clicked':
             break
     # 等待跳转列表页
@@ -296,12 +313,15 @@ def publish_one(item, dry=False):
         # 5 标注
         m = select_ai_mark()
         time.sleep(0.8)
+        # 5.5 声明原创（铁律必勾）
+        o = select_original()
+        time.sleep(0.8)
         # 6 定时
         sched = set_schedule(date_str, time_str)
         # 7 发表
         url = publish_and_confirm()
         ok = '/post/list' in url
-        result.update({"status": 'done' if ok else 'url:' + url, "schedule": sched, "title": t, "desc": d, "album": a, "mark": m})
+        result.update({"status": 'done' if ok else 'url:' + url, "schedule": sched, "title": t, "desc": d, "album": a, "mark": m, "original": o})
         return result
     except Exception as e:
         result['status'] = 'EXC:' + str(e)[:80]

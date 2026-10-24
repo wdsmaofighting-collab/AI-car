@@ -1,0 +1,32 @@
+[
+  {
+    "rank": 5,
+    "series_name": "长安启源Q05",
+    "brand_name": "长安启源",
+    "count": 18043,
+    "last_rank": 6,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/d165339b96b94c7bb9f77369d17afdc1~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 5
+  },
+  {
+    "rank": 101,
+    "series_name": "逸动",
+    "brand_name": "长安",
+    "count": 5302,
+    "last_rank": 85,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/e0d9676066014f75a9f63c3a74d969ef~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 101
+  },
+  {
+    "rank": 168,
+    "series_name": "长安启源Q06",
+    "brand_name": "长安启源",
+    "count": 2724,
+    "last_rank": 0,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/e219211a894d4f0397d281787d5ea979~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": false,
+    "orig_rank": 168
+  }
+]

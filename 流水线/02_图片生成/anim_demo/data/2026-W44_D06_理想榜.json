@@ -1,0 +1,22 @@
+[
+  {
+    "rank": 32,
+    "series_name": "理想L6",
+    "brand_name": "理想汽车",
+    "count": 10666,
+    "last_rank": 37,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/65ae4e31c8264255845433f60c19b424~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 32
+  },
+  {
+    "rank": 70,
+    "series_name": "理想i6",
+    "brand_name": "理想汽车",
+    "count": 7379,
+    "last_rank": 7,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/23bca80155b2406abca7b473c8e85691~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 70
+  }
+]

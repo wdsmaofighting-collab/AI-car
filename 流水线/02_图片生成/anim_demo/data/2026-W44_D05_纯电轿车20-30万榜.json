@@ -1,0 +1,102 @@
+[
+  {
+    "rank": 3,
+    "series_name": "小米SU7",
+    "brand_name": "小米汽车",
+    "count": 15751,
+    "last_rank": 4,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/cbdad660b73c48808f6c6317e38738e2~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 3
+  },
+  {
+    "rank": 4,
+    "series_name": "Model 3",
+    "brand_name": "特斯拉",
+    "count": 14478,
+    "last_rank": 2,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/f1cb1d06a54f44e0a4b8c7eefd1791cd~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 4
+  },
+  {
+    "rank": 23,
+    "series_name": "ZEEKR 007GT",
+    "brand_name": "极氪",
+    "count": 4934,
+    "last_rank": 14,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/6e8b3db7ba624d14a595c728ac310ba3~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 23
+  },
+  {
+    "rank": 27,
+    "series_name": "尚界Z7",
+    "brand_name": "尚界",
+    "count": 3128,
+    "last_rank": 22,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/4b2946c02789465fba50af0da3e5f78e~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 27
+  },
+  {
+    "rank": 33,
+    "series_name": "腾势Z9GT EV",
+    "brand_name": "腾势",
+    "count": 2645,
+    "last_rank": 27,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/1fbd29e0eb5e446fb6a278ed7f2fb73e~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 33
+  },
+  {
+    "rank": 40,
+    "series_name": "ZEEKR 001",
+    "brand_name": "极氪",
+    "count": 1452,
+    "last_rank": 41,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/750b7836d2fa4303bb1831c88b379ddd~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 40
+  },
+  {
+    "rank": 42,
+    "series_name": "蔚来ET5T",
+    "brand_name": "蔚来",
+    "count": 1431,
+    "last_rank": 36,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/2cc80e69fbc0418188933b0cdadf045a~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 42
+  },
+  {
+    "rank": 44,
+    "series_name": "小鹏P7",
+    "brand_name": "小鹏汽车",
+    "count": 1317,
+    "last_rank": 38,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/7d0261ff50644213b56f6982fdacab0c~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 44
+  },
+  {
+    "rank": 48,
+    "series_name": "腾势Z9S EV",
+    "brand_name": "腾势",
+    "count": 1098,
+    "last_rank": 0,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/8c00877e0e4e4a37929be977d8a8b9e1~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": false,
+    "orig_rank": 48
+  },
+  {
+    "rank": 52,
+    "series_name": "尚界Z7T",
+    "brand_name": "尚界",
+    "count": 925,
+    "last_rank": 35,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/723774861e284c77abee89a2a22e76ab~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 52
+  }
+]

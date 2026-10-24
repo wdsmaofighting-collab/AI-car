@@ -1,0 +1,102 @@
+[
+  {
+    "rank": 4,
+    "series_name": "宋Ultra DM",
+    "brand_name": "比亚迪",
+    "count": 8346,
+    "last_rank": 5,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/46843efe95b54ba89d901fdb9061e57c~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 4
+  },
+  {
+    "rank": 6,
+    "series_name": "华境S",
+    "brand_name": "华境",
+    "count": 7416,
+    "last_rank": 6,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/7f78edd30fe14b1eb199e85aa264f170~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 6
+  },
+  {
+    "rank": 7,
+    "series_name": "星光L",
+    "brand_name": "五菱汽车",
+    "count": 6659,
+    "last_rank": 7,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/8ab677bec91049c69ff5f6f409dfe75f~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 7
+  },
+  {
+    "rank": 10,
+    "series_name": "银河M7",
+    "brand_name": "吉利银河",
+    "count": 5037,
+    "last_rank": 9,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/fff1757f3c09454cbcb3339aa615db77~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 10
+  },
+  {
+    "rank": 11,
+    "series_name": "海狮06DM",
+    "brand_name": "比亚迪",
+    "count": 4879,
+    "last_rank": 11,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/33ad68f9617b43448e36f7f8e4d763ce~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 11
+  },
+  {
+    "rank": 12,
+    "series_name": "哈弗猛龙PHEV",
+    "brand_name": "哈弗",
+    "count": 4223,
+    "last_rank": 13,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/213983851d424486ae8ad8908171174d~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 12
+  },
+  {
+    "rank": 13,
+    "series_name": "别克至境E7",
+    "brand_name": "别克",
+    "count": 3770,
+    "last_rank": 10,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/17d0ecd22bfb42abb0d589713861f349~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 13
+  },
+  {
+    "rank": 14,
+    "series_name": "风云T9L",
+    "brand_name": "奇瑞风云",
+    "count": 3768,
+    "last_rank": 14,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/1bfd8d1868f1406487d5e30b8d3ae4ad~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 14
+  },
+  {
+    "rank": 17,
+    "series_name": "捷途山海L7 PLUS",
+    "brand_name": "捷途山海",
+    "count": 2903,
+    "last_rank": 18,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/826721d8597840aebaee8dd053b8c655~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 17
+  },
+  {
+    "rank": 19,
+    "series_name": "长安启源Q07",
+    "brand_name": "长安启源",
+    "count": 2062,
+    "last_rank": 20,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/87c054538e194f6db37b5ebb79fbe02d~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 19
+  }
+]

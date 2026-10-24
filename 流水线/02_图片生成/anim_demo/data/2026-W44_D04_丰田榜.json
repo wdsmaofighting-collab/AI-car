@@ -1,0 +1,82 @@
+[
+  {
+    "rank": 6,
+    "series_name": "卡罗拉锐放",
+    "brand_name": "丰田",
+    "count": 16865,
+    "last_rank": 11,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/ed29d140eaba4685b466b69482e34e3b~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 6
+  },
+  {
+    "rank": 8,
+    "series_name": "RAV4荣放",
+    "brand_name": "丰田",
+    "count": 16738,
+    "last_rank": 14,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/e8651090ef4344d1be51b524ff1904bf~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 8
+  },
+  {
+    "rank": 20,
+    "series_name": "凯美瑞",
+    "brand_name": "丰田",
+    "count": 13269,
+    "last_rank": 30,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/f1438809b5aa46dca1296a9144a2f039~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 20
+  },
+  {
+    "rank": 37,
+    "series_name": "锋兰达",
+    "brand_name": "丰田",
+    "count": 10250,
+    "last_rank": 38,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/334cd231b5094a5f914ba7d0d591db05~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 37
+  },
+  {
+    "rank": 50,
+    "series_name": "卡罗拉",
+    "brand_name": "丰田",
+    "count": 9197,
+    "last_rank": 64,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/ba722f1719804375b600d5c5a8de0640~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 50
+  },
+  {
+    "rank": 60,
+    "series_name": "亚洲龙",
+    "brand_name": "丰田",
+    "count": 8227,
+    "last_rank": 57,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/b47ec0be1ba940aa8e02b93784b6949e~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 60
+  },
+  {
+    "rank": 95,
+    "series_name": "赛那",
+    "brand_name": "丰田",
+    "count": 5849,
+    "last_rank": 74,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/0c4126f4e19f4486ab824f4c0abb7a95~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 95
+  },
+  {
+    "rank": 112,
+    "series_name": "汉兰达",
+    "brand_name": "丰田",
+    "count": 4950,
+    "last_rank": 105,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c01c88a195ec4e568a89fc6b250ff423~tplv-resize:640:0.png?psm=motor.rank.data",
+    "climb": true,
+    "orig_rank": 112
+  }
+]

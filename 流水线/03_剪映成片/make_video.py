@@ -43,7 +43,7 @@ def main():
     ap.add_argument("--title", default="销量排行榜", help="顶部标题文字")
     ap.add_argument("--bottom", default="你关注的车排第几？", help="底部互动引导")
     ap.add_argument("--narration", default="", help="配音文案（可选，留空不配音）")
-    ap.add_argument("--duration", default="8s", help="画面时长（秒，默认8s，统一不超过8s）")
+    ap.add_argument("--duration", default="9s", help="画面时长（秒，默认9s，铁律9秒）")
     ap.add_argument("--bgm-id", default="", help="剪映云端音乐 music_id（用收藏的免费音乐）")
     ap.add_argument("--bgm-pool", default="", help="音乐池：逗号分隔多个 music_id，随机选一首（如 --bgm-pool \"id1,id2\"）")
     ap.add_argument("--bgm-file", default="", help="本地 BGM 文件路径（备用，与 --bgm-id/--bgm-pool 二选一）")
