@@ -43,8 +43,26 @@ def load_body_type():
     return {}
 BODY = load_body_type()
 
+# 懂车帝 rank_data 接口返回的 outter_detail_type 编码（权威车身类型，替代人工静态表）：
+# 0=微型车(含微轿) / 1,2,3,4,5,6=轿车 / 10,11,12,13,14=SUV / 21,22,23,24=MPV
+OUTTER_TYPE = {0: "轿车", 1: "轿车", 2: "轿车", 3: "轿车", 4: "轿车", 5: "轿车", 6: "轿车",
+               10: "SUV", 11: "SUV", 12: "SUV", 13: "SUV", 14: "SUV",
+               21: "MPV", 22: "MPV", 23: "MPV", 24: "MPV"}
+
 def level_filter(rows, level):
-    return [r for r in rows if BODY.get(r["series_id"]) == level]
+    """按车身类型过滤榜单行。
+    优先用接口权威字段 outter_detail_type（新车型也不会错），
+    接口字段缺失时才回退本地静态表 body_type.json（兜底）。"""
+    out = []
+    for r in rows:
+        ot = r.get("outter_detail_type")
+        if ot is not None and ot in OUTTER_TYPE:
+            t = OUTTER_TYPE[ot]
+        else:
+            t = BODY.get(r["series_id"])
+        if t == level:
+            out.append(r)
+    return out
 
 # ---------- 取数 ----------
 def fetch(month, energy, count, brand_id=None):

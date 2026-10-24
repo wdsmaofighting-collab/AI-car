@@ -5,7 +5,7 @@
 3) ffmpeg 合成 9s@30fps mp4（可选叠加 BGM）
 用法: python3 rank_anim_video.py [--json 路径] [--title 标题] [--subtitle 副标题] [--rows 8]
 """
-import argparse, glob, json, os, subprocess, sys, urllib.request, hashlib
+import argparse, glob, json, os, subprocess, sys, urllib.request, hashlib, random
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 WORK = os.path.join(ROOT, "anim_demo")
@@ -224,10 +224,14 @@ def main():
     ap.add_argument("--seconds", type=float, default=9.0)
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--bgm", default="")
-    ap.add_argument("--theme", default="purple",
-                    help="配色主题：purple/blackgold/ocean/jade/wine")
+    ap.add_argument("--theme", default="random",
+                    help="配色主题：purple/blackgold/ocean/jade/wine/random（默认 random：5 套模板随机；铁律：出图配色从 5 套模板随机选用）")
     ap.add_argument("--out", default="rank_anim_demo.mp4")
     args = ap.parse_args()
+    # 铁律：配色从 5 套模板（purple/blackgold/ocean/jade/wine）随机选用其一；未指定或指定 random 时随机
+    if args.theme == "random":
+        args.theme = random.choice(list(THEMES.keys()))
+        print(f"配色随机 → {args.theme}")
 
     data = json.load(open(args.json, encoding="utf-8"))
     rows = data[:min(args.rows, 10)]   # 铁律：榜单最多只保留 top10
