@@ -1,102 +1,142 @@
 [
   {
+    "series_id": 1616,
     "rank": 20,
+    "orig_rank": 20,
     "series_name": "蔚来ES8",
     "brand_name": "蔚来",
     "count": 10539,
     "last_rank": 16,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/3ee6d8e17f414ad9b5a4546607ec9877~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 20
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/3ee6d8e17f414ad9b5a4546607ec9877~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 38.28,
+    "max_price": 44.68,
+    "outter_detail_type": 14
   },
   {
+    "series_id": 6325,
     "rank": 22,
+    "orig_rank": 22,
     "series_name": "问界M9",
     "brand_name": "AITO问界",
     "count": 10262,
     "last_rank": 21,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/06badbbc5cfd4dbdbd39ae9e86c2b739~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 22
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/06badbbc5cfd4dbdbd39ae9e86c2b739~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 47.98,
+    "max_price": 65.98,
+    "outter_detail_type": 14
   },
   {
+    "series_id": 25904,
     "rank": 41,
+    "orig_rank": 41,
     "series_name": "蔚来ES9",
     "brand_name": "蔚来",
     "count": 7706,
     "last_rank": 46,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/2160db5d5c2644c9af3d6363103c8d8e~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 41
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/2160db5d5c2644c9af3d6363103c8d8e~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 49.8,
+    "max_price": 62.8,
+    "outter_detail_type": 14
   },
   {
+    "series_id": 5273,
     "rank": 51,
+    "orig_rank": 51,
     "series_name": "宝马X5",
     "brand_name": "宝马",
     "count": 6131,
     "last_rank": 74,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/bf84f7f297c74b4ab69467bef101e7e1~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 51
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/bf84f7f297c74b4ab69467bef101e7e1~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 51,
+    "max_price": 70.2,
+    "outter_detail_type": 13
   },
   {
+    "series_id": 24670,
     "rank": 58,
+    "orig_rank": 58,
     "series_name": "ZEEKR 9X",
     "brand_name": "极氪",
     "count": 5175,
     "last_rank": 89,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/aa455b63a7a54255ad80d02ec31a7c1c~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 58
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/aa455b63a7a54255ad80d02ec31a7c1c~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 46.59,
+    "max_price": 59.99,
+    "outter_detail_type": 14
   },
   {
+    "series_id": 6095,
     "rank": 64,
+    "orig_rank": 64,
     "series_name": "理想L8",
     "brand_name": "理想汽车",
     "count": 4924,
     "last_rank": 47,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/0c601ce68ac14d28b32c1060a1a5be02~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 64
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/0c601ce68ac14d28b32c1060a1a5be02~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 36.98,
+    "max_price": 42.98,
+    "outter_detail_type": 13
   },
   {
+    "series_id": 25555,
     "rank": 91,
+    "orig_rank": 91,
     "series_name": "ZEEKR 8X",
     "brand_name": "极氪",
     "count": 2825,
     "last_rank": 102,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/0c80ca14584f41119a8904a0045fc2af~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 91
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/0c80ca14584f41119a8904a0045fc2af~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 35.68,
+    "max_price": 50.08,
+    "outter_detail_type": 13
   },
   {
+    "series_id": 5227,
     "rank": 104,
+    "orig_rank": 104,
     "series_name": "理想L9",
     "brand_name": "理想汽车",
     "count": 2386,
     "last_rank": 105,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/61f3326ce80a4d7a82d5f1e0a37be281~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 104
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/61f3326ce80a4d7a82d5f1e0a37be281~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 45.98,
+    "max_price": 50.98,
+    "outter_detail_type": 14
   },
   {
+    "series_id": 25991,
     "rank": 114,
+    "orig_rank": 114,
     "series_name": "奔驰GLE",
     "brand_name": "奔驰",
     "count": 2100,
     "last_rank": 165,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/08c985b65acf4f558131de2b2c9f1e25~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 114
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/08c985b65acf4f558131de2b2c9f1e25~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 57.88,
+    "max_price": 74.68,
+    "outter_detail_type": 13
   },
   {
+    "series_id": 24850,
     "rank": 152,
+    "orig_rank": 152,
     "series_name": "问界M8",
     "brand_name": "AITO问界",
     "count": 1216,
     "last_rank": 136,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/5dd7baa13f2349d6adbab30c5f58e168~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 152
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/5dd7baa13f2349d6adbab30c5f58e168~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 35.98,
+    "max_price": 45.98,
+    "outter_detail_type": 14
   }
 ]

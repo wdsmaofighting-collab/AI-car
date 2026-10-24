@@ -1,102 +1,142 @@
 [
   {
+    "series_id": 4499,
     "rank": 7,
+    "orig_rank": 7,
     "series_name": "五菱宏光MINIEV",
     "brand_name": "五菱汽车",
     "count": 13630,
     "last_rank": 8,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/a044522be4b94d78bee5dbc43f056782~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 7
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/a044522be4b94d78bee5dbc43f056782~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 3.28,
+    "max_price": 5.28,
+    "outter_detail_type": 0
   },
   {
+    "series_id": 8956,
     "rank": 10,
+    "orig_rank": 10,
     "series_name": "奔腾小马",
     "brand_name": "奔腾",
     "count": 12473,
     "last_rank": 18,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/d9b1ba6a4c814c4db94dcd4eb54fe36e~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 10
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/d9b1ba6a4c814c4db94dcd4eb54fe36e~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 3.49,
+    "max_price": 4.59,
+    "outter_detail_type": 0
   },
   {
+    "series_id": 5859,
     "rank": 12,
+    "orig_rank": 12,
     "series_name": "长安Lumin",
     "brand_name": "长安启源",
     "count": 9704,
     "last_rank": 10,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/5f42a6e07fd54fd8b6a02eb1e44bc218~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 12
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/5f42a6e07fd54fd8b6a02eb1e44bc218~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 3.69,
+    "max_price": 6.19,
+    "outter_detail_type": 0
   },
   {
+    "series_id": 6148,
     "rank": 25,
+    "orig_rank": 25,
     "series_name": "熊猫",
     "brand_name": "吉利银河",
     "count": 3965,
     "last_rank": 25,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/7d3e4fe480754dd9849fb7ebdd07e8a6~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 25
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/7d3e4fe480754dd9849fb7ebdd07e8a6~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 3.69,
+    "max_price": 4.39,
+    "outter_detail_type": 0
   },
   {
+    "series_id": 6060,
     "rank": 50,
+    "orig_rank": 50,
     "series_name": "拾月",
     "brand_name": "凯翼",
     "count": 1058,
     "last_rank": 47,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/2dd89dc8c3d84bca9e205d857171e95f~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 50
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/2dd89dc8c3d84bca9e205d857171e95f~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 4.79,
+    "max_price": 6.99,
+    "outter_detail_type": 0
   },
   {
+    "series_id": 5898,
     "rank": 57,
+    "orig_rank": 57,
     "series_name": "易至EV2",
     "brand_name": "江铃集团新能源",
     "count": 486,
     "last_rank": 57,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/1b555b0a37b24a7a9a96665ce130381c~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 57
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/1b555b0a37b24a7a9a96665ce130381c~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 4.19,
+    "max_price": 4.49,
+    "outter_detail_type": 0
   },
   {
+    "series_id": 25720,
     "rank": 62,
+    "orig_rank": 62,
     "series_name": "埃尚",
     "brand_name": "埃尚",
     "count": 317,
     "last_rank": 60,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/a22aae1505f54dd283aa6d99bd22e5a3~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 62
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/a22aae1505f54dd283aa6d99bd22e5a3~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 3.98,
+    "max_price": 5.28,
+    "outter_detail_type": 0
   },
   {
+    "series_id": 25572,
     "rank": 67,
+    "orig_rank": 67,
     "series_name": "蓝气球",
     "brand_name": "睿蓝汽车",
     "count": 266,
     "last_rank": 62,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/415148bb0154452399f5e0b0f6a72ae3~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 67
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/415148bb0154452399f5e0b0f6a72ae3~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 4.69,
+    "max_price": 5.09,
+    "outter_detail_type": 0
   },
   {
+    "series_id": 5385,
     "rank": 73,
+    "orig_rank": 73,
     "series_name": "凌宝Uni",
     "brand_name": "凌宝汽车",
     "count": 163,
     "last_rank": 79,
-    "image": "https://p9-dcd.byteimg.com/motor-mis-img/f0549e706e22b4bef069b9e470c55ff3~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 73
+    "image": "https://p3-dcd.byteimg.com/motor-mis-img/f0549e706e22b4bef069b9e470c55ff3~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 2.98,
+    "max_price": 3.98,
+    "outter_detail_type": 0
   },
   {
+    "series_id": 4503,
     "rank": 78,
+    "orig_rank": 78,
     "series_name": "凌宝BOX",
     "brand_name": "凌宝汽车",
     "count": 116,
     "last_rank": 71,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/12472221312f488aa26ee727194a8550~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 78
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/12472221312f488aa26ee727194a8550~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 4.19,
+    "max_price": 6.19,
+    "outter_detail_type": 0
   }
 ]

@@ -1,82 +1,114 @@
 [
   {
+    "series_id": 5382,
     "rank": 6,
+    "orig_rank": 6,
     "series_name": "卡罗拉锐放",
     "brand_name": "丰田",
     "count": 16865,
     "last_rank": 11,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/ed29d140eaba4685b466b69482e34e3b~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 6
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/ed29d140eaba4685b466b69482e34e3b~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 9.38,
+    "max_price": 12.68,
+    "outter_detail_type": 11
   },
   {
+    "series_id": 546,
     "rank": 8,
+    "orig_rank": 8,
     "series_name": "RAV4荣放",
     "brand_name": "丰田",
     "count": 16738,
     "last_rank": 14,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/e8651090ef4344d1be51b524ff1904bf~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 8
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/e8651090ef4344d1be51b524ff1904bf~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 14.68,
+    "max_price": 20.58,
+    "outter_detail_type": 11
   },
   {
+    "series_id": 535,
     "rank": 20,
+    "orig_rank": 20,
     "series_name": "凯美瑞",
     "brand_name": "丰田",
     "count": 13269,
     "last_rank": 30,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/f1438809b5aa46dca1296a9144a2f039~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 20
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/f1438809b5aa46dca1296a9144a2f039~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 12.98,
+    "max_price": 21.88,
+    "outter_detail_type": 3
   },
   {
+    "series_id": 5369,
     "rank": 37,
+    "orig_rank": 37,
     "series_name": "锋兰达",
     "brand_name": "丰田",
     "count": 10250,
     "last_rank": 38,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/334cd231b5094a5f914ba7d0d591db05~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 37
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/334cd231b5094a5f914ba7d0d591db05~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 9.18,
+    "max_price": 13.18,
+    "outter_detail_type": 11
   },
   {
+    "series_id": 542,
     "rank": 50,
+    "orig_rank": 50,
     "series_name": "卡罗拉",
     "brand_name": "丰田",
     "count": 9197,
     "last_rank": 64,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/ba722f1719804375b600d5c5a8de0640~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 50
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/ba722f1719804375b600d5c5a8de0640~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 8.08,
+    "max_price": 15.58,
+    "outter_detail_type": 2
   },
   {
+    "series_id": 3068,
     "rank": 60,
+    "orig_rank": 60,
     "series_name": "亚洲龙",
     "brand_name": "丰田",
     "count": 8227,
     "last_rank": 57,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/b47ec0be1ba940aa8e02b93784b6949e~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 60
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b47ec0be1ba940aa8e02b93784b6949e~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 12.68,
+    "max_price": 20.48,
+    "outter_detail_type": 3
   },
   {
+    "series_id": 5223,
     "rank": 95,
+    "orig_rank": 95,
     "series_name": "赛那",
     "brand_name": "丰田",
     "count": 5849,
     "last_rank": 74,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/0c4126f4e19f4486ab824f4c0abb7a95~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 95
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/0c4126f4e19f4486ab824f4c0abb7a95~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 23.78,
+    "max_price": 33.28,
+    "outter_detail_type": 24
   },
   {
+    "series_id": 536,
     "rank": 112,
+    "orig_rank": 112,
     "series_name": "汉兰达",
     "brand_name": "丰田",
     "count": 4950,
     "last_rank": 105,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c01c88a195ec4e568a89fc6b250ff423~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 112
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/c01c88a195ec4e568a89fc6b250ff423~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 20.08,
+    "max_price": 27.48,
+    "outter_detail_type": 12
   }
 ]

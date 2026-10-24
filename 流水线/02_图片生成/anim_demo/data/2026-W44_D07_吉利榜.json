@@ -1,62 +1,86 @@
 [
   {
+    "series_id": 20154,
     "rank": 2,
+    "orig_rank": 2,
     "series_name": "星愿",
     "brand_name": "吉利银河",
     "count": 44275,
     "last_rank": 1,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/ac8a5ee1d8774df59ccd8aaa375fac7e~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 2
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/ac8a5ee1d8774df59ccd8aaa375fac7e~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 6.18,
+    "max_price": 9.18,
+    "outter_detail_type": 1
   },
   {
+    "series_id": 4857,
     "rank": 18,
+    "orig_rank": 18,
     "series_name": "星越L",
     "brand_name": "吉利汽车",
     "count": 13354,
     "last_rank": 17,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/588bea89ef084984b66a2ee353b261ff~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 18
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/588bea89ef084984b66a2ee353b261ff~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 12.47,
+    "max_price": 16.17,
+    "outter_detail_type": 11
   },
   {
+    "series_id": 6025,
     "rank": 28,
+    "orig_rank": 28,
     "series_name": "博越L",
     "brand_name": "吉利汽车",
     "count": 11680,
     "last_rank": 12,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/3f5b10f43f5c41fe9f2de018fed88b26~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 28
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/3f5b10f43f5c41fe9f2de018fed88b26~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 9.29,
+    "max_price": 12.99,
+    "outter_detail_type": 11
   },
   {
+    "series_id": 3476,
     "rank": 57,
+    "orig_rank": 57,
     "series_name": "星瑞",
     "brand_name": "吉利汽车",
     "count": 8477,
     "last_rank": 45,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/0bd351ca4fbb43e88ce265d8f0b869fb~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 57
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/0bd351ca4fbb43e88ce265d8f0b869fb~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 9.37,
+    "max_price": 13.67,
+    "outter_detail_type": 2
   },
   {
+    "series_id": 733,
     "rank": 78,
+    "orig_rank": 78,
     "series_name": "帝豪",
     "brand_name": "吉利汽车",
     "count": 6921,
     "last_rank": 70,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/bc0b49cf6ce64af69812bdf57ce865ac~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 78
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/bc0b49cf6ce64af69812bdf57ce865ac~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 4.99,
+    "max_price": 8.89,
+    "outter_detail_type": 2
   },
   {
+    "series_id": 26152,
     "rank": 79,
+    "orig_rank": 79,
     "series_name": "银河TT",
     "brand_name": "吉利银河",
     "count": 6894,
     "last_rank": 376,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/73ec1fc298e74b2d905d0f7504b57304~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 79
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/73ec1fc298e74b2d905d0f7504b57304~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 12.99,
+    "max_price": 18.59,
+    "outter_detail_type": 4
   }
 ]

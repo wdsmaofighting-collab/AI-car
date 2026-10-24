@@ -1,102 +1,142 @@
 [
   {
+    "series_id": 20154,
     "rank": 1,
+    "orig_rank": 1,
     "series_name": "星愿",
     "brand_name": "吉利银河",
     "count": 44275,
     "last_rank": 1,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/ac8a5ee1d8774df59ccd8aaa375fac7e~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 1
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/ac8a5ee1d8774df59ccd8aaa375fac7e~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 6.18,
+    "max_price": 9.18,
+    "outter_detail_type": 1
   },
   {
+    "series_id": 5008,
     "rank": 2,
+    "orig_rank": 2,
     "series_name": "海豚",
     "brand_name": "比亚迪",
     "count": 16754,
     "last_rank": 3,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/dc616c2ab21c47d9beddc2c940f8828d~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 2
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/dc616c2ab21c47d9beddc2c940f8828d~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 9.18,
+    "max_price": 11.78,
+    "outter_detail_type": 1
   },
   {
+    "series_id": 26039,
     "rank": 5,
+    "orig_rank": 5,
     "series_name": "缤果Pro",
     "brand_name": "五菱汽车",
     "count": 14002,
     "last_rank": 5,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/ddc4096681174714a43cc46864430480~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 5
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/ddc4096681174714a43cc46864430480~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 5.68,
+    "max_price": 7.08,
+    "outter_detail_type": 1
   },
   {
+    "series_id": 5828,
     "rank": 6,
+    "orig_rank": 6,
     "series_name": "MG4",
     "brand_name": "MG",
     "count": 13966,
     "last_rank": 6,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/e6605595e9bf4be5a6234f27ecfaadd9~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 6
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/e6605595e9bf4be5a6234f27ecfaadd9~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 6.58,
+    "max_price": 9.58,
+    "outter_detail_type": 2
   },
   {
+    "series_id": 25678,
     "rank": 9,
+    "orig_rank": 9,
     "series_name": "QQ3 EV",
     "brand_name": "奇瑞QQ",
     "count": 12688,
     "last_rank": 7,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/199a86d1354a4dafb213b61b3443d712~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 9
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/199a86d1354a4dafb213b61b3443d712~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 5.59,
+    "max_price": 8.69,
+    "outter_detail_type": 1
   },
   {
+    "series_id": 26031,
     "rank": 11,
+    "orig_rank": 11,
     "series_name": "零跑A05",
     "brand_name": "零跑汽车",
     "count": 11945,
     "last_rank": 12,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c8cae75d9f03431abb5189f39299c963~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 11
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c8cae75d9f03431abb5189f39299c963~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 6.39,
+    "max_price": 9.09,
+    "outter_detail_type": 1
   },
   {
+    "series_id": 5952,
     "rank": 13,
+    "orig_rank": 13,
     "series_name": "海鸥",
     "brand_name": "比亚迪",
     "count": 9517,
     "last_rank": 9,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b0b87d4c4963482b8029fe69ff4c2cf6~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 13
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/b0b87d4c4963482b8029fe69ff4c2cf6~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 6.39,
+    "max_price": 9.99,
+    "outter_detail_type": 1
   },
   {
+    "series_id": 9266,
     "rank": 15,
+    "orig_rank": 15,
     "series_name": "零跑B01",
     "brand_name": "零跑汽车",
     "count": 7120,
     "last_rank": 21,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/3c9a59c2a0ea494bbfba377fcf8879af~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 15
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/3c9a59c2a0ea494bbfba377fcf8879af~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 8.88,
+    "max_price": 11.88,
+    "outter_detail_type": 2
   },
   {
+    "series_id": 25401,
     "rank": 16,
+    "orig_rank": 16,
     "series_name": "极狐 贝塔T1",
     "brand_name": "ARCFOX极狐",
     "count": 7025,
     "last_rank": 17,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/1a99bb755d60433f87cdf5792809a4e2~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 16
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/1a99bb755d60433f87cdf5792809a4e2~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 6.28,
+    "max_price": 8.68,
+    "outter_detail_type": 1
   },
   {
+    "series_id": 25573,
     "rank": 17,
+    "orig_rank": 17,
     "series_name": "极狐 贝塔S3",
     "brand_name": "ARCFOX极狐",
     "count": 6985,
     "last_rank": 16,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/da9ca28b0fca44a68259310e8ea9e9a3~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 17
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/da9ca28b0fca44a68259310e8ea9e9a3~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 8.08,
+    "max_price": 10.88,
+    "outter_detail_type": 3
   }
 ]

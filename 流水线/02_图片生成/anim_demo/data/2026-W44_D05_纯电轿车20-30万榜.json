@@ -1,102 +1,142 @@
 [
   {
+    "series_id": 6187,
     "rank": 3,
+    "orig_rank": 3,
     "series_name": "小米SU7",
     "brand_name": "小米汽车",
     "count": 15751,
     "last_rank": 4,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/cbdad660b73c48808f6c6317e38738e2~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 3
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/cbdad660b73c48808f6c6317e38738e2~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 21.99,
+    "max_price": 30.39,
+    "outter_detail_type": 4
   },
   {
+    "series_id": 3762,
     "rank": 4,
+    "orig_rank": 4,
     "series_name": "Model 3",
     "brand_name": "特斯拉",
     "count": 14478,
     "last_rank": 2,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/f1cb1d06a54f44e0a4b8c7eefd1791cd~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 4
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/f1cb1d06a54f44e0a4b8c7eefd1791cd~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 23.55,
+    "max_price": 33.95,
+    "outter_detail_type": 3
   },
   {
+    "series_id": 25172,
     "rank": 23,
+    "orig_rank": 23,
     "series_name": "ZEEKR 007GT",
     "brand_name": "极氪",
     "count": 4934,
     "last_rank": 14,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/6e8b3db7ba624d14a595c728ac310ba3~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 23
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/6e8b3db7ba624d14a595c728ac310ba3~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 20.29,
+    "max_price": 25.29,
+    "outter_detail_type": 3
   },
   {
+    "series_id": 25920,
     "rank": 27,
+    "orig_rank": 27,
     "series_name": "尚界Z7",
     "brand_name": "尚界",
     "count": 3128,
     "last_rank": 22,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/4b2946c02789465fba50af0da3e5f78e~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 27
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/4b2946c02789465fba50af0da3e5f78e~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 21.98,
+    "max_price": 29.98,
+    "outter_detail_type": 4
   },
   {
+    "series_id": 10070,
     "rank": 33,
+    "orig_rank": 33,
     "series_name": "腾势Z9GT EV",
     "brand_name": "腾势",
     "count": 2645,
     "last_rank": 27,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/1fbd29e0eb5e446fb6a278ed7f2fb73e~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 33
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/1fbd29e0eb5e446fb6a278ed7f2fb73e~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 26.98,
+    "max_price": 36.98,
+    "outter_detail_type": 4
   },
   {
+    "series_id": 5015,
     "rank": 40,
+    "orig_rank": 40,
     "series_name": "ZEEKR 001",
     "brand_name": "极氪",
     "count": 1452,
     "last_rank": 41,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/750b7836d2fa4303bb1831c88b379ddd~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 40
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/750b7836d2fa4303bb1831c88b379ddd~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 26.98,
+    "max_price": 36.5,
+    "outter_detail_type": 4
   },
   {
+    "series_id": 9126,
     "rank": 42,
+    "orig_rank": 42,
     "series_name": "蔚来ET5T",
     "brand_name": "蔚来",
     "count": 1431,
     "last_rank": 36,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/2cc80e69fbc0418188933b0cdadf045a~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 42
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/2cc80e69fbc0418188933b0cdadf045a~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 29.8,
+    "max_price": 31.6,
+    "outter_detail_type": 3
   },
   {
+    "series_id": 3352,
     "rank": 44,
+    "orig_rank": 44,
     "series_name": "小鹏P7",
     "brand_name": "小鹏汽车",
     "count": 1317,
     "last_rank": 38,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/7d0261ff50644213b56f6982fdacab0c~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 44
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/7d0261ff50644213b56f6982fdacab0c~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 20.38,
+    "max_price": 30.18,
+    "outter_detail_type": 4
   },
   {
+    "series_id": 26385,
     "rank": 48,
+    "orig_rank": 48,
     "series_name": "腾势Z9S EV",
     "brand_name": "腾势",
     "count": 1098,
     "last_rank": 0,
-    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/8c00877e0e4e4a37929be977d8a8b9e1~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": false,
-    "orig_rank": 48
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/8c00877e0e4e4a37929be977d8a8b9e1~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 25.58,
+    "max_price": 32.58,
+    "outter_detail_type": 4
   },
   {
+    "series_id": 26005,
     "rank": 52,
+    "orig_rank": 52,
     "series_name": "尚界Z7T",
     "brand_name": "尚界",
     "count": 925,
     "last_rank": 35,
-    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/723774861e284c77abee89a2a22e76ab~tplv-resize:640:0.png?psm=motor.rank.data",
     "climb": true,
-    "orig_rank": 52
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/723774861e284c77abee89a2a22e76ab~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 22.98,
+    "max_price": 30.98,
+    "outter_detail_type": 4
   }
 ]

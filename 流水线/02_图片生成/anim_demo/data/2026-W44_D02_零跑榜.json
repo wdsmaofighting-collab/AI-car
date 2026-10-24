@@ -1,0 +1,72 @@
+[
+  {
+    "series_id": 9267,
+    "rank": 4,
+    "orig_rank": 4,
+    "series_name": "零跑A10",
+    "brand_name": "零跑汽车",
+    "count": 21772,
+    "last_rank": 2,
+    "climb": true,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/523751e3d9eb41bdb975352f8cbec43b~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 6.58,
+    "max_price": 9.28,
+    "outter_detail_type": 10
+  },
+  {
+    "series_id": 9268,
+    "rank": 38,
+    "orig_rank": 38,
+    "series_name": "零跑B10",
+    "brand_name": "零跑汽车",
+    "count": 10132,
+    "last_rank": 46,
+    "climb": true,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/3123790bf7354649a0e0e82e654a030c~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 9.28,
+    "max_price": 12.48,
+    "outter_detail_type": 11
+  },
+  {
+    "series_id": 9307,
+    "rank": 40,
+    "orig_rank": 40,
+    "series_name": "零跑C10",
+    "brand_name": "零跑汽车",
+    "count": 10103,
+    "last_rank": 32,
+    "climb": true,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/6a6dd33443234708a7f267023028f2ab~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 11.88,
+    "max_price": 14.13,
+    "outter_detail_type": 12
+  },
+  {
+    "series_id": 10125,
+    "rank": 90,
+    "orig_rank": 90,
+    "series_name": "零跑C16",
+    "brand_name": "零跑汽车",
+    "count": 6146,
+    "last_rank": 92,
+    "climb": true,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c0370ebae92a46a6bd8f19564c090f03~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 14.38,
+    "max_price": 17.38,
+    "outter_detail_type": 13
+  },
+  {
+    "series_id": 25718,
+    "rank": 153,
+    "orig_rank": 153,
+    "series_name": "零跑D19",
+    "brand_name": "零跑汽车",
+    "count": 3018,
+    "last_rank": 83,
+    "climb": true,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b7d3f3cd70ff46e4844a888bdd8220fa~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 21.83,
+    "max_price": 26.83,
+    "outter_detail_type": 14
+  }
+]
