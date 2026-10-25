@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 """榜单行弹入动画 Demo · 混合渲染（对齐 图片版式规范.md 视频号竖屏安全区）
 1) Chromium 渲染底图(bg) + 全图(full)（深紫金 1080x1920，内容 280-1380 安全带）
-2) PIL 逐帧合成：每行按 0.8s 间隔弹入（scale 0.65->1 + 上移 + 淡入，ease-out 0.45s）
-3) ffmpeg 合成 9s@30fps mp4（可选叠加 BGM）
+2) PIL 逐帧合成：每行按 0.5s 间隔弹入（scale 0.65->1 + 上移 + 淡入，ease-out 0.45s）
+3) ffmpeg 合成 8.5s@30fps mp4（可选叠加 BGM）
+铁律 8（2026-10-25）：动画时长 8.5s（默认 --seconds 8.5），另加 0.5s 中间帧定格封面
+前置拼接 = 9s 成片（add_cover_lead.py）；封面帧=动画 50% 时长帧（extract_cover.py）。
 用法: python3 rank_anim_video.py [--json 路径] [--title 标题] [--subtitle 副标题] [--rows 8]
 """
 import argparse, glob, json, os, subprocess, sys, urllib.request, hashlib, random
@@ -221,7 +223,7 @@ def main():
     ap.add_argument("--title", default="9月燃油SUV销量榜")
     ap.add_argument("--subtitle", default="2026年9月 · 全国零售量")
     ap.add_argument("--rows", type=int, default=8)
-    ap.add_argument("--seconds", type=float, default=9.0)
+    ap.add_argument("--seconds", type=float, default=8.5, help="动画时长秒数（铁律8：8.5s 动画 + 0.5s 封面定格 = 9s 成片）")
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--bgm", default="")
     ap.add_argument("--theme", default="random",

@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
-"""W44（2026-10-26~11-02，16 条）动画成片批量渲染 + 配音 + 三路混音
-链路（唯一成片链路）：rank_anim_video.py 渲染 v11.mp4（9s/30fps/1080x1920/top10/0.5s弹入/配色随机）
+"""动画成片批量渲染 + 配音 + 三路混音 + 封面定格（W45+ 标准链路模板，铁律 8）
+链路（唯一成片链路）：rank_anim_video.py 渲染 v11.mp4（8.5s/30fps/1080x1920/top10/0.5s弹入/配色随机）
   → edge-tts 配音（zh-CN-YunxiNeural +15%）
-  → ffmpeg 三路混音（视频+配音延迟0.3s+音量1.3，BGM截9s音量0.22）→ *_v11_vo.mp4
+  → ffmpeg 三路混音（视频+配音延迟0.3s+音量1.3，BGM截8.5s音量0.22）→ *_v11_vo.mp4（8.5s）
+  → extract_cover.py 提取 50% 时长帧（4.25s）= 封面 JPG（中间视频帧作为封面）
+  → add_cover_lead.py 0.5s 封面定格前置拼接 → *_9s配音.mov（9s = 0.5s 中间帧定格 + 8.5s 动画）
 用法: python3 batch_anim_w44.py
 """
 import json, os, subprocess, sys
@@ -68,15 +70,30 @@ def tts(text, out_wav):
     return True
 
 def mix(v11, wav, out):
-    """ffmpeg 三路混音：视频 + 配音（延迟0.3s 音量1.3）+ BGM（截9s 音量0.22）"""
+    """ffmpeg 三路混音：视频 + 配音（延迟0.3s 音量1.3）+ BGM（截8.5s 音量0.22）→ 8.5s 中间成片"""
     cmd = ["ffmpeg", "-y", "-v", "error",
            "-i", v11, "-i", wav, "-i", BGM,
            "-filter_complex",
-           "[1:a]adelay=300|300,volume=1.3[vo];[2:a]atrim=0:9,volume=0.22[bg];"
+           "[1:a]adelay=300|300,volume=1.3[vo];[2:a]atrim=0:8.5,volume=0.22[bg];"
            "[vo][bg]amix=inputs=2:duration=first:dropout_transition=0[a]",
            "-map", "0:v", "-map", "[a]",
-           "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", "9", out]
+           "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", "8.5", out]
     subprocess.run(cmd, check=True)
+
+def add_cover_lead(v11_vo, name):
+    """铁律 8：提取动画中间帧（50% 时长=4.25s）作封面 → 0.5s 定格前置拼接 → 9s 最终成片"""
+    from extract_cover import extract_cover
+    from add_cover_lead import add_cover_lead
+    cover_dir = os.path.join(WORK, "covers")
+    os.makedirs(cover_dir, exist_ok=True)
+    cover = extract_cover(v11_vo, cover_dir, 0.5)
+    if not cover:
+        print("  [封面提取 FAIL]")
+        return None
+    out = os.path.join(OUT, name + "_9s配音.mov")
+    if add_cover_lead(v11_vo, cover, out, lead=0.5, total=9.0):
+        return out
+    return None
 
 def main():
     import glob
@@ -98,12 +115,12 @@ def main():
         if os.path.exists(vo):
             print(f"[已存在] {name} → {vo}")
             continue
-        # 1) 渲染动画（未渲染才跑）
+        # 1) 渲染动画（未渲染才跑；铁律 8：动画 8.5s）
         if not os.path.exists(v11):
             print(f"[渲染] {name}：{n} 行，冠军 {data[0]['series_name']} {data[0]['count']}")
             r = subprocess.run(["python3", os.path.join(ROOT, "rank_anim_video.py"),
                                 "--json", jp, "--title", title, "--subtitle", subtitle,
-                                "--rows", str(n), "--seconds", "9", "--fps", "30",
+                                "--rows", str(n), "--seconds", "8.5", "--fps", "30",
                                 "--theme", "random", "--out", name + "_v11.mp4"],
                                capture_output=True, text=True)
             if r.returncode != 0:
@@ -118,13 +135,21 @@ def main():
             print(f"[配音] {name}")
             if not tts(voice, wav):
                 continue
-        # 3) 混音
+        # 3) 混音（8.5s 中间成片）
+        v11_vo = os.path.join(WORK, name + "_v11_vo.mp4")
         print(f"[混音] {name}")
         try:
-            mix(v11, wav, vo)
-            print(f"  OK → {vo}")
+            mix(v11, wav, v11_vo)
         except Exception as e:
             print("  [混音 FAIL]", e)
+            continue
+        # 4) 封面定格拼接（0.5s 中间帧定格 + 8.5s 动画 = 9s 成片，铁律 8）
+        print(f"[封面定格] {name}")
+        vo = add_cover_lead(v11_vo, name)
+        if vo:
+            print(f"  OK → {vo}")
+        else:
+            print("  [封面定格 FAIL]")
     print("全部完成，成片在", OUT)
 
 if __name__ == "__main__":
