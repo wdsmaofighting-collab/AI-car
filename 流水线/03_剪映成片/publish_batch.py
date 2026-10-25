@@ -39,48 +39,89 @@ QUEUE_W43 = [
 ]
 
 QUEUE_W44 = [
-    {"file": "2026-W44_D01_纯电SUV15-20万榜_9s配音.mov", "date": "2026-10-26", "time": "08:00", "title": "15到20万纯电SUV销量榜",
-     "desc": "预算15-20万的朋友们看过来，9月这个价位的纯电SUV销量榜我整理好了。\n冠军方程豹钛7 EV卖了1.4万台，闭眼入基本不踩坑。\n第2、第3名分别是比亚迪海狮06EV和比亚迪宋Ultra EV，预算卡得紧的建议重点看前5。\n10-15万预算闭眼上看前几名，20万以上重点看名次稳的。你在这个价位看中哪台？评论区聊聊。\n#纯电SUV #15到20万 #新能源 #购车指南 #汽车榜单 #方程豹 #比亚迪 #方程豹钛7"},
-    {"file": "2026-W44_D01_纯电轿车5-10万榜_9s配音.mov", "date": "2026-10-26", "time": "18:00", "title": "5到10万纯电轿车销量榜",
-     "desc": "预算5-10万的朋友们看过来，9月这个价位的纯电轿车销量榜我整理好了。\n冠军吉利银河星愿卖了4.4万台，闭眼入基本不踩坑。\n第2、第3名分别是比亚迪海豚和五菱汽车缤果Pro，预算卡得紧的建议重点看前5。\n10-15万预算闭眼上看前几名，20万以上重点看名次稳的。你在这个价位看中哪台？评论区聊聊。\n#纯电轿车 #5到10万 #新能源 #购车指南 #汽车榜单 #吉利银河 #比亚迪 #五菱 #吉利银河星愿"},
-    {"file": "2026-W44_D02_插混SUV10-15万榜_9s配音.mov", "date": "2026-10-27", "time": "08:00", "title": "10到15万插混SUV销量榜",
-     "desc": "预算10-15万的朋友们看过来，9月这个价位的插混SUV销量榜我整理好了。\n冠军比亚迪宋Pro DM卖了1.3万台，闭眼入基本不踩坑。\n第2、第3名分别是比亚迪宋Ultra DM和比亚迪海狮05DM，预算卡得紧的建议重点看前5。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你在这个价位看中哪台？评论区聊聊。\n#插混SUV #10到15万 #新能源 #购车指南 #汽车榜单 #比亚迪 #比亚迪宋Pro"},
-    {"file": "2026-W44_D02_燃油轿车5-10万榜_9s配音.mov", "date": "2026-10-27", "time": "18:00", "title": "5到10万燃油轿车销量榜",
-     "desc": "预算5-10万的朋友们看过来，9月这个价位的燃油轿车销量榜我整理好了。\n冠军大众朗逸卖了1.4万台，闭眼入基本不踩坑。\n第2、第3名分别是大众速腾和丰田卡罗拉，预算卡得紧的建议重点看前5。\n燃油车尽量选销量高的，保值率和维修网点都更有保障。你在这个价位看中哪台？评论区聊聊。\n#燃油轿车 #5到10万 #家用车 #购车指南 #汽车榜单 #大众 #丰田 #大众朗逸"},
-    {"file": "2026-W44_D03_插混轿车20-30万榜_9s配音.mov", "date": "2026-10-28", "time": "08:00", "title": "20到30万插混轿车销量榜",
-     "desc": "预算20-30万的朋友们看过来，9月这个价位的插混轿车销量榜我整理好了。\n冠军奇瑞风云风云A9L卖了1,176台，闭眼入基本不踩坑。\n第2、第3名分别是比亚迪汉DM和岚图追光L，预算卡得紧的建议重点看前5。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你在这个价位看中哪台？评论区聊聊。\n#插混轿车 #20到30万 #新能源 #购车指南 #汽车榜单 #奇瑞风云 #比亚迪 #岚图 #奇瑞风云风云A9L"},
-    {"file": "2026-W44_D03_全车型榜_9s配音.mov",      "date": "2026-10-28", "time": "18:00", "title": "2026年销量总榜",
-     "desc": "2026年口径的销量榜来了，冠军吉利银河星愿卖出43.3万台。\n拉长周期看，头部车型的地位其实很稳，闭眼跟大部队走不容易错。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你更信单月还是长期数据？评论区说说。\n#年度榜单 #全车型 #购车指南 #汽车榜单 #汽车 #吉利银河 #特斯拉 #五菱 #吉利银河星愿"},
-    {"file": "2026-W44_D04_丰田榜_9s配音.mov",        "date": "2026-10-29", "time": "08:00", "title": "丰田9月销量榜",
-     "desc": "丰田9月战报来了，全系一共卖出11.1万台。\n扛把子的三款是：丰田卡罗拉锐放（1.7万台）、丰田RAV4荣放（1.7万台）、丰田凯美瑞（1.3万台）。\n想买丰田的朋友，优先看销量高的这几款，市场验证过的更稳。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你是丰田车主吗？评论区报个到。\n#丰田 #销量战报 #合资车 #汽车榜单 #汽车 #丰田卡罗拉锐放"},
-    {"file": "2026-W44_D04_纯电SUV榜_9s配音.mov",     "date": "2026-10-29", "time": "18:00", "title": "近半年销量总榜",
-     "desc": "近半年口径的销量榜来了，冠军特斯拉Model Y卖出19.5万台。\n拉长周期看，头部车型的地位其实很稳，闭眼跟大部队走不容易错。\n10-15万预算闭眼上看前几名，20万以上重点看名次稳的。你更信单月还是长期数据？评论区说说。\n#近半年 #纯电SUV #新能源 #购车指南 #汽车榜单 #特斯拉 #零跑 #比亚迪 #特斯拉ModelY"},
-    {"file": "2026-W44_D05_纯电轿车20-30万榜_9s配音.mov", "date": "2026-10-30", "time": "08:00", "title": "20到30万纯电轿车销量榜",
-     "desc": "预算20-30万的朋友们看过来，9月这个价位的纯电轿车销量榜我整理好了。\n冠军小米SU7卖了1.6万台，闭眼入基本不踩坑。\n第2、第3名分别是特斯拉Model 3和比亚迪海豹08EV，预算卡得紧的建议重点看前5。\n10-15万预算闭眼上看前几名，20万以上重点看名次稳的。你在这个价位看中哪台？评论区聊聊。\n#纯电轿车 #20到30万 #新能源 #购车指南 #汽车榜单 #小米 #特斯拉 #比亚迪 #小米SU7"},
-    {"file": "2026-W44_D05_燃油SUV20-30万榜_9s配音.mov", "date": "2026-10-30", "time": "18:00", "title": "20到30万燃油SUV销量榜",
-     "desc": "预算20-30万的朋友们看过来，9月这个价位的燃油SUV销量榜我整理好了。\n冠军丰田RAV4荣放卖了1.7万台，闭眼入基本不踩坑。\n第2、第3名分别是大众探岳和本田CR-V，预算卡得紧的建议重点看前5。\n燃油车尽量选销量高的，保值率和维修网点都更有保障。你在这个价位看中哪台？评论区聊聊。\n#燃油SUV #20到30万 #家用车 #购车指南 #汽车榜单 #丰田 #大众 #本田 #丰田RAV4荣放"},
-    {"file": "2026-W44_D06_插混SUV15-20万榜_9s配音.mov", "date": "2026-10-31", "time": "08:00", "title": "15到20万插混SUV销量榜",
-     "desc": "预算15-20万的朋友们看过来，9月这个价位的插混SUV销量榜我整理好了。\n冠军方程豹钛7 PHEV卖了1.4万台，闭眼入基本不踩坑。\n第2、第3名分别是比亚迪宋Ultra DM和华境S，预算卡得紧的建议重点看前5。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你在这个价位看中哪台？评论区聊聊。\n#插混SUV #15到20万 #新能源 #购车指南 #汽车榜单 #方程豹 #比亚迪 #华境 #方程豹钛7"},
-    {"file": "2026-W44_D06_理想榜_9s配音.mov",        "date": "2026-10-31", "time": "18:00", "title": "理想9月销量榜",
-     "desc": "理想9月战报来了，全系一共卖出3.2万台。\n扛把子的三款是：理想L6（1.1万台）、理想i6（7,379台）、理想L8（4,924台）。\n想买理想的朋友，优先看销量高的这几款，市场验证过的更稳。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你是理想车主吗？评论区报个到。\n#理想 #销量战报 #新能源 #汽车榜单 #汽车 #理想L6"},
-    {"file": "2026-W44_D07_燃油轿车20-30万榜_9s配音.mov", "date": "2026-11-01", "time": "08:00", "title": "20到30万燃油轿车销量榜",
-     "desc": "预算20-30万的朋友们看过来，9月这个价位的燃油轿车销量榜我整理好了。\n冠军丰田凯美瑞卖了1.3万台，闭眼入基本不踩坑。\n第2、第3名分别是大众迈腾和大众帕萨特，预算卡得紧的建议重点看前5。\n燃油车尽量选销量高的，保值率和维修网点都更有保障。你在这个价位看中哪台？评论区聊聊。\n#燃油轿车 #20到30万 #家用车 #购车指南 #汽车榜单 #丰田 #大众 #丰田凯美瑞"},
-    {"file": "2026-W44_D07_吉利榜_9s配音.mov",        "date": "2026-11-01", "time": "18:00", "title": "吉利9月销量榜",
-     "desc": "吉利9月战报来了，全系一共卖出5.3万台。\n扛把子的三款是：吉利汽车星越L（1.3万台）、吉利汽车博越L（1.2万台）、吉利汽车缤越（1.1万台）。\n想买吉利的朋友，优先看销量高的这几款，市场验证过的更稳。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你是吉利车主吗？评论区报个到。\n#吉利 #销量战报 #国产车 #汽车榜单 #汽车 #吉利星越L"},
-    {"file": "2026-W44_D08_长安榜_9s配音.mov",        "date": "2026-11-02", "time": "08:00", "title": "长安9月销量榜",
-     "desc": "长安9月战报来了，全系一共卖出2.0万台。\n扛把子的三款是：长安逸动（5,302台）、长安CS75 PLUS（5,217台）、长安CS55 PLUS（3,053台）。\n想买长安的朋友，优先看销量高的这几款，市场验证过的更稳。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你是长安车主吗？评论区报个到。\n#长安 #销量战报 #国产车 #汽车榜单 #汽车 #长安逸动"},
-    {"file": "2026-W44_D08_插混SUV榜_9s配音.mov",     "date": "2026-11-02", "time": "18:00", "title": "9月插混SUV销量榜",
-     "desc": "9月插混SUV销量榜刚出炉，冠军方程豹钛7 PHEV单月卖出1.4万台，势头很猛。\n图里前10我都标了名次涨跌，红箭头越多说明势头越足。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你的车排第几？评论区告诉我，下期出专门解读。\n#插混SUV #销量榜 #新能源 #购车指南 #汽车榜单 #方程豹 #比亚迪 #哈弗 #方程豹钛7"},
+    {"file": "W44_D01_增程SUV榜_9s配音.mov",         "date": "2026-10-26", "time": "08:00", "title": "增程SUV销量榜",
+     "desc": "9月增程SUV销量榜来了，冠军理想L6卖了1.1万台，断层领跑，闭眼入基本不踩坑。\n第2、第3名分别是小米澎程N70（7,147台）和小米澎程N90（5,297台），想买增程SUV的建议重点看前5。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你在这个领域看中哪台？评论区聊聊。\n#增程SUV #9月销量 #新能源 #汽车榜单 #理想汽车 #理想L6"},
+    {"file": "W44_D01_纯电轿车5-10万榜_9s配音.mov",  "date": "2026-10-26", "time": "18:00", "title": "5到10万纯电轿车销量榜",
+     "desc": "预算5-10万的朋友们看过来，9月这个价位的纯电轿车销量榜我整理好了。\n冠军吉利银河星愿卖了4.4万台，闭眼入基本不踩坑。\n第2、第3名分别是比亚迪海豚（1.7万台）和五菱缤果Pro（1.4万台），预算卡得紧的建议重点看前5。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你在这个价位看中哪台？评论区聊聊。\n#纯电轿车 #5到10万 #新能源 #购车指南 #汽车榜单 #吉利银河 #比亚迪 #五菱 #星愿"},
+    {"file": "W44_D02_零跑榜_9s配音.mov",            "date": "2026-10-27", "time": "08:00", "title": "零跑9月销量榜",
+     "desc": "零跑9月战报来了，全系上榜车型共5款。\n扛把子的三款是：零跑A10（2.2万台）、零跑B10（1万台）、零跑C10（1万台）。\n想买零跑的朋友，优先看销量高的这几款，市场验证过的更稳。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你是零跑车主吗？评论区报个到。\n#零跑 #销量战报 #9月销量 #汽车榜单 #零跑A10"},
+    {"file": "W44_D02_燃油轿车10-15万榜_9s配音.mov", "date": "2026-10-27", "time": "18:00", "title": "10到15万燃油轿车销量榜",
+     "desc": "预算10-15万的朋友们看过来，9月这个价位的燃油轿车销量榜我整理好了。\n冠军丰田凯美瑞卖了1.3万台，闭眼入基本不踩坑。\n第2、第3名分别是大众迈腾（1.1万台）和大众帕萨特（1万台），预算卡得紧的建议重点看前5。\n燃油车尽量选销量高的，保值率和维修网点都更有保障。你在这个价位看中哪台？评论区聊聊。\n#燃油轿车 #10到15万 #家用车 #购车指南 #汽车榜单 #丰田 #大众 #凯美瑞"},
+    {"file": "W44_D03_30万以上SUV榜_9s配音.mov",     "date": "2026-10-28", "time": "08:00", "title": "30万以上SUV销量榜",
+     "desc": "预算30万以上的朋友们看过来，9月这个价位的SUV销量榜我整理好了。\n冠军蔚来ES8卖了1.1万台，问界M9紧随其后卖了1万台，闭眼入基本不踩坑。\n第3、第4名分别是蔚来ES9（7,706台）和宝马X5（6,131台），豪华SUV想买稳的看前5。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你在这个价位看中哪台？评论区聊聊。\n#SUV #30万以上 #新能源 #购车指南 #汽车榜单 #蔚来 #问界 #宝马"},
+    {"file": "W44_D03_纯电轿车15-20万榜_9s配音.mov", "date": "2026-10-28", "time": "18:00", "title": "15到20万纯电轿车销量榜",
+     "desc": "预算15-20万的朋友们看过来，9月这个价位的纯电轿车销量榜我整理好了。\n冠军比亚迪海豹08EV卖了6,926台，闭眼入基本不踩坑。\n第2、第3名分别是领克10（2,756台）和丰田铂智7（2,000台），预算卡得紧的建议重点看前5。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你在这个价位看中哪台？评论区聊聊。\n#纯电轿车 #15到20万 #新能源 #购车指南 #汽车榜单 #比亚迪 #领克 #丰田"},
+    {"file": "W44_D04_丰田榜_9s配音.mov",            "date": "2026-10-29", "time": "08:00", "title": "丰田9月销量榜",
+     "desc": "丰田9月战报来了，全系上榜车型共8款。\n扛把子的三款是：卡罗拉锐放（1.7万台）、RAV4荣放（1.7万台）、凯美瑞（1.3万台）。\n想买丰田的朋友，优先看销量高的这几款，市场验证过的更稳。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你是丰田车主吗？评论区报个到。\n#丰田 #销量战报 #9月销量 #合资车 #汽车榜单 #卡罗拉锐放"},
+    {"file": "W44_D04_近半年销量总榜_9s配音.mov",    "date": "2026-10-29", "time": "18:00", "title": "近半年销量总榜",
+     "desc": "近半年销量总榜来了，冠军吉利银河星愿卖出22.3万台，断层领先。\n第2、第3名分别是特斯拉Model Y（19.5万台）和零跑A10（14万台），头部格局很稳。\n拉长周期看，大部队的方向更值得参考。你更信单月还是长期数据？评论区说说。\n#近半年 #销量总榜 #汽车榜单 #吉利银河 #特斯拉 #零跑 #星愿"},
+    {"file": "W44_D05_纯电轿车20-30万榜_9s配音.mov", "date": "2026-10-30", "time": "08:00", "title": "20到30万纯电轿车销量榜",
+     "desc": "预算20-30万的朋友们看过来，9月这个价位的纯电轿车销量榜我整理好了。\n冠军小米SU7卖了1.6万台，闭眼入基本不踩坑。\n第2、第3名分别是特斯拉Model 3（1.4万台）和极氪007GT（4,934台），预算卡得紧的建议重点看前5。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你在这个价位看中哪台？评论区聊聊。\n#纯电轿车 #20到30万 #新能源 #购车指南 #汽车榜单 #小米 #特斯拉 #极氪"},
+    {"file": "W44_D05_燃油SUV20-30万榜_9s配音.mov",  "date": "2026-10-30", "time": "18:00", "title": "20到30万燃油SUV销量榜",
+     "desc": "预算20-30万的朋友们看过来，9月这个价位的燃油SUV销量榜我整理好了。\n冠军奔驰GLC卖了7,920台，闭眼入基本不踩坑。\n第2、第3名分别是奥迪Q5L（6,172台）和宝马X3（4,959台），豪华燃油SUV想买稳的看前5。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你在这个价位看中哪台？评论区聊聊。\n#燃油SUV #20到30万 #豪华车 #购车指南 #汽车榜单 #奔驰 #奥迪 #宝马"},
+    {"file": "W44_D06_插混轿车15-20万榜_9s配音.mov", "date": "2026-10-31", "time": "08:00", "title": "15到20万插混轿车销量榜",
+     "desc": "预算15-20万的朋友们看过来，9月这个价位的插混轿车销量榜我整理好了。\n冠军领克10 EM-P卖了1,472台，闭眼入基本不踩坑。\n第2、第3名分别是比亚迪海豹08DM（863台）和大众迈腾PHEV（225台），预算卡得紧的建议重点看前5。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你在这个价位看中哪台？评论区聊聊。\n#插混轿车 #15到20万 #新能源 #购车指南 #汽车榜单 #领克 #比亚迪 #大众"},
+    {"file": "W44_D06_纯电轿车5万以下榜_9s配音.mov", "date": "2026-10-31", "time": "18:00", "title": "5万以下纯电轿车销量榜",
+     "desc": "预算5万以内的朋友们看过来，9月这个价位的纯电轿车销量榜我整理好了。\n冠军五菱宏光MINIEV卖了1.4万台，奔腾小马卖了1.2万台，代步首选闭眼入。\n第3名长安Lumin卖了9,704台，预算卡得紧的建议重点看前5。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你在这个价位看中哪台？评论区聊聊。\n#纯电轿车 #5万以下 #新能源 #购车指南 #汽车榜单 #五菱 #奔腾 #长安"},
+    {"file": "W44_D07_燃油轿车20-30万榜_9s配音.mov", "date": "2026-11-01", "time": "08:00", "title": "20到30万燃油轿车销量榜",
+     "desc": "预算20-30万的朋友们看过来，9月这个价位的燃油轿车销量榜我整理好了。\n冠军宝马3系卖了9,975台，闭眼入基本不踩坑。\n第2、第3名分别是奔驰E级（8,200台）和奥迪A6L（8,022台），豪华轿车想买稳的看前5。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你在这个价位看中哪台？评论区聊聊。\n#燃油轿车 #20到30万 #豪华车 #购车指南 #汽车榜单 #宝马 #奔驰 #奥迪"},
+    {"file": "W44_D07_吉利榜_9s配音.mov",            "date": "2026-11-01", "time": "18:00", "title": "吉利9月销量榜",
+     "desc": "吉利9月战报来了，全系上榜车型共6款。\n扛把子的三款是：星愿（4.4万台）、星越L（1.3万台）、博越L（1.2万台）。\n想买吉利的朋友，优先看销量高的这几款，市场验证过的更稳。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你是吉利车主吗？评论区报个到。\n#吉利 #销量战报 #9月销量 #国产车 #汽车榜单 #星愿"},
+    {"file": "W44_D08_奥迪榜_9s配音.mov",            "date": "2026-11-02", "time": "08:00", "title": "奥迪9月销量榜",
+     "desc": "奥迪9月战报来了，全系上榜车型共5款。\n扛把子的三款是：奥迪A6L（8,022台）、奥迪Q5L（6,172台）、奥迪A3（5,376台）。\n想买奥迪的朋友，优先看销量高的这几款，市场验证过的更稳。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你是奥迪车主吗？评论区报个到。\n#奥迪 #销量战报 #9月销量 #豪华车 #汽车榜单 #奥迪A6L"},
+    {"file": "W44_D08_燃油SUV10-15万榜_9s配音.mov", "date": "2026-11-02", "time": "18:00", "title": "10到15万燃油SUV销量榜",
+     "desc": "预算10-15万的朋友们看过来，9月这个价位的燃油SUV销量榜我整理好了。\n冠军丰田RAV4荣放卖了1.7万台，闭眼入基本不踩坑。\n第2、第3名分别是吉利星越L（1.3万台）和大众途观L（1.3万台），预算卡得紧的建议重点看前5。\n燃油车尽量选销量高的，保值率和维修网点都更有保障。你在这个价位看中哪台？评论区聊聊。\n#燃油SUV #10到15万 #家用车 #购车指南 #汽车榜单 #丰田 #吉利 #大众"},
 ]
 
 VIDEO_DIR = "/Users/peace/Desktop/money/AI评车/流水线/周交付物"
 ALBUM = "9月汽车销售榜单"
 
 
+def _ensure_no_dialog():
+    """若页面有原生 dialog（beforeunload 等）则拒绝（留在当前页）。"""
+    try:
+        info = bu.page_info()
+        if info and info.get('dialog', {}).get('is_open'):
+            bu.handle_dialog(accept=False)
+            time.sleep(1)
+            return 'closed'
+        return 'none'
+    except Exception:
+        return 'none'
+
+
+def _js_retry(expr, retries=2):
+    """执行 JS，若被原生 dialog 拦截则关闭后重试。"""
+    for _ in range(retries + 1):
+        try:
+            return bu.js("(() => { const w = document.querySelector('wujie-app'); const doc = (w && w.shadowRoot) ? w.shadowRoot : document; try { " + expr + " } catch(e) { return 'ERR:' + e.message; } })()")
+        except Exception as e:
+            if 'native dialog' in str(e) or 'dialog is open' in str(e):
+                _ensure_no_dialog()
+                time.sleep(1)
+                continue
+            raise
+    return 'ERR:dialog-loop'
+
+
 def _js(doc_expr):
     """执行一段 JS 表达式（自动注入 wujie doc），返回文本。"""
-    js = "(() => { const w = document.querySelector('wujie-app'); const doc = (w && w.shadowRoot) ? w.shadowRoot : document; try { " + doc_expr + " } catch(e) { return 'ERR:' + e.message; } })()"
-    return bu.js(js)
+    return _js_retry(doc_expr)
+
+
+def _safe_click_xy(x, y, retries=2):
+    """真实坐标点击，若被原生 dialog 拦截则关闭后重试。"""
+    for _ in range(retries + 1):
+        try:
+            bu.click_xy(x, y)
+            return 'ok'
+        except Exception as e:
+            if 'native dialog' in str(e) or 'dialog is open' in str(e):
+                _ensure_no_dialog()
+                time.sleep(1)
+                continue
+            raise
+    return 'ERR:dialog-loop'
 
 
 def close_unsaved_dialog():
@@ -139,25 +180,82 @@ def select_ai_mark():
 
 def select_original():
     """声明原创（必勾，2026-10-24 铁律）：
-    发布页点「声明原创」开关 → 弹窗勾选协议复选框 → 确认。"""
-    # 1 发布页找「声明原创」可点元素
-    r = _js("const els = Array.from(doc.querySelectorAll('div,span,label,button,[class*=original],[class*=copyright]')).filter(x => x.offsetParent && (x.textContent||'').trim().indexOf('声明原创') >= 0 && (x.textContent||'').trim().length <= 12); if (!els.length) return 'no-switch'; const el = els[els.length-1]; ['pointerdown','mousedown','mouseup','click'].forEach(ev => el.dispatchEvent(new MouseEvent(ev,{bubbles:true,cancelable:true,view:window}))); return 'clicked';")
+    发布页点「声明原创」开关 → 弹窗勾选协议复选框 → 确认。
+    注意：wujie shadow DOM 中 JS 派发事件对 Vue/antd 无效、getBoundingClientRect 常返回 0，
+    必须用真实坐标点击（截图 OCR 定位：协议复选框 ~(134,540)，确认按钮 ~(863,648)）。"""
+    # 1 发布页找「声明原创」可点元素（开关行）
+    r = _js("const els = Array.from(doc.querySelectorAll('div,span,label,button,[class*=original],[class*=copyright]')).filter(x => (x.textContent||'').trim().indexOf('声明原创') >= 0 && (x.textContent||'').trim().length <= 12 && x.className && typeof x.className === 'string' && x.className.indexOf('declare-original-checkbox') < 0); if (!els.length) return 'no-switch'; const el = els[els.length-1]; el.scrollIntoView({block:'center'}); ['pointerdown','mousedown','mouseup','click'].forEach(ev => el.dispatchEvent(new MouseEvent(ev,{bubbles:true,cancelable:true,view:window}))); return 'clicked';")
     if r != 'clicked':
         return r
     time.sleep(1.5)
-    # 2 弹窗勾选协议复选框
-    r2 = _js("const dl = doc.querySelector('.weui-desktop-dialog, .intercept-original-dialog, [class*=dialog]'); if (!dl) return 'no-dialog'; const cb = Array.from(dl.querySelectorAll('input[type=checkbox], .weui-desktop-form__checkbox')).filter(x => x.offsetParent); if (!cb.length) return 'no-checkbox'; const s = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value'); cb[0].checked = true; cb[0].dispatchEvent(new Event('change',{bubbles:true})); ['pointerdown','mousedown','mouseup','click'].forEach(ev => (cb[0].parentElement||cb[0]).dispatchEvent(new MouseEvent(ev,{bubbles:true,cancelable:true,view:window}))); return 'checked';")
-    time.sleep(0.8)
-    # 3 点弹窗确认（「声明原创」按钮，文本短于12字）
-    r3 = _js("const dl = doc.querySelector('.weui-desktop-dialog, .intercept-original-dialog, [class*=dialog]'); if (!dl) return 'no-dialog2'; const bn = Array.from(dl.querySelectorAll('button')).find(x => x.offsetParent && (x.textContent||'').trim() === '声明原创'); if (!bn) return 'no-confirm'; ['pointerdown','mousedown','mouseup','click'].forEach(ev => bn.dispatchEvent(new MouseEvent(ev,{bubbles:true,cancelable:true,view:window}))); return 'ok';")
-    return r3
+    # 2 真实坐标勾选协议复选框（弹窗居中，checkbox 在弹窗左侧文字行首）
+    _safe_click_xy(134, 540)
+    time.sleep(1)
+    # 3 真实坐标点击「声明原创」确认按钮
+    _safe_click_xy(863, 648)
+    time.sleep(1.5)
+    # 4 验证弹窗是否关闭
+    rv = _js("const dls = Array.from(doc.querySelectorAll('[class*=dialog]')).filter(x => x.offsetParent && x.getBoundingClientRect().height > 0 && (x.innerText||'').indexOf('原创') >= 0); return dls.length ? 'still-open' : 'closed';")
+    return rv
+
+
+def _coords_js(expr):
+    """执行 expr 定位目标元素并返回可点击坐标（先滚动到视口中心，clamp 到 [30,970]）。
+    expr 是一段返回元素或 null 的 JS 表达式，运行在 wujie shadow root 上下文中。"""
+    js = ("const el = " + expr + "; if (!el) return 'no-el'; "
+          "el.scrollIntoView({block:'center', inline:'center'}); "
+          "const rc = el.getBoundingClientRect(); if (rc.width < 5) return 'hidden'; "
+          "let x = rc.x + rc.width/2, y = rc.y + rc.height/2; "
+          "x = Math.min(Math.max(x, 30), Math.max(window.innerWidth - 30, 30)); "
+          "y = Math.min(Math.max(y, 30), Math.max(window.innerHeight - 30, 30)); "
+          "return JSON.stringify({x: Math.round(x/window.innerWidth*1000), y: Math.round(y/window.innerHeight*1000)});")
+    return _js(js)
+
+
+def _cal_coords(expr, expect_txt=None, retries=4):
+    """比 _coords_js 更可靠的定位：取元素 rect 中心像素坐标，用 elementFromPoint 校验
+    （shadow DOM 中 rect 可能带偏移；elementFromPoint 命中的才是真实视口位置）。
+    返回 {'x':千分比, 'y':千分比, 'px':像素x, 'py':像素y, 'hit':命中文本} 或 'hidden:..'。
+    """
+    for i in range(retries):
+        js = ("const el = " + expr + "; if (!el) return 'no-el'; "
+              "el.scrollIntoView({block:'center', inline:'center'}); "
+              "const rc = el.getBoundingClientRect(); if (rc.width < 5) return 'hidden'; "
+              "const cx = rc.x + rc.width/2, cy = rc.y + rc.height/2; "
+              "const hit = (document.elementFromPoint ? document.elementFromPoint(cx, cy) : null); "
+              "const ht = hit ? (hit.textContent||'').trim() : ''; "
+              "return JSON.stringify({px: Math.round(cx), py: Math.round(cy), hit: ht.slice(0,8), "
+              "rx: Math.round(rc.x), ry: Math.round(rc.y), rw: Math.round(rc.width), rh: Math.round(rc.height), "
+              "vw: window.innerWidth, vh: window.innerHeight});")
+        rr = _js(js)
+        if rr is None:
+            time.sleep(1)
+            continue
+        if not rr.startswith('{'):
+            return 'no-el:' + str(rr)[:40]
+        try:
+            d = json.loads(rr)
+        except Exception:
+            time.sleep(1)
+            continue
+        if d.get('rw', 0) < 5:
+            time.sleep(1)
+            continue
+        if expect_txt and d.get('hit') != expect_txt and d.get('hit', '') != expect_txt:
+            # 命中的不是目标元素：以 elementFromPoint 命中的为准，尝试微调后重试
+            time.sleep(1)
+            continue
+        x = int(d['px'] / d['vw'] * 1000)
+        y = int(d['py'] / d['vh'] * 1000)
+        return {'x': min(max(x, 10), 990), 'y': min(max(y, 10), 990), 'px': d['px'], 'py': d['py'], 'hit': d.get('hit', '')}
+    return 'hidden:cal-retries'
 
 
 def set_schedule(date_str, time_str):
     """date_str: 2026-10-19, time_str: 18:00。
     发布页 Vue 组件只响应真实鼠标事件：
       - 打开日历面板 = 真实坐标点击「发表时间」输入框（切定时后该输入框才出现）
-      - 翻月/选日 = td/箭头 getBoundingClientRect 换算 0-1000 坐标后 bu.click_xy 真实点击
+      - 翻月/选日 = td/箭头 elementFromPoint 校准坐标后 bu.click_xy 真实点击
       - 选时分 = JS dispatchEvent 点击 li（实证有效，比坐标点击稳）
     返回输入框最终值用于校验。
     """
@@ -171,17 +269,17 @@ def set_schedule(date_str, time_str):
     time.sleep(1.5)
 
     # 2 点击「发表时间」输入框打开日历面板（关键：不点不渲染）
-    r_open = _js("const ins = Array.from(doc.querySelectorAll('input.weui-desktop-form__input')); const di = ins.find(i => (i.value||'').indexOf('20') >= 0); if (!di) return 'no-input'; const rc = di.getBoundingClientRect(); if (rc.width < 5) return 'hidden'; return JSON.stringify({x: Math.round(rc.x+rc.width/2), y: Math.round(rc.y+rc.height/2), vw: window.innerWidth, vh: window.innerHeight});")
-    if r_open.startswith('{'):
-        p = json.loads(r_open)
-        bu.click_xy(int(p['x']/p['vw']*1000), int(p['y']/p['vh']*1000))
+    expr_input = "Array.from(doc.querySelectorAll('input.weui-desktop-form__input')).find(i => (i.value||'').indexOf('20') >= 0)"
+    r_open = _cal_coords(expr_input)
+    if isinstance(r_open, dict):
+        _safe_click_xy(r_open['x'], r_open['y'])
         time.sleep(1.5)
     else:
-        return 'open-fail:' + r_open
+        return 'open-fail:' + str(r_open)
 
     # 3 翻月：label 形如 "2026年10月"，目标月份不在则点右箭头翻月
     def _label():
-        return _js("const pk = doc.querySelector('.weui-desktop-picker__date'); if (!pk) return 'no-picker'; const ls = pk.querySelectorAll('.weui-desktop-picker__panel__label'); let label = pk.querySelector('.weui-desktop-picker__panel__label'); if (label && label.textContent.trim().indexOf('月') < 0) label = ls[ls.length-1]; if (!label) return 'no-label'; const rc = label.getBoundingClientRect(); if (rc.width < 5) return 'hidden'; return (label.textContent||'').trim();")
+        return _js("const pk = doc.querySelector('.weui-desktop-picker__date'); if (!pk) return 'no-picker'; const ls = pk.querySelectorAll('.weui-desktop-picker__panel__label'); let label = pk.querySelector('.weui-desktop-picker__panel__label'); if (label && label.textContent.trim().indexOf('月') < 0) label = ls[ls.length-1]; if (!label) return 'no-label'; return (label.textContent||'').trim();")
     label_txt = _label()
     if label_txt in ('no-picker', 'no-label', 'hidden'):
         return 'month-fail:' + label_txt
@@ -189,32 +287,31 @@ def set_schedule(date_str, time_str):
     for _ in range(2):
         if month_key in label_txt.replace(' ', ''):
             break
-        r_turn = _js("const pk = doc.querySelector('.weui-desktop-picker__date'); if (!pk) return 'no'; const rb = pk.querySelector('.weui-desktop-btn__icon__right'); if (!rb) return 'no-arrow'; const rc = rb.getBoundingClientRect(); if (rc.width < 5) return 'small'; return JSON.stringify({x: Math.round(rc.x+rc.width/2), y: Math.round(rc.y+rc.height/2), vw: window.innerWidth, vh: window.innerHeight});")
-        if r_turn.startswith('{'):
-            pt = json.loads(r_turn)
-            bu.click_xy(int(pt['x']/pt['vw']*1000), int(pt['y']/pt['vh']*1000))
+        r_turn = _cal_coords("(() => { const pk = doc.querySelector('.weui-desktop-picker__date'); if (!pk) return null; return pk.querySelector('.weui-desktop-btn__icon__right'); })()")
+        if isinstance(r_turn, dict):
+            _safe_click_xy(r_turn['x'], r_turn['y'])
             time.sleep(1.2)
             label_txt = _label()
         else:
-            return 'turn-fail:' + r_turn
+            return 'turn-fail:' + str(r_turn)
 
-    # 4 选日：真实坐标点击 td
-    r2 = _js("const pk2 = doc.querySelector('.weui-desktop-picker__date'); if (!pk2) return 'no'; const td = Array.from(pk2.querySelectorAll('td')).find(c => (c.textContent||'').trim() === %r); if (!td) return 'no-day'; const rc = td.getBoundingClientRect(); if (rc.width < 5) return 'small'; return JSON.stringify({x: Math.round(rc.x+rc.width/2), y: Math.round(rc.y+rc.height/2), vw: window.innerWidth, vh: window.innerHeight});" % day_part)
-    if r2.startswith('{'):
-        p2 = json.loads(r2)
-        bu.click_xy(int(p2['x']/p2['vw']*1000), int(p2['y']/p2['vh']*1000))
+    # 4 选日：elementFromPoint 校准 td（取最后一个匹配，避免点到上月/下月灰显格）
+    expr_day = "(() => { const pk2 = doc.querySelector('.weui-desktop-picker__date'); if (!pk2) return null; const tds = Array.from(pk2.querySelectorAll('td')).filter(c => (c.textContent||'').trim() === %r); if (!tds.length) return null; return tds[tds.length-1]; })()" % day_part
+    r2 = _cal_coords(expr_day, expect_txt=day_part)
+    if isinstance(r2, dict):
+        _safe_click_xy(r2['x'], r2['y'])
     else:
-        return 'day-fail:' + r2
+        return 'day-fail:' + str(r2)
     time.sleep(1.2)
 
-    # 5 点击时间文本展开时分面板（真实坐标）
-    r_t = _js("const dd = doc.querySelector('.weui-desktop-picker__dd'); if (!dd) return 'no-dd'; const tm = dd.querySelector('.weui-desktop-picker__time'); if (!tm) return 'no-time'; const rc = tm.getBoundingClientRect(); if (rc.width < 5) return 'small'; return JSON.stringify({x: Math.round(rc.x+rc.width/2), y: Math.round(rc.y+rc.height/2), vw: window.innerWidth, vh: window.innerHeight});")
-    if r_t.startswith('{'):
-        pt = json.loads(r_t)
-        bu.click_xy(int(pt['x']/pt['vw']*1000), int(pt['y']/pt['vh']*1000))
+    # 5 点击时间文本展开时分面板（elementFromPoint 校准）
+    expr_t = "(() => { const dd = doc.querySelector('.weui-desktop-picker__dd'); if (!dd) return null; return dd.querySelector('.weui-desktop-picker__time'); })()"
+    r_t = _cal_coords(expr_t)
+    if isinstance(r_t, dict):
+        _safe_click_xy(r_t['x'], r_t['y'])
         time.sleep(1.2)
     else:
-        return 'time-open-fail:' + r_t
+        return 'time-open-fail:' + str(r_t)
 
     # 6 选时分：JS dispatch li（实证有效）
     r3 = _js("const ddt = doc.querySelector('.weui-desktop-picker__dd__time'); if (!ddt) return 'no-time-dd'; const ps = ddt.querySelectorAll('.weui-desktop-picker__time__panel'); if (!ps.length) return 'no-panels'; const hl = Array.from(ps[0].querySelectorAll('li')).find(x => (x.textContent||'').trim() === %r); if (!hl) return 'no-hour'; const ml = Array.from(ps[1].querySelectorAll('li')).find(x => (x.textContent||'').trim() === %r); if (!ml) return 'no-min'; ['mousedown','mouseup','click'].forEach(ev => hl.dispatchEvent(new MouseEvent(ev,{bubbles:true,cancelable:true,view:window}))); ['mousedown','mouseup','click'].forEach(ev => ml.dispatchEvent(new MouseEvent(ev,{bubbles:true,cancelable:true,view:window}))); return 'ok';" % (hour_part, min_part))
@@ -223,7 +320,7 @@ def set_schedule(date_str, time_str):
     time.sleep(1)
 
     # 7 关闭面板
-    bu.click_xy(150, 200)
+    _safe_click_xy(150, 200)
     time.sleep(1.5)
     # 8 验证
     r4 = _js("const ins = Array.from(doc.querySelectorAll('input.weui-desktop-form__input')); const di = ins.find(i => (i.value||'').indexOf('20') >= 0); return di ? di.value : 'no-val';")
@@ -242,7 +339,7 @@ def _click_publish_button():
             cx = int(p['x'] / p['vw'] * 1000)
             cy = int(p['y'] / p['vh'] * 1000)
             if 0 <= cx <= 1000 and 0 <= cy <= 1000:
-                bu.click_xy(cx, cy)
+                _safe_click_xy(cx, cy)
                 clicked = True
                 break
         time.sleep(1)
@@ -285,41 +382,61 @@ def publish_one(item, dry=False):
     date_str = item['date']
     time_str = item['time']
     rel = item['file']
-    wk = item.get('week', 'W43')
+    wk = item.get('week', 'W44' if rel.startswith(('2026-W44', 'W44_')) else 'W43')
     vid_dir = VIDEO_DIR + ("/2026-W43_汇总/3_视频/直接发布版" if wk == 'W43' else "/2026-W44_汇总/3_视频/直接发布版")
     path = vid_dir + "/" + rel
     result = {"file": rel, "status": "start"}
     try:
-        # 0 进入发布页
-        bu.navigate("https://channels.weixin.qq.com/platform/post/create")
-        bu.wait_for_load(timeout=15)
-        time.sleep(3)
+        # 0 进入发布页（若当前已是 create 页则直接复用，避免 beforeunload）
+        try:
+            cur = bu.page_info().get('url', '')
+        except Exception:
+            cur = ''
+        if '/post/create' not in cur:
+            _ensure_no_dialog()
+            bu.navigate("https://channels.weixin.qq.com/platform/post/create")
+            bu.wait_for_load(timeout=15)
+            time.sleep(3)
         close_unsaved_dialog()
+        _ensure_no_dialog()
         time.sleep(1)
         # 1 上传
         up = upload_video(path)
+        print('STEP upload:', up)
         if up != 'uploaded':
             result['status'] = 'upload-fail:' + up
             return result
         # 2 标题
         t = fill_title(title)
+        print('STEP title:', t)
         time.sleep(0.5)
         # 3 描述
         d = fill_desc(desc)
+        print('STEP desc:', d)
         time.sleep(0.5)
         # 4 合集
         a = select_album(ALBUM)
+        print('STEP album:', a)
         time.sleep(0.8)
         # 5 标注
         m = select_ai_mark()
+        print('STEP mark:', m)
         time.sleep(0.8)
         # 5.5 声明原创（铁律必勾）
         o = select_original()
+        print('STEP original:', o)
         time.sleep(0.8)
         # 6 定时
         sched = set_schedule(date_str, time_str)
+        print('STEP schedule:', sched)
+        expect = date_str + ' ' + time_str
+        # 保护：定时值必须等于期望值，否则中止发表（防止默认时间被错误提交）
+        if sched != expect:
+            result.update({"status": 'schedule-mismatch', "schedule": sched, "title": t, "desc": d, "album": a, "mark": m, "original": o})
+            return result
         # 7 发表
         url = publish_and_confirm()
+        print('STEP publish:', url)
         ok = '/post/list' in url
         result.update({"status": 'done' if ok else 'url:' + url, "schedule": sched, "title": t, "desc": d, "album": a, "mark": m, "original": o})
         return result
