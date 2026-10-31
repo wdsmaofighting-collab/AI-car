@@ -7,7 +7,7 @@
 前置拼接 = 9s 成片（add_cover_lead.py）；封面帧=动画 50% 时长帧（extract_cover.py）。
 用法: python3 rank_anim_video.py [--json 路径] [--title 标题] [--subtitle 副标题] [--rows 8]
 """
-import argparse, glob, json, os, subprocess, sys, urllib.request, hashlib, random
+import argparse, glob, json, os, re, subprocess, sys, urllib.request, hashlib, random
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 WORK = os.path.join(ROOT, "anim_demo")
@@ -190,6 +190,19 @@ def theme_css(name):
             f'--gold:{t["gold"]};--gold2:{t["gold2"]};--goldtxt:{t["goldtxt"]};'
             f'--normtxt:{t["normtxt"]};')
 
+def smart_br(t):
+    """标题智能断行：≤15 字一行；超长优先在「X万档」前断，其次在「累计榜/战报」前断"""
+    if len(t) <= 15:
+        return t
+    m = re.search(r"\d+万档", t)
+    if m and m.start() >= 6:
+        return t[:m.start()] + "<br/>" + t[m.start():]
+    for kw in ["累计榜", "销量榜", "累计战报", "战报", "总榜", "榜"]:
+        j = t.rfind(kw)
+        if j >= 6 and len(t) - j >= 3:
+            return t[:j] + "<br/>" + t[j:]
+    return t
+
 def build_html(rows, title, subtitle, show_rows, include_foot=True, theme="purple"):
     tpl = open(os.path.join(WORK, "rank_anim.html"), encoding="utf-8").read()
     compact = len(rows) > 12
@@ -213,7 +226,7 @@ def build_html(rows, title, subtitle, show_rows, include_foot=True, theme="purpl
     if not include_foot:
         tpl = tpl.replace(FOOT_DIV, "")
     tpl = tpl.replace("{THEME_BG}", theme_css(theme))
-    return (tpl.replace("{title}", title)
+    return (tpl.replace("{title}", smart_br(title))
                .replace("{subtitle}", subtitle)
                .replace("{rows}", rows_html))
 
