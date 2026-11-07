@@ -1,0 +1,58 @@
+[
+  {
+    "series_id": 6187,
+    "rank": 9,
+    "orig_rank": 9,
+    "series_name": "小米SU7",
+    "brand_name": "小米汽车",
+    "count": 15751,
+    "last_rank": 9,
+    "climb": true,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/cbdad660b73c48808f6c6317e38738e2~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 21.99,
+    "max_price": 30.39,
+    "outter_detail_type": 4
+  },
+  {
+    "series_id": 20041,
+    "rank": 27,
+    "orig_rank": 27,
+    "series_name": "小米YU7",
+    "brand_name": "小米汽车",
+    "count": 11820,
+    "last_rank": 16,
+    "climb": true,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/9596e323a5104326bbbd0e96c1174391~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 23.35,
+    "max_price": 38.99,
+    "outter_detail_type": 13
+  },
+  {
+    "series_id": 26377,
+    "rank": 72,
+    "orig_rank": 72,
+    "series_name": "小米澎程N70",
+    "brand_name": "小米汽车",
+    "count": 7147,
+    "last_rank": 0,
+    "climb": false,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/73c7498c2d8a4bfa8a7dacca64d61bf3~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 20.99,
+    "max_price": 23.99,
+    "outter_detail_type": 13
+  },
+  {
+    "series_id": 25339,
+    "rank": 102,
+    "orig_rank": 102,
+    "series_name": "小米澎程N90",
+    "brand_name": "小米汽车",
+    "count": 5297,
+    "last_rank": 0,
+    "climb": false,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/e46a5ced462844ef9ef3fdc614cb2e28~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 26.99,
+    "max_price": 29.99,
+    "outter_detail_type": 14
+  }
+]

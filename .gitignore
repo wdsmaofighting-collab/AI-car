@@ -38,6 +38,10 @@ jianying-editor/assets/
 流水线/02_图片生成/anim_demo/tts/
 流水线/02_图片生成/anim_demo/full.png
 流水线/02_图片生成/anim_demo/bg.png
+流水线/02_图片生成/anim_demo/full.html
+流水线/02_图片生成/anim_demo/bg.html
+流水线/02_图片生成/anim_demo/covers/
+流水线/02_图片生成/anim_demo/check_*.png
 流水线/02_图片生成/anim_demo/*_chk*.png
 流水线/参考/tmp_frames/
 流水线/参考/tmp_tile.png

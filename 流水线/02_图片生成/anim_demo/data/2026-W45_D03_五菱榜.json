@@ -1,0 +1,30 @@
+[
+  {
+    "series_id": 4499,
+    "rank": 16,
+    "orig_rank": 16,
+    "series_name": "五菱宏光MINIEV",
+    "brand_name": "五菱汽车",
+    "count": 13630,
+    "last_rank": 26,
+    "climb": true,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/a044522be4b94d78bee5dbc43f056782~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 3.28,
+    "max_price": 5.28,
+    "outter_detail_type": 0
+  },
+  {
+    "series_id": 25880,
+    "rank": 83,
+    "orig_rank": 83,
+    "series_name": "星光L",
+    "brand_name": "五菱汽车",
+    "count": 6659,
+    "last_rank": 75,
+    "climb": true,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/8ab677bec91049c69ff5f6f409dfe75f~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 10.98,
+    "max_price": 13.28,
+    "outter_detail_type": 13
+  }
+]

@@ -77,6 +77,8 @@ def find_chromium():
     ]
     if sys.platform == "win32":
         pats = [
+            os.path.expanduser(r"~\AppData\Local\ms-playwright\*\chrome-win64\headless_shell.exe"),
+            os.path.expanduser(r"~\AppData\Local\ms-playwright\*\chrome-win64\chrome.exe"),
             os.path.expanduser(r"~\AppData\Local\ms-playwright\*\chrome-win\headless_shell.exe"),
             os.path.expanduser(r"~\AppData\Local\ms-playwright\*\chrome-win\chrome.exe"),
             r"C:\Program Files\Google\Chrome\Application\chrome.exe",
@@ -103,14 +105,19 @@ def download_img(url):
     p = os.path.join(WORK, "assets", f"car_{h}.png")
     if not os.path.exists(p):
         try:
-            urllib.request.urlretrieve(url, p)
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=12) as r, open(p, "wb") as f:
+                f.write(r.read())
         except Exception:
             return ""
     return p if os.path.exists(p) else ""
 
 def rank_change(r):
-    if r.get("climb"):
-        return f"↑{r['climb']}", "#4ade80"
+    c = r.get("climb")
+    if c is True:
+        return "↑", "#4ade80"
+    if isinstance(c, (int, float)) and c:
+        return f"↑{c}", "#4ade80"
     lr = r.get("last_rank") or 0
     if lr == 0:
         return "新", "#4ade80"

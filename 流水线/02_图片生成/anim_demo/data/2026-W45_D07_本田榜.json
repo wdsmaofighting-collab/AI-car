@@ -1,0 +1,44 @@
+[
+  {
+    "series_id": 280,
+    "rank": 56,
+    "orig_rank": 56,
+    "series_name": "本田CR-V",
+    "brand_name": "本田",
+    "count": 8492,
+    "last_rank": 44,
+    "climb": true,
+    "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/541410e4d8134f54ab910e4d8fc59005~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 13.79,
+    "max_price": 20.99,
+    "outter_detail_type": 11
+  },
+  {
+    "series_id": 289,
+    "rank": 94,
+    "orig_rank": 94,
+    "series_name": "雅阁",
+    "brand_name": "本田",
+    "count": 6010,
+    "last_rank": 95,
+    "climb": true,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/8fb97d323f40418e817aacb90ae8f644~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 12.98,
+    "max_price": 16.48,
+    "outter_detail_type": 3
+  },
+  {
+    "series_id": 276,
+    "rank": 285,
+    "orig_rank": 285,
+    "series_name": "思域",
+    "brand_name": "本田",
+    "count": 1091,
+    "last_rank": 258,
+    "climb": true,
+    "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/fa344d1cb32747ff8cbca45a9c7be79e~tplv-resize:640:0.png?psm=motor.rank.data",
+    "min_price": 9.79,
+    "max_price": 14.79,
+    "outter_detail_type": 2
+  }
+]
