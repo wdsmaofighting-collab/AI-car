@@ -133,7 +133,11 @@ def badge(n):
 
 def row_html(i, r, compact=False, rh_=46):
     n = i + 1
-    ch, chc = rank_change(r)
+    if r.get("share") is not None:
+        # 累计类榜单：第 5 列显示「占前10合计的百分比」（累计榜没有月度环比，硬写"较上月"是假数据）
+        ch, chc = f"{r['share']:.1f}%", "rgba(255,255,255,.72)"
+    else:
+        ch, chc = rank_change(r)
     img = download_img(r.get("image"))
     img_tag = f'<img src="file://{img}">' if img else ""
     logo = brand_logo_html(r.get("brand_name"))
@@ -210,8 +214,13 @@ def smart_br(t):
             return t[:j] + "<br/>" + t[j:]
     return t
 
-def build_html(rows, title, subtitle, show_rows, include_foot=True, theme="purple"):
+def build_html(rows, title, subtitle, show_rows, include_foot=True, theme="purple", col5=None, legend=None):
     tpl = open(os.path.join(WORK, "rank_anim.html"), encoding="utf-8").read()
+    # 表头第 5 列与图例说明可按主题改写（累计榜用「占比」，不写"较上月"）；不传则保持模板原文
+    if col5:
+        tpl = tpl.replace('<span class="h5">较上月</span>', '<span class="h5">%s</span>' % col5)
+    if legend:
+        tpl = tpl.replace("↑↓＝名次较上月升/降 · 持平＝相同 · 新＝上月未上榜", legend)
     compact = len(rows) > 12
     step, rh = layout_for(len(rows))
     # 行内元素按行高自适应（去黑缝版式：行高=裁切高，行距=step-rh，无黑色投影）
@@ -249,6 +258,8 @@ def main():
     ap.add_argument("--theme", default="random",
                     help="配色主题：purple/blackgold/ocean/jade/wine/random（默认 random：5 套模板随机；铁律：出图配色从 5 套模板随机选用）")
     ap.add_argument("--out", default="rank_anim_demo.mp4")
+    ap.add_argument("--col5", default="", help="表头第5列文案；累计榜传「占比」，留空则保持「较上月」")
+    ap.add_argument("--legend", default="", help="图例说明行；留空则保持模板原文")
     args = ap.parse_args()
     # 铁律：配色从 5 套模板（purple/blackgold/ocean/jade/wine）随机选用其一；未指定或指定 random 时随机
     if args.theme == "random":
@@ -261,8 +272,10 @@ def main():
 
     full_html = os.path.join(WORK, "full.html")
     bg_html = os.path.join(WORK, "bg.html")
-    open(full_html, "w", encoding="utf-8").write(build_html(rows, args.title, args.subtitle, True, theme=args.theme))
-    open(bg_html, "w", encoding="utf-8").write(build_html(rows, args.title, args.subtitle, False, include_foot=False, theme=args.theme))
+    open(full_html, "w", encoding="utf-8").write(
+        build_html(rows, args.title, args.subtitle, True, theme=args.theme, col5=args.col5, legend=args.legend))
+    open(bg_html, "w", encoding="utf-8").write(
+        build_html(rows, args.title, args.subtitle, False, include_foot=False, theme=args.theme, col5=args.col5, legend=args.legend))
     print("渲染 full/bg ...")
     screenshot(full_html, os.path.join(WORK, "full.png"))
     screenshot(bg_html, os.path.join(WORK, "bg.png"))
