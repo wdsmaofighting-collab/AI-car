@@ -20,16 +20,21 @@ UA = {
 API = "https://www.dongchedi.com/motor/pc/car/rank_data"
 ENERGY = {"all": None, "fuel": 0, "pure_ev": 1, "phev": 2, "erev": 3}
 LEVEL = {"SUV": (10, 14), "轿车": (0, 5), "MPV": (20, 24)}
+# 服务端级别过滤：接口 count 上限仅 100，客户端筛选会把 MPV 这类低销量类型几乎全丢掉，必须交给服务端
+# 实测编码：SUV 10~14 / 轿车 0~5 / MPV 20~24（主力 MPV 为 24，20~22 是微型 MPV、轻客）
+LEVEL_SERVER = {"SUV": "10,11,12,13,14", "轿车": "0,1,2,3,4,5", "MPV": "20,21,22,23,24"}
 PRICE = {"0-5": (0, 5), "5-6": (5, 6), "6-7": (6, 7), "7-8": (7, 8), "8-9": (8, 9),
          "9-10": (9, 10), "10-11": (10, 11), "11-12": (11, 12), "12-13": (12, 13),
          "13-14": (13, 14), "14-15": (14, 15), "15-20": (15, 20), "20-30": (20, 30), "30+": (30, 999)}
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
 
-def fetch(month, energy=None, count=300):
+def fetch(month, energy=None, level_types=None, count=100):
     p = ["month=%s" % month, "count=%s" % count, "rank_data_type=11"]
     if energy is not None:
         p.append("new_energy_type=%s" % energy)
+    if level_types:
+        p.append("outter_detail_type=%s" % level_types)
     url = API + "?" + "&".join(p)
     r = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=25)
     return json.loads(r.read().decode("utf-8"))["data"]["list"]
@@ -39,12 +44,12 @@ def fingerprint(rows):
     return tuple((r["series_id"], r["count"]) for r in rows[:3])
 
 
-def merge_ytd(year, energy):
+def merge_ytd(year, energy, level_types=None):
     agg, prev, used = {}, None, []
     for m in range(1, 13):
         mm = "%s%02d" % (year, m)
         try:
-            rows = fetch(mm, energy)
+            rows = fetch(mm, energy, level_types)
         except Exception as e:
             print("  %s 拉取失败：%s" % (mm, e))
             break
@@ -79,11 +84,12 @@ def main():
     a = ap.parse_args()
 
     en = ENERGY[a.energy]
+    lt = LEVEL_SERVER[a.level] if a.level else None
     if a.time == "ytd":
-        agg, used = merge_ytd(int(a.year), en)
+        agg, used = merge_ytd(int(a.year), en, lt)
         rows, window = list(agg.values()), ("1-%d月" % int(used[-1][4:]) if used else "?")
     else:
-        rows, window = fetch(500, en), "近6个月"
+        rows, window = fetch(500, en, lt), "近6个月"
     print("窗口 %s，原始 %d 条" % (window, len(rows)))
 
     if a.level:
