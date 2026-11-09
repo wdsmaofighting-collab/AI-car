@@ -2,16 +2,16 @@
 """W46 排期自检：md 与 plan.json 一致性 + 铁律 11 扎堆检查"""
 import json, re, itertools, collections
 
-BASE = r"C:\Users\peace\Doubao\chats\2026-10-17\new-chat\ai_-car\流水线\02_图片生成\weeks\2026-W46"
+BASE = r"D:\work\副业\ai_-car\流水线\02_图片生成\weeks\2026-W46"
 plan = json.load(open(BASE + r"\plan.json", encoding="utf-8"))
 md = open(BASE + r"\posts\2026-W46_发布文案.md", encoding="utf-8").read()
 
 slots = plan["slots"]
 print("plan slots:", len(slots))
 
-# md 表格行：| # | 日期 | 时段 | 文件名 | 主题 | 时间窗 | 能源 | 级别 | 价位 |
+# md 表格行：| 1 | 11-09 | 早 08:00 | `文件名.mp4` | 主题 | 时间窗 | ...
 rows = re.findall(
-    r"^\|\s*(\d+)\s*\|\s*(11-\d{2})\s*周[一二三四五六日]\s*\|\s*(早|晚)\s*(?:08|18):00\s*\|\s*(\S+)\s*\|\s*([^|]+?)\s*\|",
+    r"^\|\s*(\d+)\s*\|\s*(11-\d{2})\s*\|\s*(早|晚)\s*(?:08|18):00\s*\|\s*`?([^`|\s]+)`?\s*\|\s*([^|]+?)\s*\|",
     md, re.M)
 print("md rows:", len(rows))
 

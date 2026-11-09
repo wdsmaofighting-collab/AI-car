@@ -6,7 +6,7 @@ SKILL_SCRIPTS = r"C:\Users\peace\AppData\Local\Doubao\User Data\Default\.doubao\
 sys.path.insert(0, SKILL_SCRIPTS)
 from universal_tts import generate_voice
 
-WORK = r"C:\Users\peace\Doubao\chats\2026-10-17\new-chat\ai_-car\流水线\02_图片生成\anim_demo\tts"
+WORK = r"D:\work\副业\ai_-car\流水线\02_图片生成\anim_demo\tts"
 os.makedirs(WORK, exist_ok=True)
 
 TEXT = "预算10到15万，9月插混轿车销量榜出炉，领克07GT卖了五千一百台夺冠。想买插混轿车，跟着榜单选准没错。"

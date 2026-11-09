@@ -7,7 +7,7 @@
 """
 import json, os, sys, urllib.request
 
-ROOT = r"C:\Users\peace\Doubao\chats\2026-10-17\new-chat\ai_-car\流水线"
+ROOT = r"D:\work\副业\ai_-car\流水线"
 DATA = os.path.join(ROOT, "02_图片生成", "anim_demo", "data")
 UA = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/126.0 Safari/537.36",
