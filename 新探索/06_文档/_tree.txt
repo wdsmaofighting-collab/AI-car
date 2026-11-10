@@ -1,0 +1,4 @@
+﻿首字母分组: 26
+第一个品牌键: ['id', 'name', 'logo', 'seriescount', 'fctitems']
+品牌数: 558
+样例: {"id": 117, "name": "AC Schnitzer", "logo": "https://car3.autoimg.cn/cardfs/series/g27/M01/B0/62/100x100_autohomecar__ChcCQFs9vBKAO3YSAAAW0WOWvRc555.png", "seriescount": 18, "fctitems": [{"id": 305, "name": "AC Schnitzer", "realbid": 117, "seriesitems": [{"id": 3895, "name": "AC Schnitzer M3", "state": 0, "isnewenergy": 0, "speccount": 1}, {"id": 2097, "name": "AC Schnitzer X5", "state": 40, "isnewenergy": 0, "speccount": 1}, {"id": 2513, "name": "AC Schnitzer 1系", "state": 0, "isnewenergy": 0, "speccount": 0}, {"id": 5614, "name": "AC Schnitzer 2系", "state": 0, "isnewenergy": 0, "speccount": 

@@ -1,0 +1,30 @@
+[
+ {
+  "series_id": 6978,
+  "name": "吉利豪越L",
+  "len_mm": 4865,
+  "width_mm": 1910,
+  "height_mm": 1770,
+  "wheelbase_mm": 2825,
+  "model_years": [
+   "2025",
+   "2026"
+  ],
+  "guide_price_wan": 9.99,
+  "title": "参数配置_汽车之家"
+ },
+ {
+  "series_id": 6547,
+  "name": "奇瑞瑞虎8PRO",
+  "len_mm": 4745,
+  "width_mm": 1860,
+  "height_mm": 1745,
+  "wheelbase_mm": 2710,
+  "model_years": [
+   "2025",
+   "2027"
+  ],
+  "guide_price_wan": 12.99,
+  "title": "参数配置_汽车之家"
+ }
+]

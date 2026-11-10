@@ -1,0 +1,90 @@
+﻿[1/43] 哈弗_长城大狗_45 ← https://p9-dcd.byteimg.com/tos-cn-i-dcdx/413defba9aa74f2892f7f7ced70ce
+   车牌 (285, 765, 483, 837) → 「哈弗长城大狗」 底色(248, 206, 49)
+[2/43] 哈弗_长城H10_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/fd5727949df64d33aeee843f31360
+   车牌 (267, 759, 471, 831) → 「哈弗长城H10」 底色(242, 201, 0)
+[3/43] 坦克_坦克300Hi4-T_45 ← https://p9-dcd.byteimg.com/tos-cn-i-dcdx/8341da5c5e6340f5a53b6a5929bb6
+   车牌 (321, 753, 507, 813) → 「坦克300Hi4-T」 底色(238, 238, 232)
+[4/43] 极氪_ZEEKR7X_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/5c1bfaaf6b9d448294c69698ce7cd
+   车牌 (285, 723, 501, 801) → 「极氪ZEEKR7X」 底色(231, 195, 20)
+[5/43] 极氪_ZEEKR9X_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/aa455b63a7a54255ad80d02ec31a7
+   车牌 (261, 735, 459, 807) → 「极氪ZEEKR9X」 底色(244, 196, 32)
+[6/43] 哈弗_哈弗猛龙PHEV_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/213983851d424486ae8ad89081711
+   车牌 (279, 741, 495, 819) → 「哈弗猛龙PHEV」 底色(249, 204, 33)
+[7/43] 极氪_ZEEKR8X_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/0c80ca14584f41119a8904a0045fc
+   车牌 (267, 729, 495, 801) → 「极氪ZEEKR8X」 底色(255, 215, 0)
+[8/43] 领克_领克07GT_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/2313c8a4f72b414da8a8175ee3d9e
+   车牌 (255, 789, 477, 861) → 「领克07GT」 底色(246, 201, 16)
+[9/43] 极氪_ZEEKR007GT_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/6e8b3db7ba624d14a595c728ac310
+   车牌 (261, 729, 483, 801) → 「极氪ZEEKR007GT」 底色(237, 198, 1)
+[10/43] 领克_领克10_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/664a94848f074a19b943023dbd3dc
+   车牌 (249, 771, 447, 843) → 「领克10」 底色(243, 200, 34)
+[11/43] 领克_领克03_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/08345fc4e121495babf272276402c
+   车牌 (261, 759, 465, 837) → 「领克03」 底色(234, 194, 37)
+[12/43] 领克_领克10EM-P_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c67bb456d8f8427d8f2525a82b3bd
+   车牌 (273, 807, 483, 879) → 「领克10EM-P」 底色(246, 203, 47)
+[13/43] 极氪_ZEEKR001_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/750b7836d2fa4303bb1831c88b379
+   车牌 (261, 759, 471, 837) → 「极氪ZEEKR001」 底色(232, 215, 4)
+[14/43] 欧拉_欧拉好猫_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/538ddbd6b2164b8ea6ef186f0b9d4
+   车牌 (267, 747, 507, 831) → 「欧拉好猫」 底色(188, 145, 45)
+[15/43] 魏牌_高山PHEV_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/329c646c513640108e11d91320269
+   车牌 (291, 879, 501, 951) → 「魏牌高山PHEV」 底色(215, 195, 45)
+[16/43] 极氪_ZEEKR009_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/ff38fe497faf47a5bfeec1a95272f
+   车牌 (255, 825, 453, 897) → 「极氪ZEEKR009」 底色(193, 152, 21)
+[17/43] 极氪_ZEEKRMIX_45 ← https://p9-dcd.byteimg.com/tos-cn-i-dcdx/c10237011403464c8c5a14efd8a6a
+   车牌 (291, 801, 501, 873) → 「极氪ZEEKRMIX」 底色(246, 229, 47)
+[18/43] 睿蓝_睿蓝8_45 ← https://p9-dcd.byteimg.com/tos-cn-i-dcdx/7e1a3e576f2446df8149b00fd7033
+   车牌 (159, 741, 333, 819) → 「睿蓝8」 底色(252, 214, 0)
+[19/43] 哈弗_哈弗H6_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/be2cce16d9b7464d9b1fdb33556ab
+   车牌 (267, 753, 471, 831) → 「哈弗H6」 底色(232, 185, 23)
+[20/43] 领克_领克06_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/f854ea304aef4666947eb40a08608
+   车牌 (261, 747, 477, 837) → 「领克06」 底色(232, 188, 33)
+[21/43] 哈弗_哈弗猛龙燃油版_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/a474d8adaa8e4739962644ed54374
+   车牌 (309, 723, 525, 807) → 「哈弗猛龙燃油版」 底色(238, 219, 27)
+[22/43] 欧拉_欧拉5SUV燃油版_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/241976ce48934f06aafa8702aa429
+   车牌 (225, 777, 405, 849) → 「欧拉5SUV燃油版」 底色(255, 211, 0)
+[23/43] 坦克_坦克300_45 ← https://p9-dcd.byteimg.com/tos-cn-i-dcdx/f35a489e07ed4b018c52e66daf338
+   车牌 (309, 741, 495, 813) → 「坦克300」 底色(212, 198, 41)
+[24/43] 领克_领克09_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/58462a5635d74f1dae098f5ba6138
+   车牌 (267, 729, 453, 807) → 「领克09」 底色(253, 215, 53)
+[25/43] 哈弗_哈弗H9_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/39d4f753881f4cb3bcd764d95f3a5
+   车牌 (273, 747, 459, 819) → 「哈弗H9」 底色(237, 190, 36)
+[26/43] 哈弗_哈弗H5_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/4611e0de6c144447bec6e8afe4603
+   车牌 (267, 705, 453, 771) → 「哈弗H5」 底色(202, 174, 48)
+[27/43] 坦克_坦克400_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/a6b49e77976f4587bbb3cfe0ad083
+   车牌 (273, 765, 465, 837) → 「坦克400」 底色(222, 196, 0)
+[28/43] 欧拉_欧拉5SUV纯电版_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/2058a4b505c24fef8a770984fe846
+   车牌 (267, 711, 489, 795) → 「欧拉5SUV纯电版」 底色(234, 196, 40)
+[29/43] 领克_领克20_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/a1a92b2786654764b2a05c249cbbf
+   车牌 (273, 729, 489, 807) → 「领克20」 底色(253, 193, 27)
+[30/43] 极氪_ZEEKRX_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/87bf9e60731445798436e52d5c9c0
+   车牌 (273, 735, 501, 813) → 「极氪ZEEKRX」 底色(196, 163, 26)
+[31/43] 睿蓝_睿蓝7_45 ← https://p9-dcd.byteimg.com/tos-cn-i-dcdx/34076f95094b48af8c6835540dd82
+   车牌 (237, 705, 471, 789) → 「睿蓝7」 底色(223, 180, 40)
+[32/43] 睿蓝_蓝气球_45 ← https://p9-dcd.byteimg.com/tos-cn-i-dcdx/415148bb0154452399f5e0b0f6a72
+   车牌 (387, 771, 639, 867) → 「睿蓝蓝气球」 底色(234, 188, 33)
+[33/43] 魏牌_魏牌V8XPHEV_45 ← https://p9-dcd.byteimg.com/tos-cn-i-dcdx/90f3a8854ca245eda45f64d74167c
+   车牌 (279, 741, 477, 813) → 「魏牌V8XPHEV」 底色(245, 197, 0)
+[34/43] 领克_领克08EM-P_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/03554e383d9e415eb339bb2c931c5
+   车牌 (255, 753, 471, 837) → 「领克08EM-P」 底色(229, 189, 34)
+[35/43] 坦克_坦克500Hi4-T_45 ← https://p9-dcd.byteimg.com/tos-cn-i-dcdx/9c530ffa51da4ee49ac7ee6fa6077
+   车牌 (267, 795, 471, 873) → 「坦克500Hi4-T」 底色(237, 192, 0)
+[36/43] 坦克_坦克700Hi4-T_45 ← https://p9-dcd.byteimg.com/tos-cn-i-dcdx/525b2e850f294a4c8290558edc953
+   车牌 (249, 669, 429, 741) → 「坦克700Hi4-T」 底色(236, 199, 68)
+[37/43] 坦克_坦克400Hi4-T_45 ← https://p9-dcd.byteimg.com/tos-cn-i-dcdx/4b3bca0e7a1841399b33a401c956b
+   车牌 (279, 789, 489, 861) → 「坦克400Hi4-T」 底色(226, 190, 26)
+[38/43] 领克_领克900_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/2aca42e69f824d708b86d79f36e71
+   车牌 (255, 717, 459, 789) → 「领克900」 底色(223, 189, 52)
+[39/43] 魏牌_魏牌V9XPHEV_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/85f9e1f9072f4f96a56e9983fc65c
+   车牌 (273, 747, 471, 819) → 「魏牌V9XPHEV」 底色(222, 189, 46)
+[40/43] 哈弗_哈弗枭龙MAX_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/f8ab4d2210c1481f965043dd1d113
+   车牌 (261, 723, 477, 801) → 「哈弗枭龙MAX」 底色(195, 170, 19)
+[41/43] 哈弗_哈弗大狗PLUSPHEV_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/9164caa0c930463dac91cd8e5458f
+   车牌 (273, 753, 489, 831) → 「哈弗大狗PLUSPHEV」 底色(236, 190, 32)
+[42/43] 领克_领克09EM-P_45 ← https://p9-dcd.byteimg.com/tos-cn-i-dcdx/f29a0b794aff4900a5d45b49a9a66
+   车牌 (249, 753, 465, 825) → 「领克09EM-P」 底色(199, 158, 30)
+[43/43] 领克_领克06EM-P_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/3576f04188924b51916a143c9eda9
+   车牌 (255, 783, 489, 867) → 「领克06EM-P」 底色(226, 202, 68)
+
+=== 完成 成功43 / 换牌失败0 / 下载失败0 ===
+成品: D:\work\副业\ai_-car\新探索\01_素材库\车图
+元数据: D:\work\副业\ai_-car\新探索\02_参数库\车型素材库_吉利长城组.csv

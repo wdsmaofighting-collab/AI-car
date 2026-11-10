@@ -1,0 +1,58 @@
+﻿[1/27] 奇瑞_瑞虎8_45 ← https://p9-dcd.byteimg.com/tos-cn-i-dcdx/8948b3d3dd0847c8ae890e92abf22
+   车牌 (285, 693, 483, 765) → 「奇瑞瑞虎8」 底色(234, 196, 52)
+[2/27] 奇瑞风云_风云T7_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/cbf7ff97247943f7a87e52b9d5d00
+   车牌 (267, 717, 489, 789) → 「奇瑞风云风云T7」 底色(211, 157, 0)
+[3/27] 捷途_捷途X70_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b201641562bd47e39c33bd0dc2e0a
+   车牌 (267, 801, 471, 879) → 「捷途X70」 底色(208, 166, 8)
+[4/27] 奇瑞_瑞虎9_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/eb7bbae35ac64d6ba170576b2a87b
+   车牌 (291, 711, 477, 783) → 「奇瑞瑞虎9」 底色(244, 222, 0)
+[5/27] 奇瑞风云_风云T9L_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/1bfd8d1868f1406487d5e30b8d3ae
+   车牌 (273, 735, 483, 813) → 「奇瑞风云风云T9L」 底色(237, 191, 8)
+[6/27] 捷途_捷途旅行者_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/04c36ba5da02460ab15aa624fa4e9
+   车牌 (273, 765, 471, 843) → 「捷途旅行者」 底色(228, 183, 24)
+[7/27] 捷途山海_捷途山海L7PLUS_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/826721d8597840aebaee8dd053b8c
+   车牌 (267, 705, 483, 783) → 「捷途山海L7PLUS」 底色(235, 197, 30)
+[8/27] 捷途_捷途自由者_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/7d9a7a811e784381b6b045591cc55
+   车牌 (291, 777, 483, 849) → 「捷途自由者」 底色(196, 160, 23)
+[9/27] iCAR_iCAR超级V23_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/7120af1900bd4068a7fc25d34d3cc
+   车牌 (291, 771, 519, 849) → 「iCAR超级V23」 底色(225, 186, 11)
+[10/27] 奇瑞QQ_QQ3EV_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/199a86d1354a4dafb213b61b3443d
+   车牌 (291, 723, 519, 807) → 「奇瑞QQQQ3EV」 底色(242, 198, 29)
+[11/27] 奇瑞_艾瑞泽8_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c98a0ac532b542958b9970362fa2c
+   车牌 (267, 747, 465, 831) → 「奇瑞艾瑞泽8」 底色(237, 200, 12)
+[12/27] 奇瑞风云_风云A9_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/271b1004cf1640a4aa2a14600c5da
+   车牌 (273, 693, 483, 765) → 「奇瑞风云风云A9」 底色(240, 200, 0)
+[13/27] 奇瑞_瑞虎7_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/01231c487de2420c97dcc2aa19f8a
+   车牌 (279, 753, 477, 837) → 「奇瑞瑞虎7」 底色(237, 196, 0)
+[14/27] 奇瑞_瑞虎5x_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/060ec2e0b84d424fb9806d05f912f
+   车牌 (273, 777, 483, 849) → 「奇瑞瑞虎5x」 底色(220, 188, 8)
+[15/27] 捷途_捷途大圣_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/79685800b8cb405da143027e68155
+   车牌 (273, 735, 471, 813) → 「捷途大圣」 底色(247, 201, 44)
+[16/27] 捷途_捷途X90_45 ← https://p9-dcd.byteimg.com/tos-cn-i-dcdx/9513d2efcf894a87b6d8e286d25d1
+   车牌 (285, 735, 477, 813) → 「捷途X90」 底色(254, 212, 0)
+[17/27] 星途_星途揽月_45 ← https://p9-dcd.byteimg.com/tos-cn-i-dcdx/434b88ca6aee44ad91a3b17910517
+   车牌 (261, 789, 453, 867) → 「星途揽月」 底色(249, 208, 48)
+[18/27] 星途_星途凌云_45 ← https://p9-dcd.byteimg.com/tos-cn-i-dcdx/da475d4225a740e682707b93dc959
+   车牌 (255, 747, 459, 831) → 「星途凌云」 底色(239, 201, 20)
+[19/27] 奇瑞_艾瑞泽5_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/0e2331b1cedf4623bdb7a813bfcc2
+   车牌 (243, 777, 459, 861) → 「奇瑞艾瑞泽5」 底色(216, 189, 34)
+[20/27] 捷途_捷途旅行者C-DM_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/8d23128495b24ce9abb8063fe47fd
+   车牌 (273, 765, 471, 843) → 「捷途旅行者C-DM」 底色(219, 183, 22)
+[21/27] 捷途山海_捷途山海T1_45 ← https://p9-dcd.byteimg.com/tos-cn-i-dcdx/a811387c09e444e2bbd19e2f37d75
+   车牌 (273, 729, 489, 819) → 「捷途山海T1」 底色(255, 211, 0)
+[22/27] 星途_星途瑶光C-DM_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/0acf97c1779c48eca49c196b98125
+   车牌 (261, 777, 471, 855) → 「星途瑶光C-DM」 底色(225, 200, 33)
+[23/27] 星途_星途揽月C-DM_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/5c3cb36f0c944a518645e30dd128e
+   车牌 (255, 825, 465, 897) → 「星途揽月C-DM」 底色(227, 197, 44)
+[24/27] 奇瑞风云_风云A9L_45 ← https://p9-dcd.byteimg.com/tos-cn-i-dcdx/e958401ee7684f5bbf5d5a1de1c90
+   车牌 (267, 759, 477, 837) → 「奇瑞风云风云A9L」 底色(255, 214, 48)
+[25/27] 奇瑞风云_风云T11_45 ← https://p9-dcd.byteimg.com/tos-cn-i-dcdx/02ef0c5c98c34e6680acc0b9c0bd9
+   车牌 (261, 741, 465, 813) → 「奇瑞风云风云T11」 底色(239, 203, 46)
+[26/27] iCAR_iCARV27_45 ← https://p9-dcd.byteimg.com/tos-cn-i-dcdx/c08399c05527410ebfb85a391d275
+   车牌 (279, 777, 489, 849) → 「iCARV27」 底色(239, 200, 14)
+[27/27] 星途_星途ET5_45 ← https://p3-dcd.byteimg.com/tos-cn-i-dcdx/ff1b13dff06c4a1ca1cde6107a4c2
+   车牌 (261, 765, 483, 849) → 「星途ET5」 底色(189, 158, 39)
+
+=== 完成 成功27 / 换牌失败0 / 下载失败0 ===
+成品: D:\work\副业\ai_-car\新探索\01_素材库\车图
+元数据: D:\work\副业\ai_-car\新探索\02_参数库\车型素材库_奇瑞系.csv

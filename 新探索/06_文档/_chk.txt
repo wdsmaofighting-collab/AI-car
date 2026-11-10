@@ -1,0 +1,10 @@
+﻿== ah_trims_5810.csv
+  car=坦克300 Hi4-T | year=2026款 | trim=2.4T 柴油版 | price=23.48万
+  car=坦克300 Hi4-T | year=2026款 | trim=2.0T 汽油挑战者 | price=19.98万
+  car=坦克300 Hi4-T | year=2026款 | trim=2.0T 汽油征服者 | price=21.68万
+== ah_trims_6334.csv
+  car=领克09 | year= | trim=领克09 EM-P 2025款 2.0TD EM-P 四驱Max 五座 | price=27.58万
+== ah_trims_5941.csv
+  car=捷途X70 | year= | trim=捷途X70 PLUS 2026款 冠军版 1.5T DCT舒适 5座 | price=11.29万
+  car=捷途X70 | year= | trim=捷途X70 PLUS 2026款 1.5T DCT 舒适型 5座 | price=11.39万
+  car=捷途X70 | year= | trim=捷途X70 PLUS 2026款 冠军版 1.5T DCT舒适 7座 | price=11.59万

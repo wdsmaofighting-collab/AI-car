@@ -1,0 +1,46 @@
+﻿命中接口: 17
+
+[200] https://car-web-api.autohome.com.cn/car/web/config/getAdConfig?pageData=add_operation&model=1&cityId=110100&_from_origin_=https%3A
+    {"returncode":0,"message":"success","result":{"operationList":[{"pcoperation_all_name":"首页顶部通栏补位图","opsendtime":"2041-02-28 02:02:59","opsstarttime":"2026-05-04 00:00:00","pcoperation_all_url":"https:
+
+[200] https://www.autohome.com.cn/web-main/car/brand/getbrand?sorttype=1
+    {   "returncode": 0,   "message": "成功",   "result": {     "total": 633,     "brandlist": [{       "id": 33,       "name": "奥迪",       "logo": "https://car2.autoimg.cn/cardfs/series/g28/M01/F6/71/autoh
+
+[200] https://www.autohome.com.cn/web-main/car/web/price/treeMenu?extendseries=1
+    {"returncode":0,"message":"success","result":[{"firstletter":"A","branditems":[{"id":117,"name":"AC Schnitzer","logo":"https://car3.autoimg.cn/cardfs/series/g27/M01/B0/62/100x100_autohomecar__ChcCQFs9
+
+[200] https://www.autohome.com.cn/web-main/car/series/seires_city?seriesids=6762%2C5769%2C7806%2C8171%2C18%2C8584%2C4962%2C8468%2C5964%2
+    {   "returncode": 0,   "message": "success",   "result": {     "serieslist": [{       "seriesid": 6762,       "dealeraskprice": {         "specid": 71690,         "dealerid": 2209847,         "newspri
+
+[200] https://www.autohome.com.cn/web-main/car/web/recommend/getList?seriesIds=&id=&type=pccookie&source=0&cityId=110100&hasBuliang=1&ha
+    {"returncode":0,"message":"success","result":[{"seriesId":8468,"seriesName":"星光L","levelName":"中大型SUV","fuelTypeDetailName":"插电式混合动力","minPrice":112800,"maxPrice":135800,"tag":"","seriesImg":"https://
+
+[200] https://www.autohome.com.cn/web-main/car/rank/getrankinfo?cityid=110100&type=0
+    {   "returncode": 0,   "message": "success",   "result": [{     "seriesid": 7806,     "seriesname": "星愿",     "seriesimg": "http://car3.autoimg.cn/cardfs/series/g34/M06/24/CD/400x300_autohomecar__Chxp
+
+[200] https://pcmx.autohome.com.cn/impress?psids=10052&random=0.07223613090881043&pagereferer=&platform=1&os=&lng=&lat=&deviceid=&screen
+    func_9101788972([{"meta":{"pageInfo":{"wdt":"","wdc":"","deviceid":"","keywords":"","wd":""},"posInfo":{"iconflag":"1","width":"233","height":"306","tag":"s10052","psid":"10052"},"reportInfo":{"closeu
+
+[200] https://pcmx.autohome.com.cn/impress?psids=10053&random=0.3222321487567805&pagereferer=&platform=1&os=&lng=&lat=&deviceid=&screenw
+    func_950105191([{"view":null,"data":null,"meta":{"reportInfo":{"rdpvurls":[],"rdrqurls":["https:\/\/rdx.autohome.com.cn\/realdeliver?tp=1&t=3MIZ99dESNsCZ8mKlY9t8y+Q\/XWyiB1zHjZqIsss3fyQ28iavAjm9n6MaLX
+
+[200] https://pcmx.autohome.com.cn/impress?psids=1235_V1&random=0.06555493243760102&pagereferer=&platform=1&os=&lng=&lat=&deviceid=&scre
+    func_3405590740([{"type":"UTS","labels":["广告"],"brandid":"","campaignid":"","data":[{"material":{"img":[{"unit":"px","width":"2800","height":"190","required":true,"src":"https:\/\/adm3.autoimg.cn\/adm
+
+[200] https://pcmx.autohome.com.cn/impress?psids=10054%2C10055%2C10056&random=0.8966394930224858&pagereferer=&platform=1&os=&lng=&lat=&d
+    func_8313414828([{"meta":{"pageInfo":{"wdt":"","wdc":"","deviceid":"","keywords":"","wd":""},"posInfo":{"iconflag":"1","width":"233","height":"306","tag":"s10054","psid":"10054"},"reportInfo":{"closeu
+
+[200] https://www.autohome.com.cn/web-main/car/web/city/getCityInfo?cityId=110000&_appid=pc
+    {"returncode":101,"message":"城市id有误","result":null}
+
+[200] https://www.autohome.com.cn/web-main/car/brand/getHotBrand?cityid=110100
+    {   "returncode": 0,   "message": "success",   "result": {     "hotbrandlist": [{       "id": 3,       "name": "丰田",       "logo": "https://car3.autoimg.cn/cardfs/series/g25/M06/CA/43/autohomecar__CjI
+
+[200] https://car-web-api.autohome.com.cn/chat/verify?type=2%2C572%2C27130&cityId=110100&mode=1&_origin_=https%3A%2F%2Fwww.autohome.com.
+    {"returncode":0,"message":"success","result":{"page":"pc_select_car","view":false}}
+
+[200] https://car-web-api.autohome.com.cn/car/web/dealer/getCpsProductInfoNew?appid=pc&businessType=1&seriesId=8468&cityId=110100&showTy
+    {"returncode":0,"message":"success","result":[{"skuId":461511,"productType":2,"facRebateAmount":6000.0,"brandId":114,"brandName":"五菱汽车","seriesId":8468,"seriesName":"星光L","seriesImgUrl":"https://m1.au
+
+[200] https://www.autohome.com.cn/web-main/car/web/pop/getRecommendSpec?cityId=110100&seriesId=8468
+    {"returncode":0,"message":"success","result":{"recommendSpecId":77526}}

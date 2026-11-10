@@ -1,0 +1,23 @@
+﻿匹配 95 / 96，未匹配 1
+
+非精确命中（需人工核对）:
+   吉利ICON                 -> 吉利ICON                 id=4813   [contain]
+   银河星舰7 EM-i             -> 银河星舰7                  id=7864   [contain]
+   长城H10                  -> 长城H10                  id=8586   [contain]
+   ZEEKR 7X               -> 极氪7X                   id=7777   [contain]
+   ZEEKR 9X               -> 极氪9X                   id=7835   [contain]
+   哈弗猛龙PHEV               -> 哈弗猛龙新能源                id=7298   [contain]
+   ZEEKR 8X               -> 极氪8X                   id=8148   [contain]
+   ZEEKR 007GT            -> 极氪007GT                id=8010   [contain]
+   ZEEKR 001              -> 极氪001                  id=6091   [contain]
+   ZEEKR 009              -> 极氪009                  id=6846   [contain]
+   ZEEKR MIX              -> 极氪MIX                  id=7631   [contain]
+   睿蓝8                    -> 马自达8                   id=2118   [global]
+   哈弗猛龙燃油版                -> 哈弗猛龙新能源                id=7298   [contain]
+   睿蓝7                    -> MG7                    id=531    [global]
+   蓝气球                    -> 睿蓝蓝气球                  id=8191   [contain]
+
+未匹配:
+    ('极氪ZEEKR X', '极氪', 'ZEEKR X')
+
+映射表: D:\work\副业\ai_-car\新探索\02_参数库\原始\ah_id_map.csv
