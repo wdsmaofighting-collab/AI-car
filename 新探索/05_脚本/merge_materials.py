@@ -50,6 +50,35 @@ if "level_code" not in fields:
     fields += ["level_code", "level_name"]
 if "ah_id" not in fields:
     fields += ["ah_id"]
+for extra in ("display_name", "ah_series"):
+    if extra not in fields:
+        fields += [extra]
+
+# 人工定名例外（懂车帝车系名自带子品牌前缀，与已烘车牌口径不同）
+NAME_FIX = {
+    ("哈弗", "长城大狗"): "哈弗大狗",
+    ("哈弗", "长城H10"): "哈弗H10",
+    ("奇瑞", "瑞虎8"): "奇瑞瑞虎8PRO",   # 懂车帝车系名不含 PRO，实际车图是 PRO 前脸
+}
+
+
+def merge_overlap(brand, series):
+    """品牌尾与车系头重叠时去重：奇瑞风云 + 风云T7 -> 奇瑞风云T7（只处理 ≥2 字重叠，防误删单字）"""
+    for k in range(min(len(brand), len(series)), 1, -1):
+        if brand[-k:] == series[:k]:
+            return brand + series[k:]
+    return brand + series
+
+
+# 已交付版本（git 恢复）是命名与映射的权威口径，重跑不得覆盖；其次是上一次合并结果
+DELIVERED = os.path.join(os.path.dirname(OUT), "原始", "_lib_delivered.csv")
+prev = {}
+for src in (DELIVERED, OUT):
+    if os.path.exists(src):
+        for pr in csv.DictReader(open(src, encoding="utf-8-sig", newline="")):
+            k = (pr.get("brand", ""), pr.get("series", ""))
+            if k not in prev:
+                prev[k] = pr
 
 seen, uniq = set(), []
 for row in rows:
@@ -61,7 +90,22 @@ for row in rows:
     code = level_of.get(sid)
     row["level_code"] = code if code is not None else ""
     row["level_name"] = L.level_name(code) if code is not None else ""
-    row["ah_id"] = AH_ID.get((row.get("brand", ""), row.get("series", "")), "")
+    pv = prev.get((row.get("brand", ""), row.get("series", ""))) or {}
+
+    brand = row.get("brand", "")
+    series = row.get("series", "")
+    plate = (row.get("plate_text") or "").strip()
+    dn = NAME_FIX.get((brand, series)) or (pv.get("display_name") or "").strip() or None
+    if not dn and plate:
+        tail = plate[len(brand):] if plate.startswith(brand) else None
+        # 车牌比车系名多出信息（瑞虎8 -> 瑞虎8PRO）时才直接用，纯拼接则走去重
+        if tail is not None and tail != series:
+            dn = plate
+    if not dn:
+        dn = merge_overlap(brand, series)
+    row["display_name"] = dn.replace(" ", "")
+    row["ah_id"] = pv.get("ah_id") or AH_ID.get((row.get("brand", ""), row.get("series", "")), "")
+    row["ah_series"] = pv.get("ah_series") or ""
     uniq.append(row)
 
 with open(OUT, "w", encoding="utf-8-sig", newline="") as f:

@@ -34,21 +34,64 @@ def main():
     cols.extend(["full_name", "car", "year", "trim", "price", "ah_id", "file", "shared"])
     shared = {}
     for r in m:
-        shared.setdefault(r["ah_id"], []).append(r["display_name"])
+        shared.setdefault(r["ah_id"], []).append((r["display_name"], r.get("series", "")))
+
+    # 同一 ah_id 被多个车系共用时（汽车之家把 DM/EV 放一个参数页），按档位能源拆开
+    lib_energy = {}
+    LIB = os.path.join(BASE, "02_参数库", "车型素材库_合计.csv")
+    if os.path.exists(LIB):
+        for lr in csv.DictReader(open(LIB, encoding="utf-8-sig", newline="")):
+            lib_energy[lr["display_name"]] = (lr.get("energy") or "").strip()
+
+    def car_class(display, series):
+        en = lib_energy.get(display, "")
+        if "纯电" in en:
+            return "EV"
+        s = (series or "").replace(" ", "").upper()
+        if "EV" in s and "EM" not in s and "PHEV" not in s:
+            return "EV"
+        if any(k in s for k in ("DM", "EM-P", "EMP", "CDM", "CD-M", "HI4", "PHEV", "DHT")) \
+                or "插电" in en or "增程" in en:
+            return "NEV"
+        return "OIL"
+
+    def trim_class(v):
+        if "纯电" in v:
+            return "EV"
+        if any(k in v for k in ("插电", "混合动力", "增程")):
+            return "NEV"
+        return "OIL"
+
+    # 素材图文件名以素材库为唯一来源（rename_with_year 会更新它）
+    lib_file = {}
+    if os.path.exists(LIB):
+        for lr in csv.DictReader(open(LIB, encoding="utf-8-sig", newline="")):
+            lib_file[lr["display_name"]] = lr["file"]
 
     for r in m:
         p = os.path.join(TRIM_DIR, "ah_trims_%s.csv" % r["ah_id"])
         if not os.path.exists(p):
             continue
+        group = shared[r["ah_id"]]
+        cls_map = {}
+        for disp, ser in group:
+            cls_map.setdefault(car_class(disp, ser), []).append(disp)
         for row in csv.DictReader(open(p, encoding="utf-8-sig", newline="")):
-            row = fix_row(row, r["display_name"])
+            if len(group) == 1:
+                target = group[0][0]
+            else:
+                cands = cls_map.get(trim_class(row.get("能源类型") or "")) or []
+                if not cands:
+                    cands = [d for c, ds in cls_map.items() if c != "EV" for d in ds] or [group[0][0]]
+                target = cands[0]
+            row = fix_row(row, target)
             ym = (row["year"] or "").replace("款", "")
             if not ym.isdigit() or int(ym) < KEEP_MIN_YEAR:
                 dropped += 1
                 continue
             row["ah_id"] = r["ah_id"]
-            row["file"] = r["file"]
-            row["shared"] = "Y" if len(shared[r["ah_id"]]) > 1 else ""
+            row["file"] = lib_file.get(r["display_name"]) or r["file"]
+            row["shared"] = "Y" if len(group) > 1 else ""
             for k in row:
                 if k not in cols and k:
                     cols.append(k)

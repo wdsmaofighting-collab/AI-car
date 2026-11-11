@@ -94,6 +94,9 @@ def main():
         pg = b.new_page(user_agent=UA, viewport={"width": 1600, "height": 900})
         for n, r in enumerate(rows, 1):
             ah = r["ah_id"]
+            if str(r.get("hit", "")).endswith("!"):
+                print("[%d/%d] %s 待核映射，跳过" % (n, len(rows), r["display_name"]), flush=True)
+                continue
             path = os.path.join(OUT_DIR, "ah_trims_%s.csv" % ah)
             if os.path.exists(path) and os.path.getsize(path) > 5000:
                 skip += 1

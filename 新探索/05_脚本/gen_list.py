@@ -369,13 +369,20 @@ def S(cands, idx=0):
     return "同价位怎么选车"
 
 
-def V(cands, idx=0):
+def V(cands, idx=0, a="", b=""):
     """配音：≤32 字、不出现带小数的数字"""
     k = len(cands)
     for i in range(k):
         c = cands[(idx + i) % k]
         if len(c) <= 32 and not re.search(r"\d+\.\d", c):
             return c
+    # 兜底：车名太长导致全候选超限时，用去掉品牌的简称重造短句
+    if a and b:
+        sa, sb = short_series(a)[1], short_series(b)[1]
+        for t in ("%s和%s你怎么选" % (sa, sb), "%s和%s 你选哪台" % (sa, sb),
+                  "同价两台车 你怎么选"):
+            if len(t) <= 32 and not re.search(r"\d+\.\d", t):
+                return t
     return cands[0]
 
 
@@ -389,7 +396,7 @@ for item in uniq:
     tl, sl, vo = fn(a, b, p, n)
     LINES.append(dict(no=n, way=WAY_NAME[way], a=a, b=b, ta=ta, tb=tb,
                       fa=fa, fb=fb, gap=gap, la=LEVEL[a], lb=LEVEL[b],
-                      title=T(tl, n), short=S(sl, n), vo=V(vo, n)))
+                      title=T(tl, n), short=S(sl, n), vo=V(vo, n, a, b)))
 
 for c, p, y1, y2 in F:
     n += 1
@@ -399,8 +406,9 @@ for c, p, y1, y2 in F:
     titles = ["%s比%s多了什么" % (y2, y1),
               "%s 新老款怎么选" % nc,
               "%s %s值不值得等" % (y2, nc),
+              "%s改款值不值" % nc,
               "%s和%s差在哪" % (y1, y2)]
-    title = titles[n % len(titles)]
+    title = T(titles, n)
     LINES.append(dict(no=n, way="F 新旧款", a=c, b=c, ta=ta, tb=tb, fa=fa, fb=fb,
                       gap=gap, la=LEVEL[c], lb=LEVEL[c],
                       title=title, short="同价新老款二选一",

@@ -1,0 +1,88 @@
+# -*- coding: utf-8 -*-
+"""流水线自检：素材库↔磁盘↔总表↔清单 四者一致性
+
+每次扩容/改参数后跑一遍，全绿才提交。
+用法：python verify_pipeline.py
+"""
+import csv
+import os
+import re
+
+BASE = r"D:\work\副业\ai_-car\新探索"
+LIB = os.path.join(BASE, "02_参数库", "车型素材库_合计.csv")
+MASTER = os.path.join(BASE, "02_参数库", "车型配置总表.csv")
+LISTMD = os.path.join(BASE, "06_文档", "对比图清单_全量.md")
+IMG = os.path.join(BASE, "01_素材库", "车图")
+
+
+def norm(s):
+    s = os.path.splitext(os.path.basename(s))[0]
+    s = re.sub(r"_?\d{4}款", "", s)
+    s = re.sub(r"_?45$", "", s)
+    for w in ("汽车", "新能源"):
+        s = s.replace(w, "")
+    return re.sub(r"[^0-9A-Za-z\u4e00-\u9fa5]", "", s).lower()
+
+
+def main():
+    lib = list(csv.DictReader(open(LIB, encoding="utf-8-sig", newline="")))
+    master = list(csv.DictReader(open(MASTER, encoding="utf-8-sig", newline="")))
+    disk = {f for f in os.listdir(IMG) if f.lower().endswith(".png")}
+    md = open(LISTMD, encoding="utf-8").read()
+    refs = set(re.findall(r"`([^`]+\.png)`", md))
+
+    errs = []
+
+    # 1 素材库 file ↔ 磁盘
+    miss = [r for r in lib if r["file"] not in disk]
+    if miss:
+        errs.append("素材库引用了不存在的图 %d 个: %s" % (len(miss), [r["file"] for r in miss[:3]]))
+
+    # 2 命名语义（车名与图名对得上）
+    bad = [r for r in lib if r["file"] in disk and norm(r["display_name"]) not in norm(r["file"])
+           and norm(r["file"]) not in norm(r["display_name"])]
+    if bad:
+        errs.append("车名与图名不符 %d 条: %s" % (len(bad),
+                                                 ["%s->%s" % (r["display_name"], r["file"]) for r in bad[:3]]))
+
+    # 3 清单引用的图必须存在
+    lost = sorted(refs - disk)
+    if lost:
+        errs.append("清单引用了不存在的图 %d 个: %s" % (len(lost), lost[:3]))
+
+    # 4 素材库有图但总表无参数（会导致该车进不了清单）
+    cars_master = {r["car"] for r in master}
+    cars_lib = {r["display_name"] for r in lib}
+    no_spec = sorted(cars_lib - cars_master)
+    if no_spec:
+        print("[提示] 有素材但无 2025+ 参数、进不了清单 %d 款: %s" % (len(no_spec), no_spec))
+
+    # 5 清单去重：A/C/G 段同一对车不得重复（F 同车、D 榜单、E 三车不适用）
+    rows = [l for l in md.splitlines() if l.startswith("| ") and "`" in l]
+    nos = [int(m.group(1)) for m in re.finditer(r"^\|\s*(\d{3,4})\s*\|", md, re.M)]
+    n_total = max(nos) if nos else len(rows)
+    pairs = []
+    for l in rows:
+        cells = [c.strip() for c in l.strip("|").split("|")]
+        if len(cells) >= 9 and cells[0].isdigit() and int(cells[0]) <= 1842:
+            pairs.append(tuple(sorted((cells[1], cells[2]))))
+    dup = len(pairs) - len(set(pairs))
+    if dup > 0:
+        seen = {}
+        for p in pairs:
+            seen[p] = seen.get(p, 0) + 1
+        errs.append("A/C/G 存在重复车对 %d 组: %s"
+                    % (dup, [k for k, v in seen.items() if v > 1][:3]))
+
+    print("\n素材库 %d 行 / 总表 %d 行 %d 款 / 清单 %d 条 / 磁盘 %d 张图"
+          % (len(lib), len(master), len(cars_master), n_total, len(disk)))
+    if errs:
+        print("\n[FAIL] %d 项：" % len(errs))
+        for e in errs:
+            print("  -", e)
+        raise SystemExit(1)
+    print("[PASS] 四项一致性校验全部通过")
+
+
+if __name__ == "__main__":
+    main()

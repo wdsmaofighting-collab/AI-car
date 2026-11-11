@@ -1,0 +1,690 @@
+{
+ "matched": [
+  {
+   "brand": "比亚迪",
+   "series": "海豚",
+   "series_id": 5008,
+   "min_price": 9.18,
+   "max_price": 11.78,
+   "levels": [
+    "小型车"
+   ],
+   "energies": [],
+   "count": 166688,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/dc616c2ab21c47d9beddc2c940f8828d~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 1
+  },
+  {
+   "brand": "比亚迪",
+   "series": "海鸥",
+   "series_id": 5952,
+   "min_price": 6.39,
+   "max_price": 9.99,
+   "levels": [
+    "小型车"
+   ],
+   "energies": [],
+   "count": 133852,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b0b87d4c4963482b8029fe69ff4c2cf6~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 1
+  },
+  {
+   "brand": "比亚迪",
+   "series": "秦PLUS DM",
+   "series_id": 4802,
+   "min_price": 7.48,
+   "max_price": 9.79,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 148370,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c651781bd89f44e7a646a60a3255c1d0~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "比亚迪",
+   "series": "海豹05DM",
+   "series_id": 25137,
+   "min_price": 7.48,
+   "max_price": 9.58,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 85121,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/6df1594168fd4c91a5a246a6371ab175~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "比亚迪",
+   "series": "秦PLUS EV",
+   "series_id": 4899,
+   "min_price": 8.78,
+   "max_price": 16.18,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 44553,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/bea43ec45387461aa6579a7566a40a51~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "比亚迪",
+   "series": "驱逐舰05",
+   "series_id": 5290,
+   "min_price": 9.18,
+   "max_price": 11.18,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 26140,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/a3a4ec96429e4371b4ade1e7ee846f09~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "比亚迪",
+   "series": "秦EV",
+   "series_id": 1820,
+   "min_price": 16.88,
+   "max_price": 16.88,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 3666,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/e99ec39850004eacb14b4f556dd6ec4d~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "比亚迪",
+   "series": "比亚迪e3",
+   "series_id": 4076,
+   "min_price": 15.48,
+   "max_price": 15.48,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 2594,
+   "image": "https://p3-dcd.byteimg.com/motor-mis-img/993f74dfdbd9feb7e14875c014b44163~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "比亚迪",
+   "series": "海豹06DM",
+   "series_id": 9824,
+   "min_price": 8.98,
+   "max_price": 14.19,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 76396,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/31be2809f0f1481ab75026d1fd1fb2b4~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "比亚迪",
+   "series": "秦L DM",
+   "series_id": 9796,
+   "min_price": 7.68,
+   "max_price": 11.48,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 65713,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/bd39ba753b9c4393b21bd28ad5603bed~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "比亚迪",
+   "series": "海豹06EV",
+   "series_id": 25238,
+   "min_price": 10.98,
+   "max_price": 15.59,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 59127,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/680df25770484b36876b76b359aa6840~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "比亚迪",
+   "series": "秦L EV",
+   "series_id": 25076,
+   "min_price": 10.38,
+   "max_price": 12.38,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 40746,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/85588b26d46b44a9b56e5291a42dfcd0~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "比亚迪",
+   "series": "海豹06GT",
+   "series_id": 10205,
+   "min_price": 12.89,
+   "max_price": 16.99,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 31065,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/672c5e9c36d24ac09e4ad2aaced79d78~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "比亚迪",
+   "series": "比亚迪e7",
+   "series_id": 25188,
+   "min_price": 10.38,
+   "max_price": 13.98,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 27489,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/defa557f1c7b405babc9abc2d0152b7e~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "比亚迪",
+   "series": "海豹06DM旅行版",
+   "series_id": 25587,
+   "min_price": 10.98,
+   "max_price": 13.99,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 18484,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/e8bb66b8053b4739ba5419afdb147938~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "比亚迪",
+   "series": "秦MAX EV",
+   "series_id": 25875,
+   "min_price": 10.99,
+   "max_price": 14.39,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 8149,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/d3baff115af64c3b9e178d043e8eb166~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "比亚迪",
+   "series": "秦MAX DM",
+   "series_id": 26032,
+   "min_price": 9.99,
+   "max_price": 12.99,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 7639,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/9a682729537d411b999c4abb50a5a34e~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "比亚迪",
+   "series": "海豹",
+   "series_id": 5579,
+   "min_price": 16.78,
+   "max_price": 23.18,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 901,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/d84891563f414575a52c8ee687f7a3ba~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "比亚迪",
+   "series": "汉EV",
+   "series_id": 4300,
+   "min_price": 15.78,
+   "max_price": 21.38,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 24154,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/fbd454e1b6ae4c86b1468468f3372b9d~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "比亚迪",
+   "series": "汉DM",
+   "series_id": 4228,
+   "min_price": 14.68,
+   "max_price": 20.38,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 21097,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/982f175304b44f9a8b13330481049460~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "比亚迪",
+   "series": "海豹08EV",
+   "series_id": 26049,
+   "min_price": 19.69,
+   "max_price": 23.99,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 18845,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/8d4b2174f5dd4a1b840c92ea0395f6fb~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "比亚迪",
+   "series": "海豹07DM",
+   "series_id": 20021,
+   "min_price": 13.99,
+   "max_price": 18.68,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 6513,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/019cb7c120874a1eb1d67863fe7e6c09~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "比亚迪",
+   "series": "汉L EV",
+   "series_id": 25187,
+   "min_price": 20.28,
+   "max_price": 26.28,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 5512,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/842923d4bc454c43a072d3183677c5fe~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "比亚迪",
+   "series": "汉L DM",
+   "series_id": 25147,
+   "min_price": 19.18,
+   "max_price": 24.18,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 4627,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/7e60b72580ff4963b7c7788dce573e72~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "比亚迪",
+   "series": "海豹07EV",
+   "series_id": 24588,
+   "min_price": 14.99,
+   "max_price": 18.99,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 3275,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/40d067e852db414eab79947e443304a0~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "比亚迪",
+   "series": "海豹08DM",
+   "series_id": 25894,
+   "min_price": 19.69,
+   "max_price": 22.99,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 2452,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/ac18dd1d46744d4b8f622c33467228ef~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "比亚迪",
+   "series": "比亚迪e9",
+   "series_id": 4797,
+   "min_price": 16.98,
+   "max_price": 16.98,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 162,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/03cc0e38cab643fe834fda7ca2b548aa~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "比亚迪",
+   "series": "大汉EV",
+   "series_id": 25933,
+   "min_price": 23.59,
+   "max_price": 27.59,
+   "levels": [
+    "大型车"
+   ],
+   "energies": [],
+   "count": 1018,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/07251e7f5d334e21b3dbb81b9b1ea4a1~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 5
+  },
+  {
+   "brand": "比亚迪",
+   "series": "元UP",
+   "series_id": 9689,
+   "min_price": 6.98,
+   "max_price": 10.48,
+   "levels": [
+    "小型SUV"
+   ],
+   "energies": [],
+   "count": 216578,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/f3bd2e9744044187b726b05ecccdce42~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 10
+  },
+  {
+   "brand": "比亚迪",
+   "series": "宋Pro DM",
+   "series_id": 3504,
+   "min_price": 9.58,
+   "max_price": 12.99,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 162755,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/a1d1f6d0748e45188828a777eb62376f~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "比亚迪",
+   "series": "元PLUS",
+   "series_id": 5248,
+   "min_price": 10.98,
+   "max_price": 14.99,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 74368,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/03b047f0993141e4ad72d5bac8d5dc95~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "比亚迪",
+   "series": "海狮05EV",
+   "series_id": 25139,
+   "min_price": 11.78,
+   "max_price": 14.59,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 74277,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/a35d0522b26543658e61cbadf589eeb4~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "比亚迪",
+   "series": "海狮05DM",
+   "series_id": 20138,
+   "min_price": 9.79,
+   "max_price": 12.79,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 55832,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/8c441b8e85ae45e3bf171dfc8133d806~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "比亚迪",
+   "series": "海狮06EV",
+   "series_id": 25400,
+   "min_price": 14.38,
+   "max_price": 17.99,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 135234,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/2f4d4de44df0441383cd118517635fda~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "比亚迪",
+   "series": "海狮06DM",
+   "series_id": 25399,
+   "min_price": 12.99,
+   "max_price": 15.99,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 61756,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/33ad68f9617b43448e36f7f8e4d763ce~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "比亚迪",
+   "series": "宋L DM",
+   "series_id": 20012,
+   "min_price": 13.68,
+   "max_price": 15.38,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 59201,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/27daf9eeac3041149bfdb84c778475f9~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "比亚迪",
+   "series": "宋Ultra EV",
+   "series_id": 25922,
+   "min_price": 15.19,
+   "max_price": 17.99,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 58324,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/65acb4b1c509483ba0df1d58ef560da6~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "比亚迪",
+   "series": "宋Ultra DM",
+   "series_id": 26027,
+   "min_price": 12.99,
+   "max_price": 15.99,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 34047,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/46843efe95b54ba89d901fdb9061e57c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "比亚迪",
+   "series": "唐DM",
+   "series_id": 311,
+   "min_price": 15.68,
+   "max_price": 18.68,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 25212,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/db15adf4a0ab478589e5ab61807df13c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "比亚迪",
+   "series": "海狮07EV",
+   "series_id": 6068,
+   "min_price": 18.18,
+   "max_price": 23.18,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 2655,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/2739a1ee35284e549c67d883f993d2ae~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "比亚迪",
+   "series": "宋L EV",
+   "series_id": 8979,
+   "min_price": 14.98,
+   "max_price": 23.98,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 2096,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/3ea9b04b17494c5d9845b6ddd5632d38~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "比亚迪",
+   "series": "唐L DM",
+   "series_id": 25078,
+   "min_price": 21.18,
+   "max_price": 26.78,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 6115,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/945b04cd564f400c84b98e10829125a5~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "比亚迪",
+   "series": "唐L EV",
+   "series_id": 25185,
+   "min_price": 22.28,
+   "max_price": 27.28,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 4036,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b97bce95dee04616b55f545b85723aa1~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "比亚迪",
+   "series": "海狮08EV",
+   "series_id": 26084,
+   "min_price": 23.99,
+   "max_price": 27.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 2983,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/5190250b4ab44fadbbf5307e1a23f56b~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "比亚迪",
+   "series": "海狮07DM",
+   "series_id": 25135,
+   "min_price": 16.98,
+   "max_price": 20.58,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 1864,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/971b1abd5cf24e86a58b28a3d9f5d93b~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "比亚迪",
+   "series": "海狮08DM",
+   "series_id": 25895,
+   "min_price": 22.99,
+   "max_price": 26.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 1410,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/81f260ba40674bca86203470f2e03b28~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "比亚迪",
+   "series": "大唐EV",
+   "series_id": 25934,
+   "min_price": 23.99,
+   "max_price": 30.99,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 37563,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/c022856d6d2e4cc4a01478ced3524ec2~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "比亚迪",
+   "series": "夏",
+   "series_id": 24597,
+   "min_price": 19.48,
+   "max_price": 25.78,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 9640,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/0c2f148741094b5fb3ebe3abed763d91~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "比亚迪",
+   "series": "比亚迪M9",
+   "series_id": 25579,
+   "min_price": 22.98,
+   "max_price": 24.98,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 277,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/681ca997c8bb4fa397732f9024fe01d6~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  }
+ ]
+}
