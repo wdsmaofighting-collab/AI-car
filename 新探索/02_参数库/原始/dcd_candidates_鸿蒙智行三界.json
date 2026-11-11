@@ -1,0 +1,144 @@
+{
+ "matched": [
+  {
+   "brand": "尚界",
+   "series": "尚界Z7",
+   "series_id": 25920,
+   "min_price": 21.98,
+   "max_price": 29.98,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 23769,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/4b2946c02789465fba50af0da3e5f78e~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "尚界",
+   "series": "尚界Z7T",
+   "series_id": 26005,
+   "min_price": 22.98,
+   "max_price": 30.98,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 11518,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/723774861e284c77abee89a2a22e76ab~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "智界",
+   "series": "智界S7",
+   "series_id": 9225,
+   "min_price": 22.98,
+   "max_price": 29.98,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 7194,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/18497615456c401d95e7d5e79c184e55~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "尊界",
+   "series": "尊界S800",
+   "series_id": 24599,
+   "min_price": 70.8,
+   "max_price": 138.8,
+   "levels": [
+    "大型车"
+   ],
+   "energies": [],
+   "count": 15114,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/602ce128e6024bef912bb7053d22f31e~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 5
+  },
+  {
+   "brand": "尚界",
+   "series": "尚界H5",
+   "series_id": 25387,
+   "min_price": 15.98,
+   "max_price": 19.98,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 42934,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b3ee4d9645d944ee820c5947d919444a~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "智界",
+   "series": "智界R7",
+   "series_id": 10180,
+   "min_price": 23.98,
+   "max_price": 31.98,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 35130,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/86c63a9c19b24d8aa6d546afe582cf4f~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "智界",
+   "series": "智界RX",
+   "series_id": 26305,
+   "min_price": 25.98,
+   "max_price": 38.98,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 981,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/16fb815232064d108dc1e6d5137ef993~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "尊界",
+   "series": "尊界V800",
+   "series_id": 24601,
+   "min_price": 76.6,
+   "max_price": 101.6,
+   "levels": [
+    "大型MPV"
+   ],
+   "energies": [],
+   "count": 2878,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b3477f1539d746eca129816422294e1c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 23
+  },
+  {
+   "brand": "尊界",
+   "series": "尊界V680",
+   "series_id": 26303,
+   "min_price": 64.8,
+   "max_price": 64.8,
+   "levels": [
+    "大型MPV"
+   ],
+   "energies": [],
+   "count": 369,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b1444ca111624cb3b1c0107dbf918e3f~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 23
+  },
+  {
+   "brand": "智界",
+   "series": "智界V9",
+   "series_id": 25886,
+   "min_price": 38.98,
+   "max_price": 51.98,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 28139,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/2ab3cb17ad71422bb8cb9a58fd77490c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  }
+ ]
+}
