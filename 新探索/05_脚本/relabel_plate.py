@@ -1,9 +1,14 @@
 # -*- coding: utf-8 -*-
-"""按指定文案重绘某张图的车牌（用于「懂车帝车系名」与实际车型名不一致、或需修正重复字）
+"""按指定文案重绘某张图的车牌。
+
+两种取图模式：
+  raw    读 车图_原图 目录的未换牌原图（牌面最干净，最适合一次成型）
+  final  读 车图 目录的已换牌成品，在原牌位置重贴（原图已删除后的替代方案）
+
+不传 --mode 时自动判断：原图在就用 raw，不在就回落 final。
 
 用法：
-  python relabel_plate.py --src 奇瑞QQ_QQ3EV_45.png --out 奇瑞QQ_QQ3EV_45.png --plate 奇瑞QQ3EV
-不传参数时走内置的 瑞虎8 → 瑞虎8PRO 示例。
+  python relabel_plate.py --src 吉利豪越L_2026款_45.png --plate 吉利豪越L --mode final
 """
 import argparse
 import os
@@ -15,35 +20,66 @@ from PIL import Image, ImageDraw
 
 import fetch_and_replate as fr
 
+# 车牌黄底的三档判定阈值，从严到宽依次尝试
+THRESHOLDS = [(185, 135, 115), (170, 120, 130), (150, 110, 120)]
 
-def replate(src_stem, out_stem, plate):
-    im = Image.open(os.path.join(fr.DIR_RAW, src_stem)).convert("RGBA")
-    th = (185, 135, 115)
-    box = fr.find_plate(im, th=th)
-    if not box:
-        th = (170, 120, 130)
+
+def locate(im):
+    for th in THRESHOLDS:
         box = fr.find_plate(im, th=th)
+        if box:
+            return box, th
+    return None, None
+
+
+def replate(src_stem, out_stem, plate, mode=None, dry=False):
+    raw_path = os.path.join(fr.DIR_RAW, src_stem)
+    final_path = os.path.join(fr.DIR_FINAL, src_stem)
+    # 允许传绝对路径（便于输出到临时目录做验证，不污染交付图）
+    if os.path.isabs(src_stem):
+        raw_path = final_path = src_stem
+
+    if mode is None:
+        mode = "raw" if os.path.exists(raw_path) else "final"
+    src = raw_path if mode == "raw" else final_path
+    if not os.path.exists(src):
+        raise SystemExit("找不到源图(%s): %s" % (mode, src))
+
+    im = Image.open(src).convert("RGBA")
+    box, th = locate(im)
     if not box:
         raise SystemExit("车牌未定位: %s" % src_stem)
 
     bg = fr.pick_bg(im, box, th)
     draw = ImageDraw.Draw(im)
-    pad = max(1, int(2 * im.size[0] / 640))
-    draw.rounded_rectangle((box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad),
-                           radius=int((box[3] - box[1]) * 0.12), fill=bg)
+    # 成品模式只外扩 1px：牌边缘本身已是干净的圆角矩形，多扩会反复吃掉车身
+    pad = max(1, int(2 * im.size[0] / 640)) if mode == "raw" else 1
+    draw.rounded_rectangle(
+        (box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad),
+        radius=int((box[3] - box[1]) * 0.12),
+        fill=bg,
+    )
     fr.draw_text(draw, im, box, plate)
-    out = os.path.join(fr.DIR_FINAL, out_stem)
+
+    if dry:
+        print("dry-run mode=%s bbox=%s plate=%s" % (mode, box, plate))
+        return None
+
+    out = out_stem if os.path.isabs(out_stem) else os.path.join(fr.DIR_FINAL, out_stem)
     im.save(out)
-    print("saved:", out, "bbox:", box, "plate:", plate)
+    print("saved: %s  mode=%s  bbox=%s  plate=%s" % (out, mode, box, plate))
+    return out
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", default="奇瑞_瑞虎8_45.png")
-    ap.add_argument("--out", default="奇瑞_瑞虎8PRO_45.png")
-    ap.add_argument("--plate", default="奇瑞瑞虎8PRO")
+    ap.add_argument("--src", required=True)
+    ap.add_argument("--out", default=None, help="默认覆盖源文件")
+    ap.add_argument("--plate", required=True)
+    ap.add_argument("--mode", choices=["raw", "final"], default=None)
+    ap.add_argument("--dry", action="store_true")
     args = ap.parse_args()
-    replate(args.src, args.out, args.plate)
+    replate(args.src, args.out or args.src, args.plate, args.mode, args.dry)
 
 
 if __name__ == "__main__":
