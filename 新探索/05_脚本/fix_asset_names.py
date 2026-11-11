@@ -35,18 +35,25 @@ def main():
     fixed, ok, amb, none = 0, 0, 0, 0
     for r in rows:
         car = r["display_name"]
-        ck = norm(car)
-        cand = dmap.get(ck, [])
-        if not cand:
-            # 后缀匹配（品牌简写/重复品牌名的差异）
-            cand = [f for k, fs in dmap.items() if (k.endswith(ck) or ck.endswith(k))
-                    and abs(len(k) - len(ck)) < 8 for f in fs]
+        # plate_text 是图上真正烘的字、也是下车时文件名的来源，比 display_name 更准
+        # （display_name 用的是懂车帝车系名，会丢掉 DMH/PLUS/GT 这类后缀）
+        keys = [norm(r.get("plate_text") or ""), norm(car)]
+        cand = []
+        for ck in [k for k in keys if k]:
+            cand = dmap.get(ck, [])
+            if not cand:
+                cand = [f for k, fs in dmap.items()
+                        if (k.endswith(ck) or ck.endswith(k))
+                        and abs(len(k) - len(ck)) < 8 for f in fs]
+            if cand:
+                break
         if not cand:
             print("无匹配图:", car, "当前记录:", r["file"])
             none += 1
             continue
         if len(cand) > 1:
-            print("多候选(取第一个):", car, cand)
+            print("多候选(取长度最接近):", car, cand)
+            cand.sort(key=lambda f: abs(len(norm(f)) - len(norm(car))))
             amb += 1
         pick = cand[0]
         if r["file"] != pick:

@@ -1,0 +1,312 @@
+{
+ "matched": [
+  {
+   "brand": "红旗",
+   "series": "红旗H5",
+   "series_id": 6132,
+   "min_price": 10.98,
+   "max_price": 16.58,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 106039,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/3f580fa48ce24637857ccce85ef3f44e~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗E-QM5",
+   "series_id": 5092,
+   "min_price": 12.18,
+   "max_price": 20.18,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 33883,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b037b30e070943928eff5eb972564e56~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗H6",
+   "series_id": 5417,
+   "min_price": 12.58,
+   "max_price": 18.58,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 11593,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/9e73ae112bfb43a595a78e593002ac8f~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗H5 PHEV",
+   "series_id": 3801,
+   "min_price": 13.58,
+   "max_price": 15.98,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 11533,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/f24bd38b015840f588c5179d9dee6a0c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗天工05",
+   "series_id": 10154,
+   "min_price": 12.98,
+   "max_price": 20.28,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 3752,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/b13d78fbe4f9477795996e2021c38aa8~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗H9",
+   "series_id": 4355,
+   "min_price": 24.78,
+   "max_price": 45.78,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 5509,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/2fab95bdc40a42daa3519f17382af761~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗H7 PHEV",
+   "series_id": 2908,
+   "min_price": 16.18,
+   "max_price": 20.18,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 345,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/a6e25a09c3724788884c361d2db0d9a8~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗天工07",
+   "series_id": 26383,
+   "min_price": 16.79,
+   "max_price": 19.79,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 218,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/00bfb2d04e3f4a509daf5905b6a6c285~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗金葵花国雅",
+   "series_id": 10122,
+   "min_price": 125,
+   "max_price": 181,
+   "levels": [
+    "大型车"
+   ],
+   "energies": [],
+   "count": 73,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/82a7048d558c42349828a5d5f4b70a89~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 5
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗金葵花国礼",
+   "series_id": 691,
+   "min_price": 718,
+   "max_price": 758,
+   "levels": [
+    "大型车"
+   ],
+   "energies": [],
+   "count": 27,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/0bdabb9fcffe40119db7a06cdc9b2c03~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 5
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗HS3 PHEV",
+   "series_id": 10120,
+   "min_price": 12.98,
+   "max_price": 13.18,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 21033,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/a819a1fda2d148b6a6e49c7110c38be4~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗HS3",
+   "series_id": 6359,
+   "min_price": 10.48,
+   "max_price": 11.48,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 7378,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/911d71f82dc04e3eb2708969989e687a~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗HS5",
+   "series_id": 3159,
+   "min_price": 13.48,
+   "max_price": 20.08,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 46273,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/32a4f0e7e7a54a26a2b8ae6e65d8da54~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗天工06",
+   "series_id": 10162,
+   "min_price": 15.48,
+   "max_price": 23.78,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 1103,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/b5bd7a7f1e484d4095f4020c70e90c89~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗HS6 PHEV",
+   "series_id": 25598,
+   "min_price": 17.48,
+   "max_price": 22.58,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 21408,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/47e95923cec94166b410a8f9be7e3b57~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗HS7 PHEV",
+   "series_id": 9825,
+   "min_price": 23.98,
+   "max_price": 29.18,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 3537,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/17d4a93987364e6d86b916aba5d8ab99~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗天工08",
+   "series_id": 8835,
+   "min_price": 17.99,
+   "max_price": 21.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 2663,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/7e54a438f04a45a79b134b6a3fbd0b82~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗G919",
+   "series_id": 25419,
+   "min_price": 34.48,
+   "max_price": 42.48,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 421,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/e48bfbcb8fa84283b789050adefb6a1b~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗金葵花国耀",
+   "series_id": 5418,
+   "min_price": 156,
+   "max_price": 166,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 52,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/dec5fbab19784d80b3c932a938582fbe~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗E-HS9",
+   "series_id": 4146,
+   "min_price": 52.28,
+   "max_price": 71.28,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 23,
+   "image": "https://p9-dcd.byteimg.com/motor-mis-img/fb5c6d20cd6044b28f6eec55dcd6c61c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗HQ9 PHEV",
+   "series_id": 8948,
+   "min_price": 29.38,
+   "max_price": 51.28,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 3077,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/3f135dfc6ffe4be289938d6598067f3c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "红旗",
+   "series": "红旗HQ9",
+   "series_id": 5905,
+   "min_price": 28.38,
+   "max_price": 51.38,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 480,
+   "image": "https://p3-dcd.byteimg.com/motor-mis-img/b690e5fd5c48d8da3726a893a2d296cf~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  }
+ ]
+}

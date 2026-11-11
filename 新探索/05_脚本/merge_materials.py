@@ -82,7 +82,8 @@ for src in (DELIVERED, OUT):
 
 seen, uniq = set(), []
 for row in rows:
-    key = row.get("file")
+    # 用 品牌+车系 去重：换牌失败的行 file 为空，按 file 去重会把它们互相吞掉
+    key = (row.get("brand", "").strip(), row.get("series", "").strip())
     if key in seen:
         continue
     seen.add(key)

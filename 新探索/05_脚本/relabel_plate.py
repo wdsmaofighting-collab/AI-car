@@ -32,7 +32,7 @@ def locate(im):
     return None, None
 
 
-def replate(src_stem, out_stem, plate, mode=None, dry=False):
+def replate(src_stem, out_stem, plate, mode=None, dry=False, box=None):
     raw_path = os.path.join(fr.DIR_RAW, src_stem)
     final_path = os.path.join(fr.DIR_FINAL, src_stem)
     # 允许传绝对路径（便于输出到临时目录做验证，不污染交付图）
@@ -46,9 +46,15 @@ def replate(src_stem, out_stem, plate, mode=None, dry=False):
         raise SystemExit("找不到源图(%s): %s" % (mode, src))
 
     im = Image.open(src).convert("RGBA")
-    box, th = locate(im)
+    if box:
+        th = THRESHOLDS[-1]
+    else:
+        box, th = locate(im)
     if not box:
         raise SystemExit("车牌未定位: %s" % src_stem)
+
+    bg = fr.pick_bg(im, box, th)
+    draw = ImageDraw.Draw(im)
 
     bg = fr.pick_bg(im, box, th)
     draw = ImageDraw.Draw(im)
@@ -77,9 +83,11 @@ def main():
     ap.add_argument("--out", default=None, help="默认覆盖源文件")
     ap.add_argument("--plate", required=True)
     ap.add_argument("--mode", choices=["raw", "final"], default=None)
+    ap.add_argument("--box", help="手动车牌框 x1,y1,x2,y2（logo 小牌自动定位失败时用）")
     ap.add_argument("--dry", action="store_true")
     args = ap.parse_args()
-    replate(args.src, args.out or args.src, args.plate, args.mode, args.dry)
+    box = tuple(int(v) for v in args.box.split(",")) if args.box else None
+    replate(args.src, args.out or args.src, args.plate, args.mode, args.dry, box)
 
 
 if __name__ == "__main__":

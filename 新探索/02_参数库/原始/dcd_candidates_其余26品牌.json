@@ -1,0 +1,2552 @@
+{
+ "matched": [
+  {
+   "brand": "长安启源",
+   "series": "长安Lumin",
+   "series_id": 5859,
+   "min_price": 4.49,
+   "max_price": 6.19,
+   "levels": [
+    "微型车"
+   ],
+   "energies": [],
+   "count": 60505,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/5f42a6e07fd54fd8b6a02eb1e44bc218~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 0
+  },
+  {
+   "brand": "零跑汽车",
+   "series": "零跑T03",
+   "series_id": 4272,
+   "min_price": 5.99,
+   "max_price": 6.99,
+   "levels": [
+    "微型车"
+   ],
+   "energies": [],
+   "count": 7561,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/464986d3ad5845e9aac85a6960479de0~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 0
+  },
+  {
+   "brand": "ARCFOX极狐",
+   "series": "极狐 贝塔T1",
+   "series_id": 25401,
+   "min_price": 6.28,
+   "max_price": 8.68,
+   "levels": [
+    "小型车"
+   ],
+   "energies": [],
+   "count": 94929,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/1a99bb755d60433f87cdf5792809a4e2~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 1
+  },
+  {
+   "brand": "firefly萤火虫",
+   "series": "firefly萤火虫",
+   "series_id": 25116,
+   "min_price": 11.98,
+   "max_price": 15.03,
+   "levels": [
+    "小型车"
+   ],
+   "energies": [],
+   "count": 67865,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/3552ee01219b490aad189f48f9ad7b2e~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 1
+  },
+  {
+   "brand": "零跑汽车",
+   "series": "零跑A05",
+   "series_id": 26031,
+   "min_price": 6.39,
+   "max_price": 9.09,
+   "levels": [
+    "小型车"
+   ],
+   "energies": [],
+   "count": 31783,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/c8cae75d9f03431abb5189f39299c963~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 1
+  },
+  {
+   "brand": "MG",
+   "series": "MG4",
+   "series_id": 5828,
+   "min_price": 6.58,
+   "max_price": 9.58,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 154098,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/e6605595e9bf4be5a6234f27ecfaadd9~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "小鹏汽车",
+   "series": "小鹏MONA M03",
+   "series_id": 10170,
+   "min_price": 11.98,
+   "max_price": 15.18,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 120860,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/be32e669a009490ba81e8c7cf0145a42~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "长安",
+   "series": "逸动",
+   "series_id": 1455,
+   "min_price": 5.29,
+   "max_price": 8.99,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 110582,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/e0d9676066014f75a9f63c3a74d969ef~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "零跑汽车",
+   "series": "零跑B01",
+   "series_id": 9266,
+   "min_price": 8.88,
+   "max_price": 11.98,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 66140,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/3c9a59c2a0ea494bbfba377fcf8879af~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "埃安",
+   "series": "AION RT",
+   "series_id": 24800,
+   "min_price": 9.3,
+   "max_price": 12.38,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 53382,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/2e16af03db3f4d7ab999b4b4da51a935~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "零跑汽车",
+   "series": "零跑Lafa5",
+   "series_id": 25682,
+   "min_price": 8.88,
+   "max_price": 12.28,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 51022,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/eb3ed5d8c99f4ed390b03980847b91d8~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "荣威",
+   "series": "荣威i5",
+   "series_id": 3041,
+   "min_price": 4.49,
+   "max_price": 10.18,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 36896,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/4b96326cb76b40369887d7b011aae241~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "埃安",
+   "series": "AION UT",
+   "series_id": 25014,
+   "min_price": 6.18,
+   "max_price": 9.18,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 28053,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b99d4dd6bac542a98b9e4152d8a9a6b1~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "MG",
+   "series": "MG5",
+   "series_id": 31,
+   "min_price": 4.69,
+   "max_price": 7.24,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 27068,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/46ea3c4fd80c42e38df4c19cbc19f823~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "埃安",
+   "series": "AION S",
+   "series_id": 3101,
+   "min_price": 6.88,
+   "max_price": 15.49,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 26315,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/a6f28e3efc814138a611eee1a1b806f6~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "长安",
+   "series": "长安UNI-V",
+   "series_id": 5288,
+   "min_price": 9.69,
+   "max_price": 11.49,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 25716,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/e3a74f3cd8964a92b00b027e06d4e8ba~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "荣威",
+   "series": "荣威D6",
+   "series_id": 25140,
+   "min_price": 7.98,
+   "max_price": 11.98,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 20475,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/e34c796a4f9840eba2aaa732a41ec6d6~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "荣威",
+   "series": "荣威i6",
+   "series_id": 25925,
+   "min_price": 6.19,
+   "max_price": 7.19,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 10034,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/0428fd3e08c141a8a86a220931fe0858~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "东风风神",
+   "series": "奕炫",
+   "series_id": 3365,
+   "min_price": 6.49,
+   "max_price": 10.68,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 7294,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/7c4ee87c39a84ba39339b188b7ffe322~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "广汽传祺",
+   "series": "影豹",
+   "series_id": 4787,
+   "min_price": 8.4,
+   "max_price": 13.3,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 6198,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/f7497d63f43a4cd18405d73636001342~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "吉利几何",
+   "series": "吉利几何A",
+   "series_id": 3157,
+   "min_price": 16.57,
+   "max_price": 17.38,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 1549,
+   "image": "https://p9-dcd.byteimg.com/motor-mis-img/ef638ed8ed491bd5bb2a12337d91faa9~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "MG",
+   "series": "MG6",
+   "series_id": 32,
+   "min_price": 9.38,
+   "max_price": 9.38,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 224,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/e79a397f178a42b2a125fea383e0c777~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "长安",
+   "series": "锐程PLUS",
+   "series_id": 6147,
+   "min_price": 9.99,
+   "max_price": 12.29,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 108,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/6de734d6685c494daee1c10272206263~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "长安",
+   "series": "逸达",
+   "series_id": 6209,
+   "min_price": 8.39,
+   "max_price": 10.79,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 16,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/eac9a5b665864f3b8c6b0b1d72e3f2bc~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "深蓝汽车",
+   "series": "深蓝L06",
+   "series_id": 25628,
+   "min_price": 11.49,
+   "max_price": 16.19,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 56984,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/942afa8141b747b6a28181ea92a83fbc~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "ARCFOX极狐",
+   "series": "极狐 贝塔S3",
+   "series_id": 25573,
+   "min_price": 8.08,
+   "max_price": 10.88,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 41584,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/da9ca28b0fca44a68259310e8ea9e9a3~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "ARCFOX极狐",
+   "series": "极狐 阿尔法S5",
+   "series_id": 9179,
+   "min_price": 9.98,
+   "max_price": 16.88,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 37458,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/5dbe7533a7384d43aff84fc56d4fde0d~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "蔚来",
+   "series": "蔚来ET5T",
+   "series_id": 9126,
+   "min_price": 29.8,
+   "max_price": 31.6,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 24945,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/2cc80e69fbc0418188933b0cdadf045a~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "MG",
+   "series": "MG 07 EV",
+   "series_id": 26012,
+   "min_price": 11.39,
+   "max_price": 15.69,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 24473,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/96e2580a80264308af7feea49dc9555a~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "阿维塔",
+   "series": "阿维塔 06",
+   "series_id": 10230,
+   "min_price": 18.99,
+   "max_price": 25.99,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 16347,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/d2bf5d836cc0438292089aed8cdf5e7d~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "荣威",
+   "series": "荣威M7 DMH",
+   "series_id": 25546,
+   "min_price": 8.98,
+   "max_price": 11.58,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 13225,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/f021e0128ac1444b8438b79102d396c0~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "深蓝汽车",
+   "series": "深蓝L07",
+   "series_id": 10214,
+   "min_price": 13.59,
+   "max_price": 15.59,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 8603,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/149288d6e51d457482c6cfd53fc63118~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "蔚来",
+   "series": "蔚来ET5",
+   "series_id": 5409,
+   "min_price": 29.8,
+   "max_price": 31.6,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 8296,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/021a6d4c02a74d718f7806e6c7239461~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "MG",
+   "series": "MG7",
+   "series_id": 37,
+   "min_price": 10.49,
+   "max_price": 15.49,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 7207,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/ff5cb551200642ea9f911622b85038b5~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "荣威",
+   "series": "荣威D7 DMH",
+   "series_id": 9173,
+   "min_price": 7.98,
+   "max_price": 9.98,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 4095,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/8f5ff099d811440e9765d3840d675d6c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "阿维塔",
+   "series": "阿维塔 06T",
+   "series_id": 25982,
+   "min_price": 21.59,
+   "max_price": 27.59,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 2648,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/8146fc6921cc40f58c894f1525b0f8e3~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "荣威",
+   "series": "荣威D7 EV",
+   "series_id": 9125,
+   "min_price": 12.98,
+   "max_price": 18.08,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 2553,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/279198c170654088bb304d89cfc3d72f~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "深蓝汽车",
+   "series": "深蓝SL03",
+   "series_id": 5306,
+   "min_price": 11.99,
+   "max_price": 13.19,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 2498,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/941ff7aacb454240beedcaab5617960c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "MG",
+   "series": "MG 07 PHEV",
+   "series_id": 26148,
+   "min_price": 10.59,
+   "max_price": 11.59,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 2497,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/f1e358e0090c448fbd1a758bd533293b~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "东风风神",
+   "series": "东风风神E80",
+   "series_id": 26603,
+   "min_price": 16.08,
+   "max_price": 16.88,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 282,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/a006deae35164826a16ba6d394871f3c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "小米汽车",
+   "series": "小米SU7",
+   "series_id": 6187,
+   "min_price": 21.99,
+   "max_price": 30.39,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 170406,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/cbdad660b73c48808f6c6317e38738e2~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "长安启源",
+   "series": "长安启源A06",
+   "series_id": 25486,
+   "min_price": 10.99,
+   "max_price": 15.69,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 63701,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c105cba3fb9141b48adcdc62554539bd~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "小鹏汽车",
+   "series": "小鹏P7+",
+   "series_id": 9761,
+   "min_price": 18.68,
+   "max_price": 19.88,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 40214,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/bdbf5c40371e43bebf44a85a60292a41~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "享界",
+   "series": "享界S9T",
+   "series_id": 25595,
+   "min_price": 30.98,
+   "max_price": 37.98,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 29791,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/613c0834a43548f8bd82888ada27be70~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "腾势",
+   "series": "腾势Z9GT EV",
+   "series_id": 10070,
+   "min_price": 26.98,
+   "max_price": 36.98,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 25199,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/1fbd29e0eb5e446fb6a278ed7f2fb73e~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "长安启源",
+   "series": "长安启源A07",
+   "series_id": 8958,
+   "min_price": 12.89,
+   "max_price": 16.59,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 22654,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/4dfa9373364640268f0cb1d54bd87c3b~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "小鹏汽车",
+   "series": "小鹏P7",
+   "series_id": 3352,
+   "min_price": 20.38,
+   "max_price": 30.18,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 19701,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/7d0261ff50644213b56f6982fdacab0c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "智己汽车",
+   "series": "智己L6",
+   "series_id": 9660,
+   "min_price": 19.99,
+   "max_price": 25.99,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 13424,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/2491767d040c413cbd171ae2dc76234e~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "阿维塔",
+   "series": "阿维塔 12",
+   "series_id": 8834,
+   "min_price": 25.49,
+   "max_price": 70,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 10723,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/cd4c072ba9d14156abfa90b91b1df07a~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "享界",
+   "series": "享界S9",
+   "series_id": 9947,
+   "min_price": 30.98,
+   "max_price": 37.98,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 10659,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/457e6642ebb84412ad1477e3deac32b1~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "腾势",
+   "series": "腾势Z9GT DM",
+   "series_id": 10171,
+   "min_price": 30.98,
+   "max_price": 33.98,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 7363,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/42212ec7b5c44a9dad7963319065c204~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "方程豹",
+   "series": "方程S",
+   "series_id": 26082,
+   "min_price": 18.99,
+   "max_price": 23.99,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 5230,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/e16a22f5481545179adf4d27182bcd8d~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "腾势",
+   "series": "腾势Z9S EV",
+   "series_id": 26385,
+   "min_price": 25.58,
+   "max_price": 32.58,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 2119,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/8c00877e0e4e4a37929be977d8a8b9e1~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "岚图",
+   "series": "岚图追光 PHEV",
+   "series_id": 9167,
+   "min_price": 25.28,
+   "max_price": 27.78,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 2062,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/f403f07775ae4a8f8f23694d07236baa~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "岚图",
+   "series": "岚图追光L",
+   "series_id": 25647,
+   "min_price": 27.99,
+   "max_price": 30.99,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 1553,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/957d7a75963342ea840d3b352aadd79f~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "蔚来",
+   "series": "蔚来ET7",
+   "series_id": 3478,
+   "min_price": 42.8,
+   "max_price": 45.8,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 256,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/044f2a2afda542c68162110525721908~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "腾势",
+   "series": "腾势Z9 DM",
+   "series_id": 24693,
+   "min_price": 33.48,
+   "max_price": 41.48,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 230,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/d8c67469f3be45288aba0defe4dfdb0a~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "智己汽车",
+   "series": "智己L7",
+   "series_id": 4870,
+   "min_price": 29.19,
+   "max_price": 29.19,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 161,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/8edb77cb2b3049aab144e1e1b94869ed~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "腾势",
+   "series": "腾势Z9 EV",
+   "series_id": 24692,
+   "min_price": 35.48,
+   "max_price": 38.48,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 12,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/45dba5e7182047c6b7d76a29a875b0bb~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "蔚来",
+   "series": "蔚来ET9",
+   "series_id": 9707,
+   "min_price": 76.8,
+   "max_price": 81.8,
+   "levels": [
+    "大型车"
+   ],
+   "energies": [],
+   "count": 1270,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/85aac8869974493389b233359e0cdec0~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 5
+  },
+  {
+   "brand": "仰望",
+   "series": "仰望U7 EV",
+   "series_id": 9324,
+   "min_price": 65.8,
+   "max_price": 88.8,
+   "levels": [
+    "大型车"
+   ],
+   "energies": [],
+   "count": 1095,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/fcbf4c2c6b6d4c8781f90e2b8249e32c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 5
+  },
+  {
+   "brand": "仰望",
+   "series": "仰望U7 PHEV",
+   "series_id": 25095,
+   "min_price": 65.8,
+   "max_price": 73.8,
+   "levels": [
+    "大型车"
+   ],
+   "energies": [],
+   "count": 727,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/f023f71da94e410592a1275069eed92b~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 5
+  },
+  {
+   "brand": "零跑汽车",
+   "series": "零跑A10",
+   "series_id": 9267,
+   "min_price": 6.58,
+   "max_price": 9.28,
+   "levels": [
+    "小型SUV"
+   ],
+   "energies": [],
+   "count": 171606,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/523751e3d9eb41bdb975352f8cbec43b~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 10
+  },
+  {
+   "brand": "广汽传祺",
+   "series": "传祺GS3",
+   "series_id": 1621,
+   "min_price": 5.98,
+   "max_price": 7.98,
+   "levels": [
+    "小型SUV"
+   ],
+   "energies": [],
+   "count": 48068,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/6fbce6a5eb654901a4a685072d0186b6~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 10
+  },
+  {
+   "brand": "长安",
+   "series": "长安CS35 PLUS",
+   "series_id": 3052,
+   "min_price": 6.99,
+   "max_price": 8.19,
+   "levels": [
+    "小型SUV"
+   ],
+   "energies": [],
+   "count": 1564,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/7291934f8c98484884e1d62e9b354c05~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 10
+  },
+  {
+   "brand": "吉利几何",
+   "series": "吉利几何E萤火虫",
+   "series_id": 5817,
+   "min_price": 5.98,
+   "max_price": 8.28,
+   "levels": [
+    "小型SUV"
+   ],
+   "energies": [],
+   "count": 218,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/ab171bed6a464941a57445172e7bf752~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 10
+  },
+  {
+   "brand": "长安启源",
+   "series": "长安启源Q05",
+   "series_id": 25634,
+   "min_price": 6.99,
+   "max_price": 10.99,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 151279,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/d165339b96b94c7bb9f77369d17afdc1~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "长安",
+   "series": "长安CS75 PLUS",
+   "series_id": 3196,
+   "min_price": 9.19,
+   "max_price": 13.59,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 123413,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/9c588cfcdf8048d0a0cf1736baeccc39~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "深蓝汽车",
+   "series": "深蓝S05",
+   "series_id": 10213,
+   "min_price": 11.09,
+   "max_price": 14.29,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 119693,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/adc3a01f056d459687635bc4f4896094~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "埃安",
+   "series": "AION i60",
+   "series_id": 25643,
+   "min_price": 9.78,
+   "max_price": 14.28,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 105483,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b7d578cfd3f6463995e8e796bd800472~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "长安",
+   "series": "长安X5 PLUS",
+   "series_id": 9683,
+   "min_price": 5.99,
+   "max_price": 8.39,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 75512,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/cd244d8b1ce74e41adac4d863c8e6350~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "零跑汽车",
+   "series": "零跑B10",
+   "series_id": 9268,
+   "min_price": 9.28,
+   "max_price": 12.58,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 72076,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/3123790bf7354649a0e0e82e654a030c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "方程豹",
+   "series": "钛3",
+   "series_id": 9249,
+   "min_price": 14.38,
+   "max_price": 16.98,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 55765,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b346019c287c4d91993940c214b5e212~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "长安",
+   "series": "长安CS55 PLUS",
+   "series_id": 4223,
+   "min_price": 7.89,
+   "max_price": 11.79,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 44144,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/f7e8293a72f146f6beda509020985d4c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "小鹏汽车",
+   "series": "小鹏MONA L03",
+   "series_id": 25225,
+   "min_price": 12.38,
+   "max_price": 15.68,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 39857,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/4d1596c3341d4e42a28d1c677e741cfd~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "埃安",
+   "series": "AION Y",
+   "series_id": 4814,
+   "min_price": 7.98,
+   "max_price": 10.38,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 38793,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/d382087dc4bd467f8951919c0b5f8334~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "长安",
+   "series": "长安UNI-Z PHEV",
+   "series_id": 9651,
+   "min_price": 9.89,
+   "max_price": 11.89,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 33566,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/75826447e3d64b02a31b4e6777bfb54f~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "埃安",
+   "series": "AION N60",
+   "series_id": 25878,
+   "min_price": 9.98,
+   "max_price": 11.98,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 23099,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/55a97dec2d964271b7c26799ae213896~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "MG",
+   "series": "MG 4X",
+   "series_id": 26013,
+   "min_price": 9.28,
+   "max_price": 10.98,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 18555,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/f3c039e2a9414e8e879dec8882c7b725~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "东风风神",
+   "series": "东风风神L8 PHEV",
+   "series_id": 25535,
+   "min_price": 13.89,
+   "max_price": 16.99,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 18155,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/278ea74d0b8640908d46caae93891f21~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "埃安",
+   "series": "AION V",
+   "series_id": 4426,
+   "min_price": 10.18,
+   "max_price": 13.38,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 17306,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/b329963f143c4b57b1e7ad2c3f907db6~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "东风风神",
+   "series": "风神L7 PHEV",
+   "series_id": 8989,
+   "min_price": 8.99,
+   "max_price": 12.99,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 16649,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/810ea03ad55e4827938121276962fb85~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "广汽传祺",
+   "series": "传祺GS4",
+   "series_id": 616,
+   "min_price": 7.98,
+   "max_price": 9.78,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 13377,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/f03351f4a8b5496ba46a2b2dcd15b204~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "荣威",
+   "series": "荣威RX5",
+   "series_id": 1182,
+   "min_price": 6.99,
+   "max_price": 9.49,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 8221,
+   "image": "https://p9-dcd.byteimg.com/motor-mis-img/50e4ec0931df36a7ac8c841a023e5a60~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "东风风神",
+   "series": "东风风神L8Y",
+   "series_id": 26394,
+   "min_price": 9.79,
+   "max_price": 11.69,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 6726,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/67f6e347014b44a48af29e8cef50747d~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "东风风神",
+   "series": "风神L7 EV",
+   "series_id": 20136,
+   "min_price": 9.49,
+   "max_price": 17.39,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 6639,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/0b484ef5f4a340deb617fa9d1cc9a640~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "长安",
+   "series": "长安CS75",
+   "series_id": 1462,
+   "min_price": 8.59,
+   "max_price": 10.69,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 4133,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/1148f46e91404a85b8f26369de890e0e~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "东风风神",
+   "series": "皓瀚",
+   "series_id": 8788,
+   "min_price": 7.99,
+   "max_price": 12.98,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 3042,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/45dc04ea2b1642899af6f746c9b1a781~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "东风风神",
+   "series": "皓极",
+   "series_id": 5557,
+   "min_price": 11.99,
+   "max_price": 14.69,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 1360,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/ee29584a0d5a40938e8dbbefc9f3c73f~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "长安",
+   "series": "长安X7 PLUS",
+   "series_id": 9684,
+   "min_price": 7.79,
+   "max_price": 10.49,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 1262,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/399becc2e25a4244bf8823ca3fe64f57~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "长安",
+   "series": "长安UNI-T",
+   "series_id": 4353,
+   "min_price": 9.99,
+   "max_price": 12.99,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 194,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/89c273a4e48e40c383a643465710a393~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "广汽传祺",
+   "series": "影酷",
+   "series_id": 5468,
+   "min_price": 11.18,
+   "max_price": 13.98,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 18,
+   "image": "https://p9-dcd.byteimg.com/motor-mis-img/fb916563d977a0dcf0ca3a200e4eda73~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "MG",
+   "series": "MG ES5",
+   "series_id": 20135,
+   "min_price": 10.98,
+   "max_price": 17.69,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 736,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/55fa728d5fb94bd395db6a5bbf6241d6~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "荣威",
+   "series": "荣威D5X DMH",
+   "series_id": 9347,
+   "min_price": 9.98,
+   "max_price": 11.68,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 473,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/5f76e3a9f0684a529d8a128efb9bb365~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "零跑汽车",
+   "series": "零跑C10",
+   "series_id": 9307,
+   "min_price": 11.88,
+   "max_price": 14.13,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 120273,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/6a6dd33443234708a7f267023028f2ab~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "零跑汽车",
+   "series": "零跑C11",
+   "series_id": 4731,
+   "min_price": 14.23,
+   "max_price": 15.98,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 65923,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/6908f1e5a1854aa4b74d75c2882e042b~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "深蓝汽车",
+   "series": "深蓝S07",
+   "series_id": 6027,
+   "min_price": 14.79,
+   "max_price": 16.99,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 42940,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/cf7c0306cbcc4bf59fb91444b20bf80a~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "长安启源",
+   "series": "长安启源Q07",
+   "series_id": 25132,
+   "min_price": 10.98,
+   "max_price": 15.98,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 40584,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/87c054538e194f6db37b5ebb79fbe02d~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "方程豹",
+   "series": "豹5",
+   "series_id": 8884,
+   "min_price": 23.98,
+   "max_price": 32.98,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 33000,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/1356860513aa4e399f991f26aef1ae6e~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "ARCFOX极狐",
+   "series": "极狐 阿尔法T5",
+   "series_id": 6363,
+   "min_price": 10.48,
+   "max_price": 14.78,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 28402,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/edf42ae3ba794dd7af1f220f80edfc80~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "阿维塔",
+   "series": "阿维塔 07",
+   "series_id": 10033,
+   "min_price": 21.99,
+   "max_price": 28.99,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 27152,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/8b7d620a07494ec4a54bbd467b1aa2da~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "岚图",
+   "series": "岚图知音",
+   "series_id": 10177,
+   "min_price": 19.69,
+   "max_price": 24.29,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 23344,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/7b6d69201bba4b599a67688aef8b4e87~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "小鹏汽车",
+   "series": "小鹏G6",
+   "series_id": 8895,
+   "min_price": 17.68,
+   "max_price": 19.88,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 20461,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/2bf01fc3dadb42deb7d1d761542df1fa~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "小鹏汽车",
+   "series": "小鹏G7",
+   "series_id": 6391,
+   "min_price": 19.58,
+   "max_price": 22.58,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 18063,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/40ed5c2834e54b0d8b30c3245c1a4bbd~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "蔚来",
+   "series": "蔚来ES6",
+   "series_id": 2843,
+   "min_price": 33.8,
+   "max_price": 35,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 17369,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/feffe1ceb54d462ab4c050ad15104810~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "长安启源",
+   "series": "长安启源Q06",
+   "series_id": 26051,
+   "min_price": 13.59,
+   "max_price": 16.59,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 12829,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/e219211a894d4f0397d281787d5ea979~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "AITO问界",
+   "series": "问界M5",
+   "series_id": 5343,
+   "min_price": 22.98,
+   "max_price": 24.98,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 8103,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/284dc9ac306147368522b76dda294d23~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "蔚来",
+   "series": "蔚来EC6",
+   "series_id": 4357,
+   "min_price": 35.8,
+   "max_price": 37.3,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 6354,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/0508c831a5904904936f5f59bbece8c1~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "北京汽车",
+   "series": "北京X7",
+   "series_id": 4422,
+   "min_price": 9.49,
+   "max_price": 13.19,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 3341,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/0cc7f4003cd843a2b32dbdcfa50c6ba6~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "魏牌",
+   "series": "摩卡PHEV",
+   "series_id": 4867,
+   "min_price": 18.58,
+   "max_price": 18.58,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 482,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/9d32431637e74d9ba2c02f721b313e39~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "腾势",
+   "series": "腾势N7",
+   "series_id": 6360,
+   "min_price": 25.98,
+   "max_price": 28.98,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 466,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/64c39c89935142829cfe0ca295dc9538~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "长安",
+   "series": "长安UNI-K",
+   "series_id": 4783,
+   "min_price": 12.99,
+   "max_price": 15.99,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 441,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/458c4ef6b652476e8519de66e0912a74~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "埃安",
+   "series": "AION LX",
+   "series_id": 3503,
+   "min_price": 23.66,
+   "max_price": 41.96,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 9,
+   "image": "https://p9-dcd.byteimg.com/motor-mis-img/dbf23140365cfdd6d48480c3fd5bbe46~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "长安",
+   "series": "长安UNI-K 智电iDD",
+   "series_id": 5216,
+   "min_price": 17.29,
+   "max_price": 20.09,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 16,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/f7960d1c00c644449d528cf7b5d922ec~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "小米汽车",
+   "series": "小米YU7",
+   "series_id": 20041,
+   "min_price": 23.35,
+   "max_price": 38.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 223092,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/9596e323a5104326bbbd0e96c1174391~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "方程豹",
+   "series": "钛7 PHEV",
+   "series_id": 25559,
+   "min_price": 17.98,
+   "max_price": 22.58,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 193325,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/3bb475c050b541e494e0fc3c10da4d40~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "理想汽车",
+   "series": "理想i6",
+   "series_id": 25557,
+   "min_price": 24.98,
+   "max_price": 26.98,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 184965,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/a71bfb12f8ab4371b2213a9f9d087a6f~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "AITO问界",
+   "series": "问界M7",
+   "series_id": 5820,
+   "min_price": 27.98,
+   "max_price": 38.98,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 134649,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/f0139587d2084e03a6a9ab6e8db0fcf7~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "理想汽车",
+   "series": "理想L6",
+   "series_id": 5845,
+   "min_price": 24.98,
+   "max_price": 24.98,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 84650,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/65ae4e31c8264255845433f60c19b424~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "AITO问界",
+   "series": "问界M6",
+   "series_id": 25953,
+   "min_price": 22.98,
+   "max_price": 29.98,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 64777,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/d6ca25b41e944bbfbff775cb6b7bd6a7~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "零跑汽车",
+   "series": "零跑C16",
+   "series_id": 10125,
+   "min_price": 14.38,
+   "max_price": 17.38,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 60798,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c0370ebae92a46a6bd8f19564c090f03~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "方程豹",
+   "series": "钛7 EV",
+   "series_id": 25994,
+   "min_price": 19.98,
+   "max_price": 23.48,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 54195,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/23d71782bceb420abb9e385b829ae904~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "智己汽车",
+   "series": "智己LS6",
+   "series_id": 9118,
+   "min_price": 18.99,
+   "max_price": 25.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 46393,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/4dda84ada8c540bc86aa3324ecc3aa88~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "理想汽车",
+   "series": "理想L8",
+   "series_id": 6095,
+   "min_price": 36.98,
+   "max_price": 42.98,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 32786,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/0c601ce68ac14d28b32c1060a1a5be02~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "理想汽车",
+   "series": "理想i8",
+   "series_id": 10178,
+   "min_price": 30.98,
+   "max_price": 33.98,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 23536,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/bd586b34b6c34a4e9b8db8fa1f061fe5~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "广汽传祺",
+   "series": "传祺GS8",
+   "series_id": 617,
+   "min_price": 13.48,
+   "max_price": 18.08,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 22413,
+   "image": "https://p3-dcd.byteimg.com/motor-mis-img/bef1e4e3b0a6fa8de3a3887dcaaad449~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "小米汽车",
+   "series": "小米澎程N70",
+   "series_id": 26377,
+   "min_price": 20.99,
+   "max_price": 23.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 21692,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/73c7498c2d8a4bfa8a7dacca64d61bf3~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "岚图",
+   "series": "岚图FREE",
+   "series_id": 4760,
+   "min_price": 20.89,
+   "max_price": 27.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 19996,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/131c546b47344d22a7cbc915b7186838~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "广汽传祺",
+   "series": "传祺向往S7",
+   "series_id": 25071,
+   "min_price": 14.98,
+   "max_price": 19.98,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 16841,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/4b04bfd2e372400ab767b3d7b1d38b43~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "ARCFOX极狐",
+   "series": "极狐 阿尔法T7",
+   "series_id": 26313,
+   "min_price": 13.28,
+   "max_price": 16.88,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 10469,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/82e931711a134d0587d67e65a821be8a~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "智己汽车",
+   "series": "智己LS8",
+   "series_id": 25877,
+   "min_price": 23.98,
+   "max_price": 28.98,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 10067,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/5c0a1299823b4ab181ff7b118967328a~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "岚图",
+   "series": "岚图追光S",
+   "series_id": 26147,
+   "min_price": 22.99,
+   "max_price": 27.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 9382,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/f2de03efe65e44969a5b5e8656e82ef5~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "魏牌",
+   "series": "蓝山 PHEV",
+   "series_id": 6206,
+   "min_price": 28.98,
+   "max_price": 32.98,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 7270,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/9e5ea4dcb46248c3abb719d7e2885adf~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "方程豹",
+   "series": "豹8",
+   "series_id": 9246,
+   "min_price": 41.98,
+   "max_price": 42.78,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 6902,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/3d02ebd0c5fe4c4bb8b3ed5d9078a8f1~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "小鹏汽车",
+   "series": "小鹏G9",
+   "series_id": 5461,
+   "min_price": 24.88,
+   "max_price": 27.88,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 5530,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/bb5d5491c1bd40e0968d419316960c25~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "阿维塔",
+   "series": "阿维塔 07L",
+   "series_id": 26154,
+   "min_price": 21.59,
+   "max_price": 27.59,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 5329,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/9090185e18414544bee395229edc8e6a~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "小鹏汽车",
+   "series": "小鹏G9L",
+   "series_id": 26151,
+   "min_price": 23.18,
+   "max_price": 30.98,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 5088,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/f37fd7b72bf343fa99e895a51348f6f4~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "深蓝汽车",
+   "series": "深蓝G318",
+   "series_id": 9211,
+   "min_price": 18.59,
+   "max_price": 22.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 3884,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/59e7148ac67c4d1d94dfe8bf3ccd8765~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "广汽传祺",
+   "series": "传祺向往S9",
+   "series_id": 25288,
+   "min_price": 19.19,
+   "max_price": 22.19,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 2713,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/319c05782337493682f7edb872c7a673~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "阿维塔",
+   "series": "阿维塔 11",
+   "series_id": 5308,
+   "min_price": 27.99,
+   "max_price": 41.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 2136,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/417b54c9b14c4aa1af1ece114bf1f95b~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "智己汽车",
+   "series": "智己LS7",
+   "series_id": 4869,
+   "min_price": 32.99,
+   "max_price": 32.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 874,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/aff8de32f2fa496ab3e0b6b38f29b24a~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "长安启源",
+   "series": "长安启源E07",
+   "series_id": 9642,
+   "min_price": 21.99,
+   "max_price": 30.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 330,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/a0212634414e45f59deaa96ce4ee4977~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "广汽传祺",
+   "series": "传祺ES9 PHEV",
+   "series_id": 9187,
+   "min_price": 22.98,
+   "max_price": 26.98,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 244,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/da5b16db509a49dbb1531f0bb7f3708b~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "长安",
+   "series": "长安CS95",
+   "series_id": 1463,
+   "min_price": 17.59,
+   "max_price": 19.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 143,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c8c2f3936912439c9a470b5aaa1ee7e1~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "蔚来",
+   "series": "蔚来EC7",
+   "series_id": 6224,
+   "min_price": 45.8,
+   "max_price": 49,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 50,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/ad26c4ebfbf4468b95d6c324af506154~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "蔚来",
+   "series": "蔚来ES8",
+   "series_id": 1616,
+   "min_price": 38.28,
+   "max_price": 44.68,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 152114,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/3ee6d8e17f414ad9b5a4546607ec9877~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "AITO问界",
+   "series": "问界M9",
+   "series_id": 6325,
+   "min_price": 47.98,
+   "max_price": 65.98,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 82597,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/06badbbc5cfd4dbdbd39ae9e86c2b739~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "AITO问界",
+   "series": "问界M8",
+   "series_id": 24850,
+   "min_price": 35.98,
+   "max_price": 45.98,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 70977,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/5dd7baa13f2349d6adbab30c5f58e168~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "零跑汽车",
+   "series": "零跑D19",
+   "series_id": 25718,
+   "min_price": 21.83,
+   "max_price": 26.83,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 43049,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/b7d3f3cd70ff46e4844a888bdd8220fa~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "腾势",
+   "series": "腾势N8L DM",
+   "series_id": 25549,
+   "min_price": 29.98,
+   "max_price": 34.98,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 40020,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/14e45f2711a7473a83e602c577d255f9~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "蔚来",
+   "series": "蔚来ES9",
+   "series_id": 25904,
+   "min_price": 49.8,
+   "max_price": 62.8,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 38884,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/2160db5d5c2644c9af3d6363103c8d8e~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "小鹏汽车",
+   "series": "小鹏GX",
+   "series_id": 25621,
+   "min_price": 26.98,
+   "max_price": 34.98,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 31811,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/4907a881b657425e806c83f23b805a33~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "理想汽车",
+   "series": "理想L9",
+   "series_id": 5227,
+   "min_price": 45.98,
+   "max_price": 50.98,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 28204,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/61f3326ce80a4d7a82d5f1e0a37be281~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "小米汽车",
+   "series": "小米澎程N90",
+   "series_id": 25339,
+   "min_price": 26.99,
+   "max_price": 29.99,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 17884,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/e46a5ced462844ef9ef3fdc614cb2e28~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "智己汽车",
+   "series": "智己LS9",
+   "series_id": 25607,
+   "min_price": 29.98,
+   "max_price": 34.98,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 16241,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/732e60071ef44797aa48e3f521a3ece3~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "岚图",
+   "series": "岚图泰山 PHEV",
+   "series_id": 25619,
+   "min_price": 37.99,
+   "max_price": 50.99,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 12815,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/5f56f8901e384ee0912c7e927cc0e4b7~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "腾势",
+   "series": "腾势N9 DM",
+   "series_id": 24726,
+   "min_price": 38.98,
+   "max_price": 46.98,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 12750,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/7b237ade2a044811869b28423c2d0f67~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "岚图",
+   "series": "岚图泰山X8 PHEV",
+   "series_id": 25883,
+   "min_price": 29.29,
+   "max_price": 35.99,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 11335,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/5079e3c2f91344c28285177b214ea033~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "理想汽车",
+   "series": "理想i9",
+   "series_id": 24592,
+   "min_price": 36.98,
+   "max_price": 36.98,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 7666,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/0f9aafb611384541a1e598e0ea0dda6d~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "深蓝汽车",
+   "series": "深蓝S09",
+   "series_id": 25136,
+   "min_price": 21.69,
+   "max_price": 29.99,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 4168,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/3ce8f40eea7644cdb35eb3fb3f1d6780~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "享界",
+   "series": "享界G9",
+   "series_id": 25983,
+   "min_price": 42.98,
+   "max_price": 54.98,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 2543,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/2950685dfab94dcfae87f02e0a6d4710~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "仰望",
+   "series": "仰望U8L",
+   "series_id": 25717,
+   "min_price": 130,
+   "max_price": 145.8,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 2365,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/02d413ba4bc34a28afe9350a7a6995a1~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "腾势",
+   "series": "腾势N8L EV",
+   "series_id": 26392,
+   "min_price": 29.98,
+   "max_price": 32.98,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 2189,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/31e1e3f6f5c54db19433a31c5bdedf64~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "岚图",
+   "series": "岚图泰山X8 EV",
+   "series_id": 26088,
+   "min_price": 33.99,
+   "max_price": 37.99,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 1556,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/e2d2da441f874ec1b9ffa9a03ef65a1d~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "仰望",
+   "series": "仰望U8",
+   "series_id": 6235,
+   "min_price": 100.8,
+   "max_price": 100.8,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 890,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/cea5c78ae0a2427f860ca06250d8c8ef~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "广汽传祺",
+   "series": "传祺M6",
+   "series_id": 2832,
+   "min_price": 9.68,
+   "max_price": 11.78,
+   "levels": [
+    "中型MPV"
+   ],
+   "energies": [],
+   "count": 20135,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/17ea92c15a414d4b9e54e18d6e01db23~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 21
+  },
+  {
+   "brand": "广汽传祺",
+   "series": "传祺E8 PHEV",
+   "series_id": 9184,
+   "min_price": 18.78,
+   "max_price": 21.78,
+   "levels": [
+    "中大型MPV"
+   ],
+   "energies": [],
+   "count": 22153,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/fefe8358154f45349d6dd4827928a8d6~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 22
+  },
+  {
+   "brand": "理想汽车",
+   "series": "理想MEGA",
+   "series_id": 6067,
+   "min_price": 50.98,
+   "max_price": 50.98,
+   "levels": [
+    "大型MPV"
+   ],
+   "energies": [],
+   "count": 10725,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/d308378aa85b48b7a3db49bf5ecce1d0~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 23
+  },
+  {
+   "brand": "岚图",
+   "series": "岚图梦想家 PHEV",
+   "series_id": 5924,
+   "min_price": 25.89,
+   "max_price": 70.99,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 60286,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/79f2a6d1160e4246aecb4b6987e3e168~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "腾势",
+   "series": "腾势D9 DM",
+   "series_id": 5843,
+   "min_price": 30.98,
+   "max_price": 60.06,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 50742,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/a8bc20def6f04e0194fa0adc34df430b~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "广汽传祺",
+   "series": "传祺M8",
+   "series_id": 1794,
+   "min_price": 18.18,
+   "max_price": 23.18,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 49920,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/d98ba6ea12114ffd9a0043e58579784a~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "小鹏汽车",
+   "series": "小鹏X9",
+   "series_id": 6294,
+   "min_price": 30.98,
+   "max_price": 36.98,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 23556,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/7236bcb43a8e4434ab243e8d98ca165f~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "腾势",
+   "series": "腾势D9 EV",
+   "series_id": 5842,
+   "min_price": 31.98,
+   "max_price": 46.98,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 11326,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/630c66f7b21a46f0bdae2a34d1e55bab~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "岚图",
+   "series": "岚图梦想家 EV",
+   "series_id": 5416,
+   "min_price": 28.89,
+   "max_price": 52.99,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 7047,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/02f9cd3ba93a4317821568e954b80d1b~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "零跑汽车",
+   "series": "零跑D99",
+   "series_id": 25889,
+   "min_price": 24.98,
+   "max_price": 31.98,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 6660,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/82c842d2c5fd484c85bb8b685b4c9bf4~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "ARCFOX极狐",
+   "series": "极狐 问道V9",
+   "series_id": 25830,
+   "min_price": 19.48,
+   "max_price": 24.98,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 3388,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/de027ce76a6942aebab8ef8c0b120ede~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "广汽传祺",
+   "series": "传祺E9 PHEV",
+   "series_id": 6087,
+   "min_price": 23.98,
+   "max_price": 35.98,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 1010,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c5d2d86a507f4721af7f582a6c661243~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "荣威",
+   "series": "荣威iMAX8 DMH",
+   "series_id": 10132,
+   "min_price": 18.99,
+   "max_price": 20.99,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 868,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/dde3f225c08f44219117e37397eb8421~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "广汽传祺",
+   "series": "传祺向往M8",
+   "series_id": 24787,
+   "min_price": 23.69,
+   "max_price": 37.94,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 516,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/714486ba47484b529ce61d1017026007~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "魏牌",
+   "series": "高山",
+   "series_id": 26627,
+   "min_price": 25.98,
+   "max_price": 27.98,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 364,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/3cae8473675446d7b0a170d3cf18b428~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "荣威",
+   "series": "荣威iMAX8 EV",
+   "series_id": 5818,
+   "min_price": 25.98,
+   "max_price": 35.98,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 297,
+   "image": "https://p3-dcd.byteimg.com/motor-mis-img/9939c7a9f9fe0f62a15eb3c074b52123~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "荣威",
+   "series": "荣威iMAX8",
+   "series_id": 4535,
+   "min_price": 16.58,
+   "max_price": 23.58,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 229,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/6db94c2ed63e49d6a42eba931d90c2c0~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  }
+ ]
+}
