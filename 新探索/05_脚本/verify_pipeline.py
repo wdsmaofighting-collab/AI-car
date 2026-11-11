@@ -39,8 +39,17 @@ def main():
         errs.append("素材库引用了不存在的图 %d 个: %s" % (len(miss), [r["file"] for r in miss[:3]]))
 
     # 2 命名语义（车名与图名对得上）
-    bad = [r for r in lib if r["file"] in disk and norm(r["display_name"]) not in norm(r["file"])
-           and norm(r["file"]) not in norm(r["display_name"])]
+    # 用 plate_text 校验：它才是下车时文件名的来源；display_name 用的是懂车帝车系名，
+    # 会重复/省略品牌词（广汽传祺GS3 ← 广汽传祺_传祺GS3），拿它比对会误报
+    def car_keys(r):
+        # plate_text 是下车文件名来源；display_name 是清单展示名。任一能对上即算一致
+        return [k for k in (norm(r.get("plate_text") or ""), norm(r["display_name"])) if k]
+
+    def matched(r):
+        k = norm(r["file"])
+        return any(c in k or k in c for c in car_keys(r))
+
+    bad = [r for r in lib if r["file"] in disk and not matched(r)]
     if bad:
         errs.append("车名与图名不符 %d 条: %s" % (len(bad),
                                                  ["%s->%s" % (r["display_name"], r["file"]) for r in bad[:3]]))
