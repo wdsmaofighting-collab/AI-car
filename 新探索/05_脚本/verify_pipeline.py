@@ -43,7 +43,13 @@ def main():
     # 会重复/省略品牌词（广汽传祺GS3 ← 广汽传祺_传祺GS3），拿它比对会误报
     def car_keys(r):
         # plate_text 是下车文件名来源；display_name 是清单展示名。任一能对上即算一致
-        return [k for k in (norm(r.get("plate_text") or ""), norm(r["display_name"])) if k]
+        ks = [k for k in (norm(r.get("plate_text") or ""), norm(r["display_name"])) if k]
+        # 文件名按「品牌_车系」拼（长安启源_长安Lumin），展示名做过品牌重叠去重
+        # （长安启源Lumin），两者互不包含，所以原始拼接也要作为一个口径
+        raw = norm((r.get("brand") or "") + (r.get("series") or ""))
+        if raw:
+            ks.append(raw)
+        return ks
 
     def matched(r):
         k = norm(r["file"])

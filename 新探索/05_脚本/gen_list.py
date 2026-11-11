@@ -205,6 +205,9 @@ def bare(c):
     if not m:
         return c
     s = re.sub(r"[^\u4e00-\u9fa5A-Za-z0-9 ]", "", c[len(m.group(0)):]).strip()
+    # 品牌就是车型代号的一部分（坦克400 / 领克09），剥掉只剩「400」「09」没法读
+    if s and re.fullmatch(r"\d+", s):
+        return c
     return s or c
 
 

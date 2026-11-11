@@ -63,11 +63,21 @@ NAME_FIX = {
 
 
 def merge_overlap(brand, series):
-    """品牌尾与车系头重叠时去重：奇瑞风云 + 风云T7 -> 奇瑞风云T7（只处理 ≥2 字重叠，防误删单字）"""
-    for k in range(min(len(brand), len(series)), 1, -1):
-        if brand[-k:] == series[:k]:
-            return brand + series[k:]
-    return brand + series
+    """品牌尾与车系头重叠时去重：奇瑞风云 + 风云T7 -> 奇瑞风云T7
+
+    懂车帝品牌名常带「汽车/新能源」后缀（小鹏汽车、深蓝汽车、理想汽车），
+    直接拼接会得到「小鹏汽车小鹏P7」这种把牌子说两遍的展示名，标题里也跟着重复。
+    车系名本身已含品牌核心词时直接用，否则先去后缀再把重叠段合并。
+    """
+    b = brand.replace("汽车", "").replace("新能源", "")
+    s = series
+    if s.startswith(b) or s.startswith(brand):
+        return s
+    # 车系头与品牌任意段重叠（长安启源+长安Lumin、ARCFOX极狐+极狐 贝塔S3）就去掉重叠段
+    for k in range(min(len(b), len(s)), 1, -1):
+        if s[:k] in b:
+            return b + s[k:]
+    return b + s
 
 
 # 已交付版本（git 恢复）是命名与映射的权威口径，重跑不得覆盖；其次是上一次合并结果
@@ -96,11 +106,15 @@ for row in rows:
     brand = row.get("brand", "")
     series = row.get("series", "")
     plate = (row.get("plate_text") or "").strip()
-    dn = NAME_FIX.get((brand, series)) or (pv.get("display_name") or "").strip() or None
+    dn = NAME_FIX.get((brand, series)) or None
+    # 不再沿用旧版 display_name：历史数据里有「极狐极狐」「传祺传祺」这类品牌重复，
+    # 也有「小鹏汽车小鹏P7」这种后缀污染，一律按当前规则重算
     if not dn and plate:
-        tail = plate[len(brand):] if plate.startswith(brand) else None
-        # 车牌比车系名多出信息（瑞虎8 -> 瑞虎8PRO）时才直接用，纯拼接则走去重
-        if tail is not None and tail != series:
+        # 车系名常带空格（「极狐 贝塔S3」「传祺E8 PHEV」），比对前两边都要去空格，
+        # 否则会把历史错误车牌文案当成"车牌比车系多信息"而沿用
+        tail = plate[len(brand):].replace(" ", "") if plate.startswith(brand) else None
+        series_ns = series.replace(" ", "")
+        if tail is not None and tail != series_ns:
             dn = plate
     if not dn:
         dn = merge_overlap(brand, series)

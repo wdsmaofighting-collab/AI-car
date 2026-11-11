@@ -33,8 +33,19 @@ def main():
     rows = list(csv.DictReader(open(LIB, encoding="utf-8-sig", newline="")))
     fields = list(rows[0].keys())
     fixed, ok, amb, none = 0, 0, 0, 0
+    # 人工钉死：车系名互为前缀时会被对方抢图（小鹏P7+ 抢小鹏P7）
+    PIN = {("小鹏汽车", "小鹏P7"): "小鹏_小鹏P7_45.png"}
     for r in rows:
         car = r["display_name"]
+        pin = PIN.get((r.get("brand", ""), r.get("series", "")))
+        if pin and os.path.exists(os.path.join(IMG, pin)):
+            if r["file"] != pin:
+                print("按钉死表纠正:", car, r["file"], "->", pin)
+                r["file"] = pin
+                fixed += 1
+            else:
+                ok += 1
+            continue
         # plate_text 是图上真正烘的字、也是下车时文件名的来源，比 display_name 更准
         # （display_name 用的是懂车帝车系名，会丢掉 DMH/PLUS/GT 这类后缀）
         keys = [norm(r.get("plate_text") or ""), norm(car)]
