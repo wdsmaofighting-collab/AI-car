@@ -68,7 +68,13 @@ def main():
         for lr in csv.DictReader(open(LIB, encoding="utf-8-sig", newline="")):
             lib_file[lr["display_name"]] = lr["file"]
 
+    seen_ah = set()
     for r in m:
+        # 同一 ah_id 会被多个车系（DM/EV 共用页）各命中一次，只处理一次，
+        # 否则同一档位行会被重复追加，总表行数虚高
+        if r["ah_id"] in seen_ah:
+            continue
+        seen_ah.add(r["ah_id"])
         p = os.path.join(TRIM_DIR, "ah_trims_%s.csv" % r["ah_id"])
         if not os.path.exists(p):
             continue
@@ -90,7 +96,9 @@ def main():
                 dropped += 1
                 continue
             row["ah_id"] = r["ah_id"]
-            row["file"] = lib_file.get(r["display_name"]) or r["file"]
+            # 图必须跟着 target（按能源拆出来的那条车系），不能跟着当前 map 行：
+            # DM/EV 共用一个参数页时，用 r["display_name"] 会让 EV 的档位挂上 PHEV 的图
+            row["file"] = lib_file.get(target) or lib_file.get(r["display_name"]) or r["file"]
             row["shared"] = "Y" if len(group) > 1 else ""
             for k in row:
                 if k not in cols and k:
