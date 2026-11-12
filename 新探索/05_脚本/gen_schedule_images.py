@@ -6,6 +6,8 @@ import csv
 import re
 import importlib.util
 
+from PIL import Image, ImageDraw, ImageFont
+
 BASE = r"D:\work\副业\ai_-car\新探索"
 SC = os.path.join(BASE, "05_脚本")
 SCHED = os.path.join(BASE, "02_参数库", "排期台账_本周.csv")
@@ -22,6 +24,20 @@ m.load()
 
 BANDS = [("10万内", 0, 10), ("10至15万", 10, 15), ("15至20万", 15, 20),
          ("20至30万", 20, 30), ("30万以上", 30, 99)]
+
+# ---- 水印：每张成品图右下角固定「AI评车」，位置压在视频号底部 UI 遮挡线(1640)之上 ----
+WM_FONT = r"C:\Windows\Fonts\msyh.ttc"
+WM_TXT = "AI评车"
+WM_Y = 1580
+
+
+def stamp(im, size=28, alpha=128, dx=44, color=(45, 45, 45)):
+    lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    f = ImageFont.truetype(WM_FONT, size)
+    tw = d.textlength(WM_TXT, font=f)
+    d.text((im.size[0] - dx - int(tw), WM_Y), WM_TXT, font=f, fill=color + (alpha,))
+    return Image.alpha_composite(im.convert("RGBA"), lay).convert("RGB")
 
 
 def car_len(r):
@@ -200,7 +216,7 @@ def draw_pair(rec, mode):
     name = "%s_%s_%s_%svs%s.png" % (rec["日期"][5:], rec["时点"].replace(":", ""),
                                     mode, rec["车A"], rec["车B"])
     path = os.path.join(OUTDIR, name)
-    im.save(path)
+    stamp(im).save(path)
     return path, len(items), wa, wb, tie
 
 
@@ -273,8 +289,130 @@ def draw_D(rec):
     name = "%s_%s_D_%s_%s.png" % (rec["日期"][5:], rec["时点"].replace(":", ""),
                                   band_name, metric)
     path = os.path.join(OUTDIR, name)
-    im.save(path)
+    stamp(im).save(path)
     return path, len(top), -1, -1, 0
+
+
+def e_power(r):
+    """三车表用：燃油车拼排量+马力，纯电车读「电动机(Ps)」——原 power_str 对电车返回空"""
+    h = (r.get("最大马力(Ps)") or r.get("系统综合马力(Ps)") or "").strip()
+    if h and h != "-":
+        return m.power_str(r)
+    ev = (r.get("电动机(Ps)") or "").strip()
+    if ev and ev != "-":
+        return "%s马力" % ev
+    return ""
+
+
+def e_power_score(r):
+    return m.hp(r) or m.num(r.get("电动机(Ps)"))
+
+
+E_SPEC = [
+    ("车身尺寸", m.dims_str, car_len, "max"),
+    ("轴距", lambda r: (r.get("轴距(mm)") or "") + "mm", lambda r: m.num(r.get("轴距(mm)")), "max"),
+    ("动力", e_power, e_power_score, "max"),
+    ("续航/油耗", lambda r: m.ev_range(r) or m.fuel(r), None, None),
+    ("后备厢", m.boot, lambda r: m.num(r.get("后备厢容积(L)")), "max"),
+    ("中控屏", m.screen, lambda r: m.num(r.get("中控屏幕尺寸")), "max"),
+]
+
+
+def trio_pick(cars):
+    """三台车各取最靠近「起价中位数」的那一档，保证图上价格真的在同一档"""
+    lows = []
+    for c in cars:
+        ps = [m.num(x.get("price")) for x in m.trims(c)]
+        ps = [p for p in ps if p]
+        if not ps:
+            raise SystemExit("无可用档位：%s" % c)
+        lows.append(min(ps))
+    anchor = sorted(lows)[1]
+    out = []
+    for c in cars:
+        best, bg = None, 1e9
+        for x in m.trims(c):
+            p = m.num(x.get("price"))
+            if not p:
+                continue
+            g = abs(p - anchor)
+            if g < bg:
+                best, bg = x, g
+        out.append(best)
+    return out, anchor
+
+
+def draw_E(rec):
+    cars = [rec["车A"], rec["车B"], rec["车C"]]
+    trims, anchor = trio_pick(cars)
+    trio = [item_of(c, t) for c, t in zip(cars, trims)]
+
+    im, d = m.new_canvas()
+    yh = m.head(d, "", rec["标题"], "三台同价 %g 万档，摆一起只比参数" % round(anchor, 2))
+    cta = (rec.get("配音") or "").strip() or "三选一 你买哪台"
+    m.cta_top(d, yh + 12, cta)
+
+    xs = [350, 588, 836]
+    if m.PANEL_FILL:
+        # 三车挤在一起，不切三块面板，垫一条通栏底带
+        d.rounded_rectangle((24, 318, 1056, 660), radius=26, fill=m._rgb(m.PANEL_FILL))
+    for item, x in zip(trio, xs):
+        p = os.path.join(m.IMGS, item.get("file") or "")
+        if os.path.exists(p):
+            car = Image.open(p).convert("RGBA")
+            car.thumbnail((238, 182), Image.LANCZOS)
+            im.paste(car, (int(x - car.width / 2), int(344 + (182 - car.height) / 2)), car)
+        m.ctext(d, x, 534, item["name"], m.fit(d, item["name"], 236, 26), m.INK)
+        m.ctext2(d, x, 574, item["cfg"], 238, 14)
+        m.ctext(d, x, 622, item["price"], m.font(28), m.GOLD)
+
+    d.line([(100, 672), (960, 672)], fill=m.LINE, width=2)
+    m.ctext(d, m.W / 2, 686, "红色加粗 = 该项占优", m.font(19, False), m.SUB)
+
+    rows = []
+    for label, fn, score, mode in E_SPEC:
+        rows.append((label, [fn(t["raw"]) for t in trio],
+                     [score(t["raw"]) if score else None for t in trio], mode))
+    rows = [r for r in rows
+            if sum(1 for v in r[1] if str(v).strip() not in ("", "-", "—", "暂无")) >= 2]
+
+    wins = [0, 0, 0]
+    y, rh = 730, 100
+    for label, vals, sc, mode in rows:
+        best = None
+        if mode and all(s is not None for s in sc):
+            if len({round(s, 2) for s in sc}) > 1:
+                best = max(sc) if mode == "max" else min(sc)
+        m.rtext(d, 232, y + 8, label, m.fit(d, label, 118, 20, bold=False), m.SUB)
+        for i, (x, v, s) in enumerate(zip(xs, vals, sc)):
+            miss = str(v).strip() in ("", "-", "—", "暂无")
+            disp = "未公布" if miss else v
+            win = (not miss) and best is not None and s is not None and abs(s - best) < 1e-9
+            if win:
+                wins[i] += 1
+            m.ctext(d, x, y + 4, disp, m.fit(d, disp, 226, 24, bold=win, floor=14),
+                    m.WIN if win else (m.SUB if miss else m.INK))
+        y += rh
+        d.line([(100, y - 18), (960, y - 18)], fill=m.LINE, width=1)
+
+    y += 8
+    box_h = 3 * 58 + 20
+    d.rounded_rectangle((100, y, 960, y + box_h), radius=18, fill=m.CARD)
+    yy = y + 10
+    for i, item in enumerate(trio):
+        line = "胜 %d 项 · %s" % (wins[i], item["cfg"])
+        d.text((124, yy), item["name"], font=m.font(20), fill=m.INK)
+        d.text((304, yy + 2), line, font=m.fit(d, line, 632, 18, bold=False), fill=m.SUB)
+        yy += 58
+
+    m.ctext(d, m.W / 2, y + box_h + 24, "评论区打 1 / 2 / 3 说说你的理由",
+            m.font(24, False), m.SUB)
+
+    name = "%s_%s_E_%svs%svs%s.png" % (rec["日期"][5:], rec["时点"].replace(":", ""),
+                                      rec["车A"], rec["车B"], rec["车C"])
+    path = os.path.join(OUTDIR, name)
+    stamp(im).save(path)
+    return path, len(rows), wins[0], wins[1], wins[2]
 
 
 MD = os.path.join(BASE, "06_文档", "排期_本周_2026-11-13至2026-11-15.md")
@@ -316,6 +454,12 @@ def main():
         try:
             if mode == "D":
                 path, n, wa, wb, tie = draw_D(rec)
+            elif mode == "E":
+                path, n, w1, w2, w3 = draw_E(rec)
+                print("  OK %s %s E | 行%d %d:%d:%d | %s" % (
+                    rec["日期"], rec["时点"], n, w1, w2, w3, os.path.basename(path)))
+                done.append((rec["日期"], rec["时点"], mode, path))
+                continue
             elif mode in ("A", "C", "G"):
                 path, n, wa, wb, tie = draw_pair(rec, mode)
             else:
