@@ -32,7 +32,15 @@ def locate(im):
     return None, None
 
 
-def replate(src_stem, out_stem, plate, mode=None, dry=False, box=None):
+def parse_bg(s):
+    """'#FED400' 或 '254,212,0' → (254,212,0)"""
+    s = s.strip().lstrip("#")
+    if "," in s:
+        return tuple(int(v) for v in s.split(","))
+    return tuple(int(s[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def replate(src_stem, out_stem, plate, mode=None, dry=False, box=None, bg_hex=None):
     raw_path = os.path.join(fr.DIR_RAW, src_stem)
     final_path = os.path.join(fr.DIR_FINAL, src_stem)
     # 允许传绝对路径（便于输出到临时目录做验证，不污染交付图）
@@ -53,10 +61,9 @@ def replate(src_stem, out_stem, plate, mode=None, dry=False, box=None):
     if not box:
         raise SystemExit("车牌未定位: %s" % src_stem)
 
-    bg = fr.pick_bg(im, box, th)
-    draw = ImageDraw.Draw(im)
-
-    bg = fr.pick_bg(im, box, th)
+    # 底色默认沿用原牌采样色；传 --bg 时强制统一为素材库标准黄，
+    # 避免不同车原牌照偏米黄/偏橙，一批图里牌色不统一
+    bg = parse_bg(bg_hex) if bg_hex else fr.pick_bg(im, box, th)
     draw = ImageDraw.Draw(im)
     # 成品模式只外扩 1px：牌边缘本身已是干净的圆角矩形，多扩会反复吃掉车身
     pad = max(1, int(2 * im.size[0] / 640)) if mode == "raw" else 1
@@ -84,10 +91,11 @@ def main():
     ap.add_argument("--plate", required=True)
     ap.add_argument("--mode", choices=["raw", "final"], default=None)
     ap.add_argument("--box", help="手动车牌框 x1,y1,x2,y2（logo 小牌自动定位失败时用）")
+    ap.add_argument("--bg", help="强制车牌照底色，如 #FED400 或 254,212,0；不传则沿用原牌采样色")
     ap.add_argument("--dry", action="store_true")
     args = ap.parse_args()
     box = tuple(int(v) for v in args.box.split(",")) if args.box else None
-    replate(args.src, args.out or args.src, args.plate, args.mode, args.dry, box)
+    replate(args.src, args.out or args.src, args.plate, args.mode, args.dry, box, args.bg)
 
 
 if __name__ == "__main__":

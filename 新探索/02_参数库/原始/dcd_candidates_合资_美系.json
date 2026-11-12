@@ -1,0 +1,494 @@
+{
+ "matched": [
+  {
+   "brand": "别克",
+   "series": "威朗",
+   "series_id": 345,
+   "min_price": 6.59,
+   "max_price": 9.59,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 3607,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/bccfb791bf1e44de828e1963ca64bc74~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "别克",
+   "series": "微蓝6",
+   "series_id": 3359,
+   "min_price": 8.48,
+   "max_price": 14.09,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 2093,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/878a489c1fc54377b34bffe0ed76b4c7~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "别克",
+   "series": "君越",
+   "series_id": 347,
+   "min_price": 14.99,
+   "max_price": 18.09,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 52685,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/464d151c2f934cf6b3d7843bf0459eb3~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "凯迪拉克",
+   "series": "凯迪拉克CT5",
+   "series_id": 3736,
+   "min_price": 17.99,
+   "max_price": 26.59,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 28187,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b02f0aab2a354982a67d5e16c598eeed~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "别克",
+   "series": "君威",
+   "series_id": 348,
+   "min_price": 10.09,
+   "max_price": 11.69,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 25363,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/1ca5dc0a6f3b422992f8751ecff1fc75~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "福特",
+   "series": "蒙迪欧",
+   "series_id": 579,
+   "min_price": 12.48,
+   "max_price": 20.48,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 25034,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/f36400509ecb4bf49b2732849dbd15c6~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "林肯",
+   "series": "林肯Z",
+   "series_id": 5440,
+   "min_price": 15.99,
+   "max_price": 29.98,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 10906,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/4272248615944cafa616359e539bc9d0~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "别克",
+   "series": "别克至境L7",
+   "series_id": 25600,
+   "min_price": 15.49,
+   "max_price": 20.49,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 12895,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/84199f296dfd4e8eb71235d852f093c5~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "凯迪拉克",
+   "series": "凯迪拉克CT6",
+   "series_id": 859,
+   "min_price": 28.99,
+   "max_price": 32.99,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 1636,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/1effd18860ed46a9873ed3b7e2552f7b~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "凯迪拉克",
+   "series": "凯迪拉克XT4",
+   "series_id": 2971,
+   "min_price": 15.99,
+   "max_price": 18.99,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 8240,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/90f751162223481d9031161261336b14~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "林肯",
+   "series": "冒险家",
+   "series_id": 3981,
+   "min_price": 16.99,
+   "max_price": 29.58,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 2770,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/b719476c8af84479aadcd73671546619~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "福特",
+   "series": "锐际",
+   "series_id": 3334,
+   "min_price": 11.98,
+   "max_price": 16.98,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 2252,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/a4a6a272b85547fd91a14d5e4ccc0d37~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "凯迪拉克",
+   "series": "凯迪拉克GT4",
+   "series_id": 5978,
+   "min_price": 14.99,
+   "max_price": 23.97,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 841,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/6db297a9abf54fcb86895a89462201a4~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "别克",
+   "series": "昂科威",
+   "series_id": 352,
+   "min_price": 16.09,
+   "max_price": 19.09,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 95371,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/dc18eb3ac0974de39301da05d78203e4~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "凯迪拉克",
+   "series": "凯迪拉克XT5",
+   "series_id": 861,
+   "min_price": 22.49,
+   "max_price": 31.59,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 39146,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/a7afef1b740b4f6d9baf0c3d88671967~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "别克",
+   "series": "别克至境E7",
+   "series_id": 25910,
+   "min_price": 15.49,
+   "max_price": 19.49,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 34334,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/17d0ecd22bfb42abb0d589713861f349~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "福特",
+   "series": "锐界",
+   "series_id": 585,
+   "min_price": 19.98,
+   "max_price": 30.98,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 20331,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/a628c6b405fa45d7b3c8605947e6d2f3~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "林肯",
+   "series": "航海家",
+   "series_id": 4537,
+   "min_price": 23.99,
+   "max_price": 39.89,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 9408,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/d1d4c4d05651471aabefb00b4c747831~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "福特",
+   "series": "领睿",
+   "series_id": 5388,
+   "min_price": 9.88,
+   "max_price": 16.98,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 6380,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/a4bb9d35af694fbd9ba21ba61bdce752~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "福特",
+   "series": "福特烈马",
+   "series_id": 9350,
+   "min_price": 28.48,
+   "max_price": 48.38,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 5368,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/932c9224fa6c4c1a990ca6a3cbcb70ee~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "凯迪拉克",
+   "series": "凯迪拉克XT5 PHEV",
+   "series_id": 26145,
+   "min_price": 23.99,
+   "max_price": 28.99,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 3840,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c88e7af6fc0c4b96a9cf3eae6b8895b9~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "凯迪拉克",
+   "series": "IQ傲歌",
+   "series_id": 9186,
+   "min_price": 23.97,
+   "max_price": 26.97,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 169,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/7b2da229d20644de9d3ed0dbc861418a~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "福特",
+   "series": "探险者",
+   "series_id": 4284,
+   "min_price": 30.98,
+   "max_price": 39.98,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 8463,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/e176b8cf1d934c2c80c3db40747a214c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "别克",
+   "series": "别克E5",
+   "series_id": 6271,
+   "min_price": 11.99,
+   "max_price": 13.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 4615,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/e019aca29b5b47a28b0719e0aea03062~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "凯迪拉克",
+   "series": "凯迪拉克XT6",
+   "series_id": 3164,
+   "min_price": 29.99,
+   "max_price": 36.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 1104,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c716defb3c7c4cb198ae4144b8168ed6~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "凯迪拉克",
+   "series": "IQ锐歌",
+   "series_id": 5358,
+   "min_price": 39.99,
+   "max_price": 39.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 1079,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/637b0c3f501249848ac0680886962a15~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "林肯",
+   "series": "飞行家",
+   "series_id": 4339,
+   "min_price": 36.98,
+   "max_price": 59.38,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 892,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/664df940ff5242238c0dcf49e106578e~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "福特",
+   "series": "福特智趣烈马",
+   "series_id": 25603,
+   "min_price": 22.98,
+   "max_price": 28.28,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 569,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/f046665638944ea586ca6b9b135a4a8d~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "福特",
+   "series": "领裕",
+   "series_id": 4759,
+   "min_price": 14.78,
+   "max_price": 19.18,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 257,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/af5d7d24a04348fa954883a25310b018~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "凯迪拉克",
+   "series": "凯威德",
+   "series_id": 25882,
+   "min_price": 42.88,
+   "max_price": 46.88,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 397,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/54e8e18e95404acd80e0a1bc33dc8caa~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "别克",
+   "series": "别克GL8 PHEV",
+   "series_id": 9912,
+   "min_price": 22.99,
+   "max_price": 35.49,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 39629,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/bd3282d79812431f969493d86f94c9b5~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "别克",
+   "series": "别克GL8",
+   "series_id": 353,
+   "min_price": 22.99,
+   "max_price": 36.99,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 36528,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/101a350c342f4960866dd96f321cacb8~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "别克",
+   "series": "别克至境世家",
+   "series_id": 25421,
+   "min_price": 39.49,
+   "max_price": 44.49,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 17463,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/ccaf06a10739429195d3b87123b8ae61~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "别克",
+   "series": "世纪",
+   "series_id": 5935,
+   "min_price": 46.99,
+   "max_price": 70.99,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 3299,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/1163bd44199e4bc5af22ffe8f19484dc~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "别克",
+   "series": "别克至境世家纯电",
+   "series_id": 25644,
+   "min_price": 46.49,
+   "max_price": 46.49,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 404,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/8d632c31b55941a48a0b95aeb3575450~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  }
+ ]
+}

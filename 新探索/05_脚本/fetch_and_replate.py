@@ -13,6 +13,7 @@ import csv
 import io
 import json
 import os
+import re
 import time
 import urllib.request
 from collections import deque
@@ -188,7 +189,10 @@ def main():
     for i, v in enumerate(rows, 1):
         brand = (v.get("brand") or "").replace("汽车", "").strip()
         series = (v.get("series") or "").replace(" ", "").strip()
-        stem = "%s_%s_45" % (brand, series)
+        # 车系名里带 : * ? " < > | / \（如「猎光e:NS2」）时文件名非法，
+        # 会写出 0 字节空文件且不报错，落盘前先清掉
+        series_fs = re.sub(r'[\\/:*?"<>|]', "", series)
+        stem = "%s_%s_45" % (brand, series_fs)
         plate_text = plate_of(v.get("brand"), v.get("series"))
         url = (v.get("image") or "").replace("resize:640", "resize:1920")
         print("[%d/%d] %s ← %s" % (i, len(rows), stem, url[:70], ), flush=True)

@@ -1,0 +1,1110 @@
+{
+ "matched": [
+  {
+   "brand": "大众",
+   "series": "朗逸",
+   "series_id": 393,
+   "min_price": 6,
+   "max_price": 8.79,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 197371,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/32129dbc6b824b1abf2e2388c1890b95~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "大众",
+   "series": "速腾",
+   "series_id": 414,
+   "min_price": 7.98,
+   "max_price": 13.19,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 181426,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/9dc6a11a87ac4020aac149b3eb99909b~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "奥迪",
+   "series": "奥迪A3",
+   "series_id": 95,
+   "min_price": 11.86,
+   "max_price": 14.72,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 67804,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/2440a980eef1436cb95453dd91fbddb3~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "大众",
+   "series": "宝来",
+   "series_id": 409,
+   "min_price": 6.66,
+   "max_price": 9.76,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 47635,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/6569140387014329aaee5c92ae4a3fa1~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "捷达",
+   "series": "捷达VA3",
+   "series_id": 3172,
+   "min_price": 6.78,
+   "max_price": 9.48,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 25397,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/841cd8c9a9664439847c319086da3523~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "大众",
+   "series": "凌渡",
+   "series_id": 397,
+   "min_price": 11.09,
+   "max_price": 15.59,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 23121,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/4b1f18ece99a4a14b61734c75cbccd86~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "大众",
+   "series": "高尔夫",
+   "series_id": 410,
+   "min_price": 11.79,
+   "max_price": 14.69,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 17325,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/0f440cb25eb44df2bfb42ed25548a563~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "大众",
+   "series": "大众ID.3",
+   "series_id": 5217,
+   "min_price": 11.89,
+   "max_price": 14.49,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 9607,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/3855b142af024d1b8867256c2ac5ae13~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "奔驰",
+   "series": "奔驰A级",
+   "series_id": 2913,
+   "min_price": 25.13,
+   "max_price": 27.57,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 3842,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/f3aa2146a74d47e3ab4844b147234e37~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "奔驰",
+   "series": "奔驰CLA EV",
+   "series_id": 25389,
+   "min_price": 22.9,
+   "max_price": 29.99,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 2381,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/cee78baa4d86432387a5a0bcee6926ef~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "捷达",
+   "series": "捷达VA7",
+   "series_id": 24893,
+   "min_price": 8.37,
+   "max_price": 9.57,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 1747,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/af461b8b26ae48a1bad974b6d3fdea55~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "大众",
+   "series": "帕萨特",
+   "series_id": 398,
+   "min_price": 11.14,
+   "max_price": 25.67,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 162289,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b4285df0389c47399c7f0fa8d52a8334~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "大众",
+   "series": "迈腾",
+   "series_id": 415,
+   "min_price": 11.99,
+   "max_price": 21.69,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 155322,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/af209a0bc7a548a89dc86b1062cac9c7~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "宝马",
+   "series": "宝马3系",
+   "series_id": 145,
+   "min_price": 20.8,
+   "max_price": 31.99,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 133542,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/8a3daca02bc04bfea188f572f278aaf6~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "奔驰",
+   "series": "奔驰C级",
+   "series_id": 212,
+   "min_price": 19.39,
+   "max_price": 23.96,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 78999,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/e8abf034d5504085a9850c7b7632b065~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "奥迪",
+   "series": "奥迪A5L",
+   "series_id": 24521,
+   "min_price": 20.5,
+   "max_price": 29,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 47822,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/aee9d99cbdc84431af52691092176642~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "奥迪",
+   "series": "奥迪A4L",
+   "series_id": 96,
+   "min_price": 18.55,
+   "max_price": 23.58,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 34469,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/da440185e7f349d6b0d58938facb129d~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "奥迪",
+   "series": "奥迪A5L Sportback",
+   "series_id": 24944,
+   "min_price": 23.99,
+   "max_price": 36.29,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 16171,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/298009e2bba84aab9c2ee007364e03ef~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "大众",
+   "series": "ID. ERA 5S",
+   "series_id": 26133,
+   "min_price": 8.99,
+   "max_price": 11.99,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 15595,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/6a654e0f1f7f4319b583d08808de9389~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "奥迪AUDI",
+   "series": "奥迪E5 Sportback",
+   "series_id": 25058,
+   "min_price": 20.59,
+   "max_price": 28.99,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 9662,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/37b81ebeefd5406c9f7a3e8870c044b1~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "大众",
+   "series": "大众CC",
+   "series_id": 416,
+   "min_price": 16.89,
+   "max_price": 19.39,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 9582,
+   "image": "https://p3-dcd.byteimg.com/motor-mis-img/bc1a1cfcace04020b804932bd5c78749~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "大众",
+   "series": "帕萨特PHEV",
+   "series_id": 2989,
+   "min_price": 16.99,
+   "max_price": 20.38,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 3974,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/5ce9d573823a4ae9be22d250d7bb6a70~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "大众",
+   "series": "与众07",
+   "series_id": 25738,
+   "min_price": 10.99,
+   "max_price": 14.99,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 2674,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/171f9ec6ade24da2b142f450d87724bb~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "大众",
+   "series": "迈腾PHEV",
+   "series_id": 3142,
+   "min_price": 16.99,
+   "max_price": 19.49,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 1696,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/3322324756b1406f99cf0e65e341d4a2~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "捷达",
+   "series": "捷达M6",
+   "series_id": 26069,
+   "min_price": 7.98,
+   "max_price": 9.98,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 1617,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/aa8889d7651c49f3841c3dfe6fefb9e7~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "奥迪",
+   "series": "奥迪A6L",
+   "series_id": 99,
+   "min_price": 26.33,
+   "max_price": 45.67,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 122403,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/91eaac8446114757841144c12ddb8d37~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "奔驰",
+   "series": "奔驰E级",
+   "series_id": 214,
+   "min_price": 25.88,
+   "max_price": 41.98,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 118276,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/9b08b1c3602645d7ad7574aeb71b6ce3~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "宝马",
+   "series": "宝马5系",
+   "series_id": 146,
+   "min_price": 29.5,
+   "max_price": 40.6,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 94493,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/b2840cd65c064d7a830adb574272813f~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "奥迪",
+   "series": "奥迪A7L",
+   "series_id": 4302,
+   "min_price": 26.28,
+   "max_price": 55.42,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 5622,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/dfe5bc8192d64010adf766872e11f634~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "宝马",
+   "series": "宝马i5",
+   "series_id": 9224,
+   "min_price": 30.9,
+   "max_price": 42.83,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 4045,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/11076f99f1a44da590f50844645138d7~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "奔驰",
+   "series": "奔驰EQE",
+   "series_id": 5813,
+   "min_price": 23.9,
+   "max_price": 38.6,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 1861,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/0a6964c2e7704d4993696d00b34f6d43~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "奥迪",
+   "series": "奥迪A6L e-tron",
+   "series_id": 25413,
+   "min_price": 30.98,
+   "max_price": 43.98,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 408,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/54ad3dfcb4154fc8a34cb089ace62ef4~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "大众",
+   "series": "与众09",
+   "series_id": 26085,
+   "min_price": 17.99,
+   "max_price": 24.99,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 270,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/33348409bc454b59b00f278d7d72c704~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "奥迪",
+   "series": "奥迪Q2L",
+   "series_id": 2963,
+   "min_price": 13.06,
+   "max_price": 14.12,
+   "levels": [
+    "小型SUV"
+   ],
+   "energies": [],
+   "count": 3359,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/64a11189be294527bd89ac26a9aba2c3~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 10
+  },
+  {
+   "brand": "大众",
+   "series": "途岳",
+   "series_id": 2836,
+   "min_price": 5.99,
+   "max_price": 14.86,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 99385,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c33c6674860948149e5d808e05ae222d~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "宝马",
+   "series": "宝马X1",
+   "series_id": 148,
+   "min_price": 17.7,
+   "max_price": 23.8,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 43461,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/bb5e191acc9e4e7a8950d316b0b5f2f1~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "捷达",
+   "series": "捷达VS5",
+   "series_id": 3171,
+   "min_price": 6.96,
+   "max_price": 10.29,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 41370,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c375f1508b1e4ec6902a072796b540a2~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "奥迪",
+   "series": "奥迪Q3",
+   "series_id": 100,
+   "min_price": 14.86,
+   "max_price": 17.51,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 30615,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/ce1c130bbffa4d3cb70f1258dfd11bd6~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "大众",
+   "series": "探歌",
+   "series_id": 1977,
+   "min_price": 10.69,
+   "max_price": 12.67,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 25918,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/854d92c324144a8baf7f4a1229768f5e~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "奔驰",
+   "series": "奔驰GLB",
+   "series_id": 3928,
+   "min_price": 18.24,
+   "max_price": 22.04,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 14225,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/05ab32d0a1b6462fa97ed1ecb0b2b183~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "宝马",
+   "series": "宝马iX1",
+   "series_id": 8942,
+   "min_price": 16.8,
+   "max_price": 20.26,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 8950,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/4d809604d4254210965fba85250ede75~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "大众",
+   "series": "ID.4 CROZZ",
+   "series_id": 4586,
+   "min_price": 13.99,
+   "max_price": 19.76,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 7779,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/607efd041a344814981894ede3f25e83~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "奥迪",
+   "series": "奥迪Q4 e-tron",
+   "series_id": 4334,
+   "min_price": 17.97,
+   "max_price": 22.76,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 3076,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/65b0e1962a4e46fca7cb64eb1a47c6fb~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "奔驰",
+   "series": "奔驰EQB",
+   "series_id": 3932,
+   "min_price": 17.6,
+   "max_price": 25.3,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 2969,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/6248b7820b1e454d882f85606981367e~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "大众",
+   "series": "ID.4 X",
+   "series_id": 4258,
+   "min_price": 10.99,
+   "max_price": 16.19,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 2789,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/d16a58d2e5694b7b84ba28604a6421e0~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "奥迪",
+   "series": "奥迪Q3 Sportback",
+   "series_id": 4990,
+   "min_price": 15.56,
+   "max_price": 17.81,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 2766,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/12cb65997d2349f88511b2547ddd8204~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "大众",
+   "series": "与众06",
+   "series_id": 9952,
+   "min_price": 12.99,
+   "max_price": 16.99,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 1804,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/1c09d401e3ba4ba8b32cb9917e57145d~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "奔驰",
+   "series": "奔驰GLA",
+   "series_id": 215,
+   "min_price": 19.99,
+   "max_price": 24.69,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 61,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/0991b38286af4ed7a04cc9c35c00dadd~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "奔驰",
+   "series": "奔驰EQA",
+   "series_id": 1729,
+   "min_price": 22.2,
+   "max_price": 22.2,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 88,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/06f97e6d149a4a5ba9bfbcb7c717a105~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "大众",
+   "series": "途观L",
+   "series_id": 404,
+   "min_price": 11.48,
+   "max_price": 19.48,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 168578,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/531775569f224f82a4f363c9ae6461f7~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "大众",
+   "series": "探岳",
+   "series_id": 2835,
+   "min_price": 13.19,
+   "max_price": 20.49,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 146895,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/7eefe32d76bd4d3a97d5a24b520a2df7~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "奔驰",
+   "series": "奔驰GLC",
+   "series_id": 216,
+   "min_price": 24.58,
+   "max_price": 45.58,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 106223,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/99afdf53229145caadf53e1be4f54ff5~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "奥迪",
+   "series": "奥迪Q5L",
+   "series_id": 2916,
+   "min_price": 23.26,
+   "max_price": 34.95,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 100869,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/0eb7058e774841969c92d987e64c09f5~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "宝马",
+   "series": "宝马X3",
+   "series_id": 2812,
+   "min_price": 26.8,
+   "max_price": 33.7,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 78586,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/fb1e7339815e45b8a6a0ed3751e70b39~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "捷达",
+   "series": "捷达VS8",
+   "series_id": 9264,
+   "min_price": 9.59,
+   "max_price": 11.29,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 16077,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/d14175e3a62b4beaaac07067e46a9907~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "大众",
+   "series": "ID.AURA T6",
+   "series_id": 26052,
+   "min_price": 12.99,
+   "max_price": 16.69,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 12143,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/683963685111435daf482a0458c5443c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "捷达",
+   "series": "捷达VS7",
+   "series_id": 3276,
+   "min_price": 8.58,
+   "max_price": 14.19,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 8483,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/5062988c65aa4711bdcc12425ffa0e05~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "奥迪",
+   "series": "奥迪Q6L e-tron",
+   "series_id": 9440,
+   "min_price": 22.6,
+   "max_price": 35.98,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 6149,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/1f311892889a4fcbb1744f908e4590b0~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "奔驰",
+   "series": "奔驰GLC EV",
+   "series_id": 25924,
+   "min_price": 29.99,
+   "max_price": 38.88,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 5579,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/57f2e8f10d3c4ffe8cc31dd16052ff3c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "大众",
+   "series": "探岳X",
+   "series_id": 4425,
+   "min_price": 18.29,
+   "max_price": 21.29,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 2994,
+   "image": "https://p3-dcd.byteimg.com/motor-mis-img/2354614b33fc510dcae00876a4a23d77~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "奥迪",
+   "series": "奥迪Q5L Sportback",
+   "series_id": 4989,
+   "min_price": 25.83,
+   "max_price": 29.23,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 2716,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/29cfd14dd63a42e4b47a5b682b5dda75~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "大众",
+   "series": "探岳L PHEV",
+   "series_id": 25841,
+   "min_price": 16.99,
+   "max_price": 18.19,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 1732,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/4c16d16df9d741289b8fbaa660c043bd~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "奥迪",
+   "series": "奥迪Q6L Sportback e-tron",
+   "series_id": 25079,
+   "min_price": 28.98,
+   "max_price": 37.98,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 1147,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/fbd37222dbb94fafb9ee341b9f78521d~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "大众",
+   "series": "途观L PHEV",
+   "series_id": 3001,
+   "min_price": 19.19,
+   "max_price": 20.79,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 589,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/3d0e37532e564b81b44890f8781d362f~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "宝马",
+   "series": "宝马X5",
+   "series_id": 5273,
+   "min_price": 51,
+   "max_price": 70.2,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 62002,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/bf84f7f297c74b4ab69467bef101e7e1~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "大众",
+   "series": "途昂",
+   "series_id": 405,
+   "min_price": 21.3,
+   "max_price": 28.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 21330,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/3a9fd474f4514a36b166ef56106ed877~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "大众",
+   "series": "揽巡",
+   "series_id": 5929,
+   "min_price": 20.39,
+   "max_price": 26.69,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 19387,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/c6f5423785fd4fe7a919c455ef317ad5~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "奥迪AUDI",
+   "series": "奥迪E7X",
+   "series_id": 25846,
+   "min_price": 26.98,
+   "max_price": 35.98,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 12245,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/974dab1585d44d168842a860ec101721~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "大众",
+   "series": "揽境",
+   "series_id": 3437,
+   "min_price": 24.99,
+   "max_price": 27.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 5468,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/eeac6dcca5d34e10aff8e0e2d7f973de~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "奔驰",
+   "series": "奔驰GLE",
+   "series_id": 25991,
+   "min_price": 57.88,
+   "max_price": 74.68,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 4939,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/08c985b65acf4f558131de2b2c9f1e25~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "奥迪",
+   "series": "奥迪Q6",
+   "series_id": 5364,
+   "min_price": 27.98,
+   "max_price": 39.98,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 4161,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/c3f766c832b04063aa7fe6898656c1e1~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "大众",
+   "series": "ID. ERA 8X",
+   "series_id": 26292,
+   "min_price": 20.68,
+   "max_price": 26.98,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 3500,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/7c7adad01de644f1aa7f649a9fc8d601~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "奔驰",
+   "series": "奔驰EQE SUV",
+   "series_id": 6208,
+   "min_price": 24.7,
+   "max_price": 39.16,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 2870,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/84c82af0b310448daf17b88281649cf4~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "大众",
+   "series": "与众08",
+   "series_id": 25819,
+   "min_price": 21.99,
+   "max_price": 26.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 2550,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/ec860f00cf0249c49403d1c636c1f53a~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "大众",
+   "series": "ID. ERA 9X",
+   "series_id": 25395,
+   "min_price": 29.98,
+   "max_price": 34.98,
+   "levels": [
+    "大型SUV"
+   ],
+   "energies": [],
+   "count": 15057,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/a5c1211bddc544ff8e4437ee2cd94b48~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 14
+  },
+  {
+   "brand": "大众",
+   "series": "途安L",
+   "series_id": 407,
+   "min_price": 13.88,
+   "max_price": 16.78,
+   "levels": [
+    "中型MPV"
+   ],
+   "energies": [],
+   "count": 692,
+   "image": "https://p3-dcd.byteimg.com/motor-mis-img/20f107b28a94a16705865e9b91e79819~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 21
+  },
+  {
+   "brand": "大众",
+   "series": "威然",
+   "series_id": 4160,
+   "min_price": 18.48,
+   "max_price": 25.28,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 5557,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/4cd4facb17b54ead99f1da162272c269~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "奔驰",
+   "series": "奔驰V级",
+   "series_id": 245,
+   "min_price": 29.68,
+   "max_price": 46.98,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 4165,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/cf19e3c962774001b651146becadbd34~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "奔驰",
+   "series": "威霆",
+   "series_id": 244,
+   "min_price": 22.68,
+   "max_price": 28.68,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 4003,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c3f22ffe8d57498493e3336dc3333fd2~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  }
+ ]
+}

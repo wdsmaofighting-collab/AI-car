@@ -1,0 +1,872 @@
+{
+ "matched": [
+  {
+   "brand": "日产",
+   "series": "轩逸",
+   "series_id": 1145,
+   "min_price": 6.09,
+   "max_price": 14.19,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 193978,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/b4fb6a87e743456b85258d35e894b3f2~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "丰田",
+   "series": "卡罗拉",
+   "series_id": 542,
+   "min_price": 8.08,
+   "max_price": 15.58,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 74463,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/ba722f1719804375b600d5c5a8de0640~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "本田",
+   "series": "思域",
+   "series_id": 276,
+   "min_price": 9.79,
+   "max_price": 14.79,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 24882,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/fa344d1cb32747ff8cbca45a9c7be79e~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "马自达",
+   "series": "马自达3 昂克赛拉",
+   "series_id": 1014,
+   "min_price": 8.69,
+   "max_price": 12.99,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 7594,
+   "image": "https://p9-dcd.byteimg.com/motor-mis-img/2ed9950bbf60e473727cf3735528e032~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "丰田",
+   "series": "雷凌",
+   "series_id": 534,
+   "min_price": 7.98,
+   "max_price": 12.88,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 5528,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/97d0a358d1154519879a9cc3642d2adc~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "本田",
+   "series": "型格",
+   "series_id": 5340,
+   "min_price": 11.59,
+   "max_price": 14.89,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 5346,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/311d3b944f0944f7afca54d615f5ddf1~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "启辰",
+   "series": "启辰D60",
+   "series_id": 1628,
+   "min_price": 8.88,
+   "max_price": 9.98,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 1334,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/19edcae930eb41e6995bb85e5ae1dea3~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "日产",
+   "series": "骐达TIIDA",
+   "series_id": 1143,
+   "min_price": 7.99,
+   "max_price": 10.59,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 927,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/1753d8b8b647468c85ad4e23746817c5~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "启辰",
+   "series": "启辰D60 EV",
+   "series_id": 3351,
+   "min_price": 13.98,
+   "max_price": 14.78,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 5,
+   "image": "https://p9-dcd.byteimg.com/motor-mis-img/9defc15eb235673157d66da8cbba5273~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "丰田",
+   "series": "凯美瑞",
+   "series_id": 535,
+   "min_price": 13.18,
+   "max_price": 21.98,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 171714,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/f1438809b5aa46dca1296a9144a2f039~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "丰田",
+   "series": "亚洲龙",
+   "series_id": 3068,
+   "min_price": 12.68,
+   "max_price": 20.48,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 105578,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b04ebe84daea49e9a64d878f0cf0a6da~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "本田",
+   "series": "雅阁",
+   "series_id": 289,
+   "min_price": 12.98,
+   "max_price": 16.48,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 96668,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/8fb97d323f40418e817aacb90ae8f644~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "日产",
+   "series": "天籁",
+   "series_id": 1147,
+   "min_price": 10.98,
+   "max_price": 16.98,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 47151,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/c2bf4927aec74d8992f0676817dedb63~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "本田",
+   "series": "英仕派",
+   "series_id": 2875,
+   "min_price": 12.88,
+   "max_price": 15.98,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 32915,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/d7caed4d9e9d4433a4b81cf5807faf26~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "日产",
+   "series": "日产N6",
+   "series_id": 25636,
+   "min_price": 9.39,
+   "max_price": 11.99,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 26568,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/806998923a104bdd8ca07df13ed0b80a~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "马自达",
+   "series": "马自达EZ-6",
+   "series_id": 10137,
+   "min_price": 11.28,
+   "max_price": 14.68,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 20956,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/622280cc5ad443e9befe78f79299951d~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "丰田",
+   "series": "丰田bZ3",
+   "series_id": 6126,
+   "min_price": 9.38,
+   "max_price": 15.98,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 17146,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/1a7c1ba06f614302a02a3a5f94e4db6b~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "灵悉",
+   "series": "灵悉L",
+   "series_id": 9428,
+   "min_price": 8.98,
+   "max_price": 9.58,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 1419,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/11a62ecc117449038c3ed3271aa6752a~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "本田",
+   "series": "英仕派 PHEV",
+   "series_id": 8896,
+   "min_price": 16.38,
+   "max_price": 20.28,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 25,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/2bf120cedd91403a856299dadaaa5cb8~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "丰田",
+   "series": "铂智7",
+   "series_id": 9657,
+   "min_price": 14.98,
+   "max_price": 20.98,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 18423,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c439a3dbcd4646909a7361f90521bda6~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "日产",
+   "series": "日产N7",
+   "series_id": 25094,
+   "min_price": 10.99,
+   "max_price": 14.69,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 18283,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b1ca1fb4ed37453faba2e0cf4d296e92~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "本田",
+   "series": "缤智",
+   "series_id": 288,
+   "min_price": 8.98,
+   "max_price": 10.58,
+   "levels": [
+    "小型SUV"
+   ],
+   "energies": [],
+   "count": 5840,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b32e82c60c91455083cb913ee9fdad12~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 10
+  },
+  {
+   "brand": "马自达",
+   "series": "马自达CX-30",
+   "series_id": 4381,
+   "min_price": 9.99,
+   "max_price": 13.99,
+   "levels": [
+    "小型SUV"
+   ],
+   "energies": [],
+   "count": 2688,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/d266c935398141da87d4cdcd0a25d7fe~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 10
+  },
+  {
+   "brand": "本田",
+   "series": "本田XR-V",
+   "series_id": 279,
+   "min_price": 9.19,
+   "max_price": 11.19,
+   "levels": [
+    "小型SUV"
+   ],
+   "energies": [],
+   "count": 2262,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/7e190de9cd674a5c91fe8eae6e5bf98c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 10
+  },
+  {
+   "brand": "日产",
+   "series": "劲客",
+   "series_id": 1579,
+   "min_price": 8.18,
+   "max_price": 9.58,
+   "levels": [
+    "小型SUV"
+   ],
+   "energies": [],
+   "count": 4,
+   "image": "https://p3-dcd.byteimg.com/motor-mis-img/504fb3220f62bbc899bbe7bdbdb15d0a~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 10
+  },
+  {
+   "brand": "丰田",
+   "series": "卡罗拉锐放",
+   "series_id": 5382,
+   "min_price": 9.38,
+   "max_price": 12.68,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 168053,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/ed29d140eaba4685b466b69482e34e3b~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "丰田",
+   "series": "RAV4荣放",
+   "series_id": 546,
+   "min_price": 14.68,
+   "max_price": 20.58,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 158099,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/919dc5090c1f4e5f933429f4c3f6bcfa~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "丰田",
+   "series": "锋兰达",
+   "series_id": 5369,
+   "min_price": 9.38,
+   "max_price": 13.38,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 150284,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/334cd231b5094a5f914ba7d0d591db05~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "本田",
+   "series": "本田CR-V",
+   "series_id": 280,
+   "min_price": 13.79,
+   "max_price": 20.69,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 133488,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/541410e4d8134f54ab910e4d8fc59005~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "丰田",
+   "series": "铂智3X",
+   "series_id": 8987,
+   "min_price": 9.48,
+   "max_price": 14.48,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 95929,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/dfc3ef12f3694e8abc05d4938302bb3e~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "丰田",
+   "series": "威兰达",
+   "series_id": 4172,
+   "min_price": 13.88,
+   "max_price": 19.98,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 90170,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/9ac5e12a5eb646b0aafe086de5aa1bf2~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "本田",
+   "series": "皓影",
+   "series_id": 4079,
+   "min_price": 13.79,
+   "max_price": 17.99,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 69425,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/2c6cf420ef9642c38762a8eb899baa0c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "日产",
+   "series": "逍客",
+   "series_id": 1150,
+   "min_price": 9.1,
+   "max_price": 14.38,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 53207,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b0ba10f07d0747ab9af74e9bac6acaf9~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "马自达",
+   "series": "马自达CX-5",
+   "series_id": 1016,
+   "min_price": 10.98,
+   "max_price": 13.78,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 36484,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/cd0afa2cba3f4fba8cfdac2c4417a60b~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "日产",
+   "series": "奇骏",
+   "series_id": 1151,
+   "min_price": 11.48,
+   "max_price": 20.49,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 28464,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/cc727a5a167140a4a3eae546dfafb251~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "本田",
+   "series": "本田HR-V",
+   "series_id": 6036,
+   "min_price": 10.99,
+   "max_price": 12.59,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 21138,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/454c032806604745b624ac6e0cd228f1~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "马自达",
+   "series": "马自达CX-50行也",
+   "series_id": 6313,
+   "min_price": 13.98,
+   "max_price": 15.98,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 6002,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c72505bf55764e22bd2930275a9c56f9~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "启辰",
+   "series": "启辰大V",
+   "series_id": 5153,
+   "min_price": 9.98,
+   "max_price": 12.88,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 2574,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/70ada3c249cf4fd69983d811b1e04a39~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "启辰",
+   "series": "启辰星",
+   "series_id": 4276,
+   "min_price": 12.66,
+   "max_price": 14.96,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 251,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b0b6cc8b5a444a168d223471447a26dc~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "本田",
+   "series": "猎光e:NS2",
+   "series_id": 8993,
+   "min_price": 15.98,
+   "max_price": 17.98,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 800,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/8ff010b33b2149b6bb8ba23802679638~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "日产",
+   "series": "ARIYA 艾睿雅",
+   "series_id": 5895,
+   "min_price": 19.99,
+   "max_price": 28.29,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 15,
+   "image": "https://p9-dcd.byteimg.com/motor-mis-img/c16b1a2dfa6203ff91b2a3d20e20bceb~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "启辰",
+   "series": "启辰大V DD-i",
+   "series_id": 6336,
+   "min_price": 11.89,
+   "max_price": 14.99,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 1016,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/10e7aba3c41d41688bf48782df72e528~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "本田",
+   "series": "皓影 PHEV",
+   "series_id": 4839,
+   "min_price": 16.29,
+   "max_price": 20.69,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 791,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/fede19012b59405dbaf2cb12c3700cc0~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "丰田",
+   "series": "汉兰达",
+   "series_id": 536,
+   "min_price": 20.28,
+   "max_price": 27.68,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 71832,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c01c88a195ec4e568a89fc6b250ff423~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "丰田",
+   "series": "皇冠陆放",
+   "series_id": 4840,
+   "min_price": 23.28,
+   "max_price": 28.08,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 45863,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/0bcfc8eba77b4c61895a20e86c196bd7~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "马自达",
+   "series": "马自达EZ-60",
+   "series_id": 25345,
+   "min_price": 11.29,
+   "max_price": 16.69,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 38995,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/5dfb35e01481482d82004bb67b84cb84~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "丰田",
+   "series": "丰田bZ5",
+   "series_id": 25314,
+   "min_price": 11.38,
+   "max_price": 18.38,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 11330,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/8a43cf30d18349c2a5403d075328e001~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "启辰",
+   "series": "启辰VX6",
+   "series_id": 6328,
+   "min_price": 13.49,
+   "max_price": 15.99,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 7508,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/a00b2c2ef316486dbec5384a722cc5d6~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "本田",
+   "series": "冠道",
+   "series_id": 292,
+   "min_price": 16.98,
+   "max_price": 22.28,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 4106,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/d580cb5e4cf645eb82fa59ca24034ace~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "本田",
+   "series": "广汽本田P7",
+   "series_id": 10127,
+   "min_price": 14.99,
+   "max_price": 19.99,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 3770,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/037c3ff2631b4cb080f58c35d774be43~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "本田",
+   "series": "东风本田S7",
+   "series_id": 10128,
+   "min_price": 14.99,
+   "max_price": 19.99,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 3281,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/76cd3f53227348deaf2d3efb618a17df~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "本田",
+   "series": "本田UR-V",
+   "series_id": 281,
+   "min_price": 19.18,
+   "max_price": 27.48,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 2102,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/3ac003586d224a898a09f068ec3bec71~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "丰田",
+   "series": "铂智4X",
+   "series_id": 9668,
+   "min_price": 16.98,
+   "max_price": 22.88,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 1590,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/f25ce1a1536a400d801b652ca91366ba~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "东风风度",
+   "series": "帕拉丁",
+   "series_id": 9181,
+   "min_price": 16.98,
+   "max_price": 29.88,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 411,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/ab5da0d50cde4b7d9281b0217f8d938b~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "丰田",
+   "series": "威飒",
+   "series_id": 5339,
+   "min_price": 16.18,
+   "max_price": 24.88,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 264,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/76d86d7327be4142963e2e6c9382294f~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "日产",
+   "series": "日产NX8",
+   "series_id": 25874,
+   "min_price": 14.99,
+   "max_price": 19.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 22683,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/4d1af2abe6264765a3bbbbecbbf0b10d~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "丰田",
+   "series": "普拉多",
+   "series_id": 547,
+   "min_price": 39.98,
+   "max_price": 55.98,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 16630,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/15fdd03eb1ca4fe48a4f1d1abfb08d49~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "日产",
+   "series": "探陆",
+   "series_id": 9343,
+   "min_price": 17.98,
+   "max_price": 24.18,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 2990,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/1e9d215e79504327b7fcee191d8caaf4~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "本田",
+   "series": "奥德赛",
+   "series_id": 291,
+   "min_price": 17.58,
+   "max_price": 26.88,
+   "levels": [
+    "中大型MPV"
+   ],
+   "energies": [],
+   "count": 11661,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/ed5dc7d3e0384ccc97804975413d1835~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 22
+  },
+  {
+   "brand": "本田",
+   "series": "艾力绅",
+   "series_id": 282,
+   "min_price": 21.98,
+   "max_price": 27.38,
+   "levels": [
+    "中大型MPV"
+   ],
+   "energies": [],
+   "count": 3389,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/083a0e72ea95402a97157696cd847c91~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 22
+  },
+  {
+   "brand": "丰田",
+   "series": "赛那",
+   "series_id": 5223,
+   "min_price": 23.98,
+   "max_price": 33.48,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 82739,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/0c4126f4e19f4486ab824f4c0abb7a95~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "丰田",
+   "series": "格瑞维亚",
+   "series_id": 5858,
+   "min_price": 23.98,
+   "max_price": 33.98,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 45113,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/49e1392bcbbb4657a97e08b658891ced~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  }
+ ]
+}

@@ -1,0 +1,508 @@
+{
+ "matched": [
+  {
+   "brand": "起亚",
+   "series": "焕驰",
+   "series_id": 1719,
+   "min_price": 6.69,
+   "max_price": 7.09,
+   "levels": [
+    "小型车"
+   ],
+   "energies": [],
+   "count": 13,
+   "image": "https://p3-dcd.byteimg.com/motor-mis-img/c655aa38e008e10259a76a207c62a295~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 1
+  },
+  {
+   "brand": "现代",
+   "series": "伊兰特",
+   "series_id": 1310,
+   "min_price": 6.48,
+   "max_price": 8.08,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 45306,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/9aeb14b2723e4ccaae09db6088701ec2~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "起亚",
+   "series": "起亚K3",
+   "series_id": 1116,
+   "min_price": 6.84,
+   "max_price": 8.64,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 12000,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/81a74eb8a0cb46ec824cc09dab00eba3~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "标致",
+   "series": "标致408",
+   "series_id": 336,
+   "min_price": 7.97,
+   "max_price": 8.97,
+   "levels": [
+    "紧凑型车"
+   ],
+   "energies": [],
+   "count": 6803,
+   "image": "https://p3-dcd.byteimg.com/motor-mis-img/e734863947662cd987a9be96b479f828~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 2
+  },
+  {
+   "brand": "沃尔沃",
+   "series": "沃尔沃S60",
+   "series_id": 1279,
+   "min_price": 17.59,
+   "max_price": 25.09,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 22121,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/56604a383a5248939a3cd04d1b373b61~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "雪铁龙",
+   "series": "凡尔赛C5 X",
+   "series_id": 5048,
+   "min_price": 9.97,
+   "max_price": 16.17,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 10818,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/fb7abd70b8b248fc90d8fd1009400de6~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "现代",
+   "series": "索纳塔",
+   "series_id": 1318,
+   "min_price": 10.88,
+   "max_price": 14.08,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 10006,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/9d6d54839e6846ef9a26c1c66cc68d61~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "标致",
+   "series": "标致508L",
+   "series_id": 337,
+   "min_price": 13.87,
+   "max_price": 16.97,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 1363,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/e3b8a7573b784ab388129d474b434366~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "起亚",
+   "series": "起亚K5",
+   "series_id": 1119,
+   "min_price": 10.48,
+   "max_price": 15.48,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 1122,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/d859e80b81284db18db7651b9f176b75~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "现代",
+   "series": "IONIQ(艾尼氪) V",
+   "series_id": 26090,
+   "min_price": 9.99,
+   "max_price": 13.19,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 870,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/a7bece4e662341039fee001a342c355d~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "标致",
+   "series": "标致408X",
+   "series_id": 5992,
+   "min_price": 11.37,
+   "max_price": 13.97,
+   "levels": [
+    "中型车"
+   ],
+   "energies": [],
+   "count": 267,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/4211faff193940beab4af0d54f89ec2d~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 3
+  },
+  {
+   "brand": "沃尔沃",
+   "series": "沃尔沃S90",
+   "series_id": 1281,
+   "min_price": 22.99,
+   "max_price": 29.39,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 14660,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/85aadd38308745acafc138573dd26671~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "沃尔沃",
+   "series": "沃尔沃S90 PHEV",
+   "series_id": 2937,
+   "min_price": 27.69,
+   "max_price": 36.09,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 609,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/f4c206b03bf042fc9b8653f1fe3df7dd~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "沃尔沃",
+   "series": "沃尔沃ES90",
+   "series_id": 25226,
+   "min_price": 38.99,
+   "max_price": 45.99,
+   "levels": [
+    "中大型车"
+   ],
+   "energies": [],
+   "count": 69,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b7e1c4f1a19d40ec9b7280bdf3a06ef8~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 4
+  },
+  {
+   "brand": "起亚",
+   "series": "奕跑",
+   "series_id": 2890,
+   "min_price": 5.59,
+   "max_price": 5.99,
+   "levels": [
+    "小型SUV"
+   ],
+   "energies": [],
+   "count": 21954,
+   "image": "https://p9-dcd.byteimg.com/motor-mis-img/3634d1e1b33e9b6c6c8163d55fcca20c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 10
+  },
+  {
+   "brand": "沃尔沃",
+   "series": "沃尔沃EX30",
+   "series_id": 9028,
+   "min_price": 13.98,
+   "max_price": 19.98,
+   "levels": [
+    "小型SUV"
+   ],
+   "energies": [],
+   "count": 631,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/b38da36d69f74ddda97b455c0e8a7e98~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 10
+  },
+  {
+   "brand": "起亚",
+   "series": "索奈",
+   "series_id": 9494,
+   "min_price": 7.29,
+   "max_price": 8.19,
+   "levels": [
+    "小型SUV"
+   ],
+   "energies": [],
+   "count": 55,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/f51d6641c9c34d02b7833d4b2f9fd602~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 10
+  },
+  {
+   "brand": "起亚",
+   "series": "赛图斯",
+   "series_id": 8934,
+   "min_price": 7.99,
+   "max_price": 15.99,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 18733,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/0149bd9bbc69429bb86ee6b4fa33f2fa~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "现代",
+   "series": "途胜",
+   "series_id": 1322,
+   "min_price": 11.58,
+   "max_price": 14.18,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 18625,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/5105f4c26b00494cb2e2986ab373e02e~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "起亚",
+   "series": "狮铂拓界",
+   "series_id": 6070,
+   "min_price": 10.99,
+   "max_price": 23.78,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 10726,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/187b3d71fd0d43a1a8d0f12e95934de7~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "雪铁龙",
+   "series": "天逸 C5 AIRCROSS",
+   "series_id": 1642,
+   "min_price": 11.97,
+   "max_price": 13.37,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 1910,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/584430233aa24292b5aed5b6af18458c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "现代",
+   "series": "现代ix35",
+   "series_id": 1323,
+   "min_price": 9.18,
+   "max_price": 11.28,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 1268,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/4759d1d531d7489dbb01a2bad3506c6b~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "沃尔沃",
+   "series": "沃尔沃XC40",
+   "series_id": 3355,
+   "min_price": 14.49,
+   "max_price": 21.79,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 870,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/165c411572eb454c894fa8363db5f915~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "标致",
+   "series": "标致4008",
+   "series_id": 340,
+   "min_price": 12.47,
+   "max_price": 13.97,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 632,
+   "image": "https://p3-dcd.byteimg.com/motor-mis-img/736419b6347a430fa6ef5941234c9513~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "起亚",
+   "series": "智跑",
+   "series_id": 1123,
+   "min_price": 13.98,
+   "max_price": 15.78,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 485,
+   "image": "https://p3-dcd.byteimg.com/motor-mis-img/93ee7cb27ef156bcbacc11dc008960e1~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "现代",
+   "series": "EO 羿欧",
+   "series_id": 25427,
+   "min_price": 11.98,
+   "max_price": 18.48,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 1224,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/6b5a8770c1df48a385e673ad748ba3d9~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "起亚",
+   "series": "起亚EV5",
+   "series_id": 9237,
+   "min_price": 14.28,
+   "max_price": 24.88,
+   "levels": [
+    "紧凑型SUV"
+   ],
+   "energies": [],
+   "count": 671,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/8c0e92457a3c418d96d170d35af6afd6~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 11
+  },
+  {
+   "brand": "沃尔沃",
+   "series": "沃尔沃XC60",
+   "series_id": 1282,
+   "min_price": 23.99,
+   "max_price": 30.99,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 26177,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/3e80f01f2cf448f9ac80f28a621be7f5~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "标致",
+   "series": "标致5008",
+   "series_id": 341,
+   "min_price": 14.37,
+   "max_price": 15.97,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 1580,
+   "image": "https://p9-dcd.byteimg.com/tos-cn-i-dcdx/1f931bd350aa4763af406408b1b2c70f~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "现代",
+   "series": "胜达",
+   "series_id": 1324,
+   "min_price": 17.38,
+   "max_price": 24.08,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 1559,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/85040ec8dfb4469a89453da00be8a76a~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "沃尔沃",
+   "series": "沃尔沃XC60 PHEV",
+   "series_id": 1792,
+   "min_price": 28.49,
+   "max_price": 36.99,
+   "levels": [
+    "中型SUV"
+   ],
+   "energies": [],
+   "count": 794,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/c2173354ce984c0f9b689e27cf3e57e5~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 12
+  },
+  {
+   "brand": "沃尔沃",
+   "series": "沃尔沃XC70",
+   "series_id": 25485,
+   "min_price": 21.49,
+   "max_price": 31.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 32055,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/1b9bfebdc17a4047b765d59fad62c8fe~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "沃尔沃",
+   "series": "沃尔沃EX90",
+   "series_id": 6172,
+   "min_price": 45.99,
+   "max_price": 52.99,
+   "levels": [
+    "中大型SUV"
+   ],
+   "energies": [],
+   "count": 128,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/9366e841adbf4410b3680164aa1b426f~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 13
+  },
+  {
+   "brand": "现代",
+   "series": "库斯途",
+   "series_id": 5034,
+   "min_price": 12.78,
+   "max_price": 17.38,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 13947,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/1021e1ea21ad48cc8a366e29eee380b3~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "起亚",
+   "series": "嘉华",
+   "series_id": 1126,
+   "min_price": 22.39,
+   "max_price": 27.49,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 754,
+   "image": "https://p3-dcd.byteimg.com/motor-mis-img/c6ac1024c4633112f738ffc8fc41b52c~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  },
+  {
+   "brand": "沃尔沃",
+   "series": "沃尔沃EM90",
+   "series_id": 9262,
+   "min_price": 49.8,
+   "max_price": 49.8,
+   "levels": [
+    "MPV(未细分)"
+   ],
+   "energies": [],
+   "count": 453,
+   "image": "https://p3-dcd.byteimg.com/tos-cn-i-dcdx/a8576dde5a0b482ca4fbd49702adc93f~tplv-resize:640:0.png?psm=motor.rank.data",
+   "outter_detail_type": 24
+  }
+ ]
+}
