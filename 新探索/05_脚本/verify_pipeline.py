@@ -73,14 +73,20 @@ def main():
         print("[提示] 有素材但无 2025+ 参数、进不了清单 %d 款: %s" % (len(no_spec), no_spec))
 
     # 5 清单去重：A/C/G 段同一对车不得重复（F 同车、D 榜单、E 三车不适用）
-    rows = [l for l in md.splitlines() if l.startswith("| ") and "`" in l]
-    nos = [int(m.group(1)) for m in re.finditer(r"^\|\s*(\d{3,4})\s*\|", md, re.M)]
-    n_total = max(nos) if nos else len(rows)
+    # 编号是递增的整数，5 位数（≥10000）也要算进去，否则条数会被截在前 9999
+    nos = [int(m.group(1)) for m in re.finditer(r"^\|\s*(\d+)\s*\|", md, re.M)]
+    n_total = max(nos) if nos else 0
     pairs = []
-    for l in rows:
+    cur = ""
+    for l in md.splitlines():
+        if l.startswith("## "):
+            cur = l[3:4]
+            continue
+        if not (l.startswith("| ") and "`" in l):
+            continue
         cells = [c.strip() for c in l.strip("|").split("|")]
-        if len(cells) >= 9 and cells[0].isdigit() and int(cells[0]) <= 1842:
-            pairs.append(tuple(sorted((cells[1], cells[2]))))
+        if len(cells) >= 9 and cells[0].isdigit() and cur in ("A", "C", "G"):
+            pairs.append((cur,) + tuple(sorted((cells[1], cells[2]))))
     dup = len(pairs) - len(set(pairs))
     if dup > 0:
         seen = {}
