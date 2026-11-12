@@ -42,7 +42,9 @@ def render(rows):
         out.append("| 短标题 | %s |" % (r["短标题"] or "—"))
         out.append("| 配音稿 | %s |" % (r["配音"] or "—"))
         out.append("| 成图 | `%s\\%s` |" % (IMGDIR, r["成图"] or "（待出）"))
-        out.append("| 成片命名 | `%s` |" % (r.get("视频文件名") or "%s_%s_%s_8s.mp4" % (r["日期"], r["时点"].replace(":", ""), theme_of(r)))
+        vname = r.get("视频文件名") or ("%s_%s_%s_8s.mp4"
+                                       % (r["日期"], r["时点"].replace(":", ""), theme_of(r)))
+        out.append("| 成片命名 | `%s` |" % vname)
         out.append("")
         out.append("**发布描述**\n")
         out.append("```")
