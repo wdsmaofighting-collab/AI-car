@@ -5,6 +5,7 @@ r"""把本周排期的对比图做成 9 秒成片
 import os
 import csv
 import sys
+import random
 import subprocess
 import asyncio
 
@@ -13,6 +14,7 @@ SCHED = os.path.join(BASE, "02_参数库", "排期台账_本周.csv")
 IMGDIR = os.path.join(BASE, "03_对比方案", "本周_2026-11-13至11-15")
 OUTDIR = os.path.join(BASE, "04_成片", "本周_2026-11-13至11-15")
 AUDDIR = os.path.join(OUTDIR, "audio")
+COVDIR = os.path.join(OUTDIR, "_封面")
 
 FF = r"C:\ffmpeg\bin\ffmpeg.exe"
 FP = r"C:\ffmpeg\bin\ffprobe.exe"
@@ -21,12 +23,36 @@ SKILL = r"C:\Users\peace\AppData\Local\Doubao\User Data\Default\.doubao\agent_mo
 sys.path.insert(0, os.path.join(SKILL, "scripts"))
 from universal_tts import generate_voice  # noqa: E402
 
-BGM = os.path.join(SKILL, "assets", "audio.mp3")
-
+BGM_DIR = r"D:\work\副业\配音"
 TOTAL = 9.0
 LEAD = 0.25          # 人声延后，先让封面图独立出现
 MAXVO = 8.3          # 人声上限，超出则加速
 SPEAKER = "zh_male_huoli"
+
+
+def pick_bgm():
+    """从用户给的配音目录随机挑一首，只用开头段（高潮在前）"""
+    files = sorted(f for f in os.listdir(BGM_DIR) if f.lower().endswith(".mp3"))
+    if not files:
+        raise SystemExit("配音目录没有 mp3：%s" % BGM_DIR)
+    good = []
+    for f in files:
+        p = os.path.join(BGM_DIR, f)
+        r = subprocess.run([FP, "-v", "error", "-select_streams", "a",
+                            "-show_entries", "stream=codec_name",
+                            "-of", "default=nw=1:nk=1", p],
+                           capture_output=True, text=True)
+        if r.stdout.strip():
+            good.append(p)
+    if not good:
+        raise SystemExit("配音目录里没有可用的音频流")
+    pick = random.choice(good)
+    print("[BGM] %s  (候选 %d 首: %s)" % (os.path.basename(pick), len(good),
+          " / ".join(os.path.basename(x) for x in good)))
+    return pick
+
+
+BGM = pick_bgm()
 
 TAILS = [
     "评论区说说你选哪台。",
@@ -63,8 +89,8 @@ def build(img, voice, out, vd):
     frames = int(TOTAL * 30)
 
     fc = (
-        "[0:v]scale=1188:2112:flags=lanczos,"
-        "zoompan=z='min(zoom+0.0006,1.10)':d=%d:"
+        "[0:v]scale=1100:1956:flags=lanczos,"
+        "zoompan=z='min(zoom+0.00008,1.015)':d=%d:"
         "x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,"
         "format=yuv420p[v];"
         "[1:a]%sadelay=%d|%d[a1];"
@@ -86,8 +112,17 @@ def build(img, voice, out, vd):
     return r.returncode, (r.stderr or "")[-400:]
 
 
+def cover_of(video, out, t=None):
+    """封面取视频正中间那一帧"""
+    t = TOTAL / 2 if t is None else t
+    r = subprocess.run([FF, "-y", "-v", "error", "-ss", "%.2f" % t, "-i", video,
+                        "-frames:v", "1", out], capture_output=True, text=True)
+    return os.path.exists(out) and os.path.getsize(out) > 1000
+
+
 def main():
     os.makedirs(AUDDIR, exist_ok=True)
+    os.makedirs(COVDIR, exist_ok=True)
     recs = list(csv.DictReader(open(SCHED, encoding="utf-8-sig")))
     print("台账 %d 条，输出 %s" % (len(recs), OUTDIR))
     ok, fail = 0, []
@@ -99,6 +134,16 @@ def main():
             continue
 
         base = "%s_%s" % (rec["日期"], rec["时点"].replace(":", ""))
+        theme = (rec.get("短标题") or rec.get("标题") or "").replace(" ", "")
+        out = os.path.join(OUTDIR, "%s_%s_9s.mp4" % (base, theme))
+        cov = os.path.join(COVDIR, "%s_%s_封面.png" % (base, theme))
+
+        if os.path.exists(out) and os.path.getsize(out) > 1_000_000:
+            cover_of(out, cov)
+            print("  SKIP %s %s（已存在）" % (rec["日期"], rec["时点"]))
+            ok += 1
+            continue
+
         txt = (rec.get("配音") or "").strip().rstrip("。") + "。" + TAILS[i % len(TAILS)]
         voice = os.path.join(AUDDIR, base + ".mp3")
         vp, backend = tts(txt, voice)
@@ -108,17 +153,16 @@ def main():
             continue
         vd = fp_dur(vp)
 
-        theme = (rec.get("短标题") or rec.get("标题") or "").replace(" ", "")
-        out = os.path.join(OUTDIR, "%s_%s_9s.mp4" % (base, theme))
         code, err = build(img, vp, out, vd)
         if code != 0 or not os.path.exists(out):
             fail.append((rec["日期"], "ffmpeg", err))
             print("  FAIL %s ffmpeg rc=%d %s" % (rec["日期"], code, err[:160]))
             continue
 
+        cover_of(out, cov)
         sz = os.path.getsize(out) / 1024
-        print("  OK %s %s | 配音 %.2fs(%s) 文本%d字 | %.0fKB | %s" % (
-            rec["日期"], rec["时点"], vd, backend, len(txt), sz, os.path.basename(out)))
+        print("  OK %s %s | 配音 %.2fs(%s) 文本%d字 | %.0fKB | 封面 %.1fs" % (
+            rec["日期"], rec["时点"], vd, backend, len(txt), sz, TOTAL / 2))
         ok += 1
 
     print("完成 %d/%d，失败 %d" % (ok, len(recs), len(fail)))
