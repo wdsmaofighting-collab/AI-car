@@ -77,8 +77,20 @@ for lv, cs in levels.items():
                     C.append((a, b, p, "C"))
 
 # ---------- G 纯电 vs 燃油：价差 <= 0.5 万 ----------
+# 必须同车身形式：轿车 vs SUV 这种「电比油」不成立，
+# 观众看到的是两台不同类别的车，对比点会被车型差异冲掉
+def form(lv):
+    if "SUV" in lv:
+        return "SUV"
+    if "MPV" in lv:
+        return "MPV"
+    return "轿车"
+
+
 G = []
 for a, b in itertools.combinations(sorted(by_car), 2):
+    if form(LEVEL[a]) != form(LEVEL[b]):
+        continue
     ea, eb = ENERGY[a], ENERGY[b]
     if (ea & EV and eb & OIL) or (eb & EV and ea & OIL):
         p = pair_rows(by_car[a], by_car[b])
