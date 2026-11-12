@@ -30,8 +30,8 @@ MAXVO = 8.3          # 人声上限，超出则加速
 SPEAKER = "zh_male_huoli"
 
 
-def pick_bgm():
-    """从用户给的配音目录随机挑一首，只用开头段（高潮在前）"""
+def bgm_pool():
+    """从用户给的配音目录取出所有可用音频，每条视频各随机分一首"""
     files = sorted(f for f in os.listdir(BGM_DIR) if f.lower().endswith(".mp3"))
     if not files:
         raise SystemExit("配音目录没有 mp3：%s" % BGM_DIR)
@@ -46,13 +46,8 @@ def pick_bgm():
             good.append(p)
     if not good:
         raise SystemExit("配音目录里没有可用的音频流")
-    pick = random.choice(good)
-    print("[BGM] %s  (候选 %d 首: %s)" % (os.path.basename(pick), len(good),
-          " / ".join(os.path.basename(x) for x in good)))
-    return pick
-
-
-BGM = pick_bgm()
+    print("[BGM] 可用 %d 首：%s" % (len(good), " / ".join(os.path.basename(x) for x in good)))
+    return good
 
 TAILS = [
     "评论区说说你选哪台。",
@@ -80,7 +75,7 @@ def tts(text, out):
     return None, None
 
 
-def build(img, voice, out, vd):
+def build(img, voice, out, vd, bgm):
     rate = 1.0
     if vd > MAXVO:
         rate = min(1.5, vd / MAXVO)
@@ -100,7 +95,7 @@ def build(img, voice, out, vd):
 
     cmd = [FF, "-y", "-loop", "1", "-framerate", "30", "-i", img,
            "-i", voice,
-           "-stream_loop", "-1", "-i", BGM,
+           "-stream_loop", "-1", "-i", bgm,
            "-filter_complex", fc,
            "-map", "[v]", "-map", "[a]",
            "-t", str(TOTAL),
@@ -125,8 +120,11 @@ def main():
     os.makedirs(COVDIR, exist_ok=True)
     recs = list(csv.DictReader(open(SCHED, encoding="utf-8-sig")))
     print("台账 %d 条，输出 %s" % (len(recs), OUTDIR))
+    pool = bgm_pool()
+    random.shuffle(pool)
     ok, fail = 0, []
     for i, rec in enumerate(recs):
+        bgm = pool[i % len(pool)]
         img = os.path.join(IMGDIR, rec.get("成图") or "")
         if not (rec.get("成图") and os.path.exists(img)):
             fail.append((rec["日期"], "缺图", rec.get("成图")))
@@ -153,7 +151,7 @@ def main():
             continue
         vd = fp_dur(vp)
 
-        code, err = build(img, vp, out, vd)
+        code, err = build(img, vp, out, vd, bgm)
         if code != 0 or not os.path.exists(out):
             fail.append((rec["日期"], "ffmpeg", err))
             print("  FAIL %s ffmpeg rc=%d %s" % (rec["日期"], code, err[:160]))
@@ -161,8 +159,9 @@ def main():
 
         cover_of(out, cov)
         sz = os.path.getsize(out) / 1024
-        print("  OK %s %s | 配音 %.2fs(%s) 文本%d字 | %.0fKB | 封面 %.1fs" % (
-            rec["日期"], rec["时点"], vd, backend, len(txt), sz, TOTAL / 2))
+        print("  OK %s %s | 配音 %.2fs(%s) 文本%d字 | %.0fKB | BGM %s | 封面 %.1fs" % (
+            rec["日期"], rec["时点"], vd, backend, len(txt), sz,
+            os.path.basename(bgm), TOTAL / 2))
         ok += 1
 
     print("完成 %d/%d，失败 %d" % (ok, len(recs), len(fail)))
