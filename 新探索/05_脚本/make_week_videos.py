@@ -212,14 +212,63 @@ def cover_of(video, out, t=None):
     return os.path.exists(out) and os.path.getsize(out) > 1000
 
 
+def compose_one(rec, index, bgm, *, force=False, mode=None):
+    """把一条台账记录做成 8 秒成片。
+
+    这是「生成一条成片」的能力本体，脚本和 api 层都调它，逻辑只有一份。
+    rec    : 台账行 dict（需含 日期/时点/对比方式/成图/短标题/配音）
+    index  : 该条在整周里的序号，决定配音音色与尾句
+    bgm    : BGM 文件路径
+    force  : True 时即使同名成片已存在也重建
+    mode   : "wipe" 逐行揭幕 / "drop" 依次弹入；None 时按版面随机（E 固定 drop）
+
+    返回 dict：{ok, out, cover, mode, voice_dur, backend, chars, size, bgm, skipped, reason}
+    失败不抛异常，由调用方决定是跳过还是中断。
+    """
+    img = os.path.join(IMGDIR, rec.get("成图") or "")
+    if not (rec.get("成图") and os.path.exists(img)):
+        return {"ok": False, "reason": "缺成图", "rec": rec}
+
+    is_e = (rec.get("对比方式") or "").strip().upper() == "E"
+    if mode is None:
+        mode = "drop" if is_e else random.choice(["wipe", "drop"])
+
+    base = "%s_%s" % (rec["日期"], rec["时点"].replace(":", ""))
+    theme = (rec.get("短标题") or rec.get("标题") or "").replace(" ", "")
+    out = os.path.join(OUTDIR, "%s_%s_8s.mp4" % (base, theme))
+    cov = os.path.join(COVDIR, "%s_%s_封面.png" % (base, theme))
+
+    if os.path.exists(out) and os.path.getsize(out) > 1_000_000 and not force:
+        cover_of(out, cov)
+        return {"ok": True, "skipped": True, "out": out, "cover": cov, "mode": mode}
+
+    tail = TAILS[index % len(TAILS)]
+    txt = (rec.get("配音") or "").strip().rstrip("。") + "。" + tail
+    voice = os.path.join(AUDDIR, base + ".mp3")
+    vp, backend = tts(txt, voice, C.speaker_for(index))
+    if not vp:
+        return {"ok": False, "reason": "TTS失败", "text": txt, "rec": rec}
+
+    vd = fp_dur(vp)
+    code, err = build(img, vp, out, vd, bgm, mode, is_e)
+    if code != 0 or not os.path.exists(out):
+        return {"ok": False, "reason": "ffmpeg", "code": code, "err": err, "rec": rec}
+
+    cover_of(out, cov)
+    return {"ok": True, "out": out, "cover": cov, "mode": mode, "voice_dur": vd,
+            "backend": backend, "chars": len(txt), "size": os.path.getsize(out), "bgm": bgm}
+
+
 def main():
     sys.stdout.reconfigure(line_buffering=True)
-    start, limit = 0, 0
+    start, limit, force = 0, 0, False
     for a in sys.argv[1:]:
         if a.startswith("--start="):
             start = int(a.split("=", 1)[1])
         elif a.startswith("--limit="):
             limit = int(a.split("=", 1)[1])
+        elif a == "--force":
+            force = True
 
     os.makedirs(AUDDIR, exist_ok=True)
     os.makedirs(COVDIR, exist_ok=True)
@@ -232,52 +281,25 @@ def main():
     print("台账 %d 条，输出 %s，时长 %.0fs，封面 %.1fs" % (len(recs), OUTDIR, TOTAL, TOTAL / 2))
     pool = bgm_pool()
     # 固定种子：分批跑时曲目顺序稳定，保证 9 条各配一首不重样
-    random.seed(20261113)
+    random.seed(SEED)
     random.shuffle(pool)
     ok, fail = 0, []
     for i, rec in enumerate(recs):
-        bgm = pool[(start + i) % len(pool)]
-        img = os.path.join(IMGDIR, rec.get("成图") or "")
-        if not (rec.get("成图") and os.path.exists(img)):
-            fail.append((rec["日期"], "缺图", rec.get("成图")))
-            print("  FAIL %s 缺成图 %s" % (rec["日期"], rec.get("成图")))
+        r = compose_one(rec, start + i, pool[(start + i) % len(pool)], force=force)
+        if not r["ok"]:
+            fail.append((rec["日期"], r.get("reason"),
+                         r.get("err") or r.get("text") or rec.get("成图")))
+            print("  FAIL %s %s" % (rec["日期"], r.get("reason")))
             continue
-
-        is_e = (rec.get("对比方式") or "").strip().upper() == "E"
-        # 三车弹入只有三车版面做得出来，所以 E 固定用它；其余版面随机二选一
-        mode = "drop" if is_e else random.choice(["wipe", "drop"])
-        tag = {"wipe": "逐行揭幕", "drop": ("三车弹入" if is_e else "横带落位")}[mode]
-
-        base = "%s_%s" % (rec["日期"], rec["时点"].replace(":", ""))
-        theme = (rec.get("短标题") or rec.get("标题") or "").replace(" ", "")
-        out = os.path.join(OUTDIR, "%s_%s_8s.mp4" % (base, theme))
-        cov = os.path.join(COVDIR, "%s_%s_封面.png" % (base, theme))
-
-        if os.path.exists(out) and os.path.getsize(out) > 1_000_000:
-            cover_of(out, cov)
+        if r.get("skipped"):
             print("  SKIP %s %s（已存在）" % (rec["日期"], rec["时点"]))
             ok += 1
             continue
-
-        txt = (rec.get("配音") or "").strip().rstrip("。") + "。" + TAILS[i % len(TAILS)]
-        voice = os.path.join(AUDDIR, base + ".mp3")
-        vp, backend = tts(txt, voice, C.speaker_for(start + i))
-        if not vp:
-            fail.append((rec["日期"], "TTS失败", txt))
-            print("  FAIL %s TTS 失败" % rec["日期"])
-            continue
-        vd = fp_dur(vp)
-
-        code, err = build(img, vp, out, vd, bgm, mode, is_e)
-        if code != 0 or not os.path.exists(out):
-            fail.append((rec["日期"], "ffmpeg", err))
-            print("  FAIL %s ffmpeg rc=%d %s" % (rec["日期"], code, err[:160]))
-            continue
-
-        cover_of(out, cov)
-        sz = os.path.getsize(out) / 1024
+        is_e = (rec.get("对比方式") or "").strip().upper() == "E"
+        tag = {"wipe": "逐行揭幕", "drop": ("三车弹入" if is_e else "横带落位")}[r["mode"]]
         print("  OK %s %s | %s | 配音 %.2fs(%s) %d字 | %.0fKB | BGM %s" % (
-            rec["日期"], rec["时点"], tag, vd, backend, len(txt), sz, os.path.basename(bgm)))
+            rec["日期"], rec["时点"], tag, r["voice_dur"], r["backend"], r["chars"],
+            r["size"] / 1024, os.path.basename(r["bgm"])))
         ok += 1
 
     print("完成 %d/%d，失败 %d" % (ok, len(recs), len(fail)))
