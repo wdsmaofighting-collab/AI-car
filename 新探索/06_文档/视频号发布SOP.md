@@ -1,7 +1,8 @@
-# 视频号发布 SOP · 已验证可自动化的完整流程
+# 视频号发布 SOP（v2 · 2026-11-13 实测版）
 
-> 2026-11-12 首次跑通 ｜ 第一条《8万 一台朗逸一台轩逸》已定时 2026-11-13 07:00 发表成功。
-> 本文件是「怎么发」的唯一口径，与《项目铁律》第 24–34 条配套。
+> v1 写于 2026-11-12（首条跑通），v2 是同日批量排 4 条的真实路径。
+> 与《项目铁律》第 24–34、45 条配套；**第 45 条（单条 15 分钟熔断）优先于本文件所有「重试、恢复」建议**。
+> 实战结论：正常路径 **2 cell / 约 2 分钟一条**；故障条不要死磕，按第 45 条停。
 
 ---
 
@@ -9,144 +10,211 @@
 
 | 项 | 值 |
 |---|---|
-| 浏览器 | 豆包 App 内浏览器（`computer_use_tool` 的 `bu` 平面，`aha_browser_use`） |
-| 账号 | 已登录「Ai评车」，`channels.weixin.qq.com/platform` 可直开 |
+| 浏览器 | 豆包 App 内浏览器，`computer_use_tool` 的 `bu` 平面（`aha_browser_use`） |
 | 发布页 | `https://channels.weixin.qq.com/platform/post/create` |
-| 视口 | 实测 399~562 × 931（窄），**表单横向渲染在 x≈664 之外，必须横向滚动才能看到** |
-| 输入文件 | 从 `02_参数库\发布清单_本周.csv` 逐条取「视频路径 / 封面路径 / 标题 / 短标题 / 描述」 |
+| 列表页 | `https://channels.weixin.qq.com/platform/post/list`（**唯一验收口径**） |
+| 视口 | 915×931（坐标换算按此，换设备必须重测） |
+| 封面 | `_封面\*_封面.png`，第 **6.0** 秒帧，1080×1920；`*_封面3x4.png` 为 1080×1440 |
+| 文案来源 | `02_参数库\发布清单_本周.csv`（13 字段，机读）；人读版 `06_文档\发布清单_本周_*.md` |
 
 ---
 
-## 二、流程（按顺序，每步都要观察结果）
+## 二、页面结构（先懂这个，后面全顺）
 
-### 1. 打开出版页
+- 页面是 **wujie 微前端**，所有表单在 `wujie-app.shadowRoot` 里，shadow 深度 1。
+- `document.body.innerText` 只有 12 字符，`bu.get_page_text()` / `bu.snapshot()` 拿不到表单内容 —— **只能走 `bu.js()` 递归 shadow + `bu.screenshot()` 看布局**。
+- 表单横向落在 `x≈664~980`，纵向内容高 1641、视口 931，**必须先滚到底**才能看到定时/原创/标注/发表。
+- 滚动容器：`overflowY:auto|scroll && scrollHeight > clientHeight+30` 的第一个元素。
+
+通用遍历器（下面每段都复用）：
+
+```js
+const walk = (r, fn) => { for (const e of r.querySelectorAll('*')) { if (fn(e)) return e;
+  if (e.shadowRoot) { const g = walk(e.shadowRoot, fn); if (g) return g; } } return null; };
+```
+
+---
+
+## 三、Cell 1：上传
+
 ```python
 bu.navigate("https://channels.weixin.qq.com/platform/post/create")
-bu.wait_for_load(timeout=20)   # 加载慢，等 3s 再看
+bu.wait_for_load(timeout=20)
 ```
 
-### 2. 上传视频 —— **关键突破，别走弯路**
-页面用的是微信自研组件，**`input[type=file]` 在 shadow DOM 里**，`bu.upload_file('input[type="file"]')` 匹配不到；
-点上传按钮也不会在 DOM 里生成 input，main 桌面上也不弹系统文件框（试过 cu 截屏确认）。
-正解：遍历 shadow root 拿到那个 input，再用 CDP 直接灌文件。
+**① 等 file input 出现再动它。** 页面刚 load 完时 input 可能还没渲染，先轮询 `input[type=file]` 计数为 1（最多 12 次 × 1s）。
 
-```python
-V = r"D:\work\副业\ai_-car\新探索\04_成片\本周_2026-11-13至11-15\2026-11-13_0700_A_大众朗逸对日产轩逸_8s.mp4"
-expr = ("(()=>{let el=null;const walk=r=>{for(const e of r.querySelectorAll('*')){"
-        "if(e.tagName==='INPUT'&&e.type==='file')el=e;if(e.shadowRoot)walk(e.shadowRoot);}};"
-        "walk(document);return el;})()")
-r  = bu.cdp("Runtime.evaluate", expression=expr, returnByValue=False)
-oid = r["result"]["objectId"]                     # 注意：objectId 在 r["result"]，不是 r["result"]["result"]
-bu.cdp("DOM.setFileInputFiles", files=[V], objectId=oid)
-```
-成功标志：页面出现视频缩略图 + 播放进度条 + 「删除」按钮。
+**② 把 input 移出 shadow 再 upload。**（v2 关键简化，不用 CDP `DOM.setFileInputFiles`）
 
-### 3. 填描述（contenteditable，不是 textarea）
-```python
-# 聚焦 input-editor 后必须走 CDP 输入，直接赋 innerText 不触发 Vue 的 input 事件
-bu.js("...el.focus()...")                          # 遍历 shadow 找 isContentEditable 元素
-bu.cdp("Input.insertText", text=描述)               # 支持 \n 换行
-```
-描述填进去后，话题会被自动识别成独立 chip（`#大众` `#日产` …），不用另加。
-
-### 4. 填短标题
-```python
-bu.type("n135", 短标题)     # ref 每次重新 snapshot 取，别复用旧 ref
+```js
+// 找到 input 后搬进 body 并赋 id
+document.body.appendChild(inp); inp.id = 'jy-up';
+inp.style.cssText = 'position:fixed;left:0;top:0;width:10px;height:10px;opacity:0';
 ```
 
-### 5. 勾原创声明 —— **有二级弹层**
-点原创 checkbox → 弹出「原创权益」浮层 → **必须先勾「我已阅读并同意《原创声明须知》和《使用条款》」**，
-否则右侧「声明原创」按钮是灰的，点了不生效。
 ```python
-bu.click(原创checkbox_ref)      # 或坐标
-bu.click_xy(149, 536)           # 勾同意（562 宽视口下的实测坐标）
-bu.click_xy(938, 622)           # 「声明原创」
+print(bu.js(MOVE))                      # 期望 'MOVED'
+bu.upload_file("#jy-up", V)             # V = 04_成片\...\*_8s.mp4 全路径
 ```
-成功标志：浮层关闭，checkbox 保持 `[checked]`。
 
-### 6. 选视频标注（含 AI 生成）
-点「选择视频标注」→ 浮层选项：无需标注 / **含AI生成内容** / 虚构剧情 / 个人观点 / 营销广告 / 自行拍摄。
-```python
-bu.click("n205")     # 打开
-bu.click("n276")     # 含AI生成内容
+**③ 就绪判据只有一个：`视频描述` + `删除` 同时出现。**
+
+```js
+return (t.indexOf('视频描述') >= 0 && t.indexOf('删除') >= 0) ? '1' : '0';
 ```
-成功标志：该字段显示「含AI生成内容」。
 
-### 7. 设定时发表（07:00 / 11:00 / 19:00）
-先点「定时」radio → 出现「发表时间」（默认当前+若干，实测给的是 02:00）→ 点它开日历 → 选中日期 →
-点底部「时间」输入框 → `ctrl+a` + `Input.insertText("07:00")` + Enter → **点面板外空白处**让值回写。
+> 别用「更换封面」判断 —— 页面上没有这段文字，用了会白等到超时（v1 踩过，白等 112 秒）。
+
+轮询 6s × 10 次即可，命中通常 6~12 秒。
+
+---
+
+## 四、Cell 2：文案 + 定时 + 声明 + 提交（一条一次搞定）
+
+### 4.1 写描述（contenteditable）
+
+```js
+const ed = walk(document, e => e.isContentEditable); ed.focus();
+document.execCommand('insertText', false, TEXT);
+```
+
+`execCommand` 比 `Input.insertText` 更稳（不用管 IME、不用点准光标）。校验 `ed.textContent.length`。
+
+### 4.2 写短标题（input）
+
+`HTMLInputElement.prototype.value` 原型 setter + `input`/`change` 事件，直接赋值 Vue 不认。
+
+### 4.3 滚到底 + 选「定时」
+
+```js
+// 滚到底
+sc[0].scrollTop = sc[0].scrollHeight;
+// radio[0]=不定时 radio[1]=定时
+if (!rs[1].checked) rs[1].click();
+```
+
+**注意**：滚到底后 `scrollTop` 实测 609 或 718，**不固定**（描述长短不同）→ 后面所有点击一律动态读 rect，禁止硬编码。
+
+### 4.4 设发表时间（两个坑）
+
+**坑 A：硬编码坐标会失效。** 一律读 rect 再点：
+
+```js
+const el = walk(document, e => e.tagName === 'INPUT' && (e.placeholder||'').indexOf('请选择发表时间') >= 0);
+const r = el.getBoundingClientRect();   // 实测 [664,517,316,20]
+```
+
+> 小时/分钟列表是 `<ol><li>`（24/60 项），但本环境 `getBoundingClientRect()` **恒为 0×0 不布局**，v1 手册的 ol/li DOM 派发在这里用不了，别再试。
+
+**坑 B：日历默认挂在「今天」。** 跨天排片（凌晨排明天的）会停在当前日，只改时分 = 把明天内容排到今天。
+→ 读回显后**先比对日期**，不对就点目标日期格：
+
+```js
+// 只认叶子节点、且在日历区（x>600, 450<y<900, 10<width<80）
+if (e.children.length === 0 && t === '14') ...
+```
+
+然后点底部「时间」输入框（`placeholder*='请选择时间'`，实测 `[751,860,98,34]`）：
 
 ```python
-bu.click(定时radio_ref)
-bu.click_xy(623, 579)                    # 点「发表时间」显示框，弹出日历
-bu.click_xy(561, 954)                    # 点底部时间输入框
+bu.click_xy(...)                 # 点它
 bu.hotkey("ctrl", "a")
 bu.cdp("Input.insertText", text="07:00")
 bu.press_key("Enter")
-bu.click_xy(200, 60)                     # 点面板外，值回写为 2026-11-13 07:00
+bu.click_xy(400, 300)            # 点左侧预览区空白关闭面板（安全区）
 ```
-坑：点 (500,200) 会误开「添加到合集」下拉（里面有历史合集），**关掉即可，绝不能选**。
 
-### 8. 逐项核对再发
+**回显必须读到 `2026-11-14 07:00` 这种完整值才算成。**
+
+### 4.5 原创（三级弹层，全走 DOM）
+
+```js
+// ① 主 checkbox：第 0 个 offsetParent!==null 的
+// ② 弹窗里同意条款：第 1 个可见 checkbox
+// ③ 按钮文本精确为「声明原创」（同层还有 取消/保存草稿/手机预览/发表，点错就是没声明）
+```
+
+### 4.6 AI 标注（下拉，不是 checkbox）
+
+- **必须找叶子节点**：`children.length===0 && text==='选择视频标注'`（实测 `[666,700,84,18]`，点中心 `(773,761)`）。
+  找父容器会拿到 `DIV.finder-page PostCreate`，rect 是整屏 `[0,0,915,931]`，点了没反应。
+- 展开后选项「含AI生成内容」实测 `[666,787,310,20]`，点中心 `(897,856)`。
+- 选中后该行文本本身变成「含AI生成内容」→ 以此验证。
+
+### 4.7 提交
+
+```js
+const t = btns.find(b => b.offsetParent !== null && b.textContent.trim() === '发表');
+t.click();
+```
+
+**提交后不要立刻 `navigate`** —— 这是页面卡死的主要触发点（见 §六）。先 `time.sleep(8)` 再读 `current_tab()`，URL 自己变了就走；没变才轻量跳一次。
+
+---
+
+## 五、核验（唯一标准）
+
+```python
+bu.navigate("https://channels.weixin.qq.com/platform/post/list")
+```
+
+- 读条目自身文本 `/将于20\d\d年\d\d月\d\d日 \d\d:\d\d发表/`，首条即本次；
+- 交叉验证「视频(N)」计数：每成功一条 +1（本轮起点 120 → 121）；
+- **表单回显不可信**（v1 记过「回显 08:00、实际提交 15:00」）。
+
+---
+
+## 六、故障与熔断（第 45 条铁律）
+
+### 6.1 卡死特征
+
+提交后 `bu.js` / `bu.cdp` / `bu.screenshot` 同时报 `GAC pipe read timed out`，
+随后 `another page operation is already running`，`bu.list_tabs()` 仍返回 `status: Ready`（**不能据此判断页面可用**）。
+
+### 6.2 熔断规则（硬性）
+
+| 条件 | 动作 |
+|---|---|
+| 单条从打开发布页起 ≥ 15 分钟 | 停，等你决策 |
+| `GAC pipe read timed out` 连续 2 次 | 停，不试第 3 次 |
+| `another page operation is already running` | 停，说明有挂起的页面操作 |
+| `page did not become ready` 连续 2 次 | 停 |
+
+停止后只输出：卡在哪一步、已确认什么、需要你做什么（通常一句「请刷新页面」），**并改用文字直接告诉你**（`interaction_request_action` 走同一通道，页面卡死时它也会超时，v1 因此没送达）。
+
+### 6.3 已证实走不通（别再试）
+
+- `bu.upload_file('input[type="file"]')` → `file input selector did not match`（input 在 shadow 内）
+- 点上传按钮（ref 或坐标）→ 不生成 input，桌面也无系统文件框
+- 直接赋 `input.value` → Vue 不认，时间框保持旧值
+- `Emulation.setDeviceMetricsOverride` 放大视口 → 截图不跟随、坐标失准
+- ol/li DOM 派发小时分钟 → 列表 rect 恒 0×0
+- 页面卡死后 `navigate` / `switch_tab` / `cdp Page.navigate` → 全部超时
+
+---
+
+## 七、耗时基准（2026-11-13 实测）
+
+| 条目 | 浏览器调用次数 | 说明 |
+|---|---|---|
+| 第 2 条（首次走 v2） | 18 | 含 NO_INPUT、PROBE、ol/li 试错 |
+| 第 3 条 | 12 | 上传判据写错白等 220s + 坐标硬编码返工 |
+| 第 4 条（路径成熟） | **4** | 约 2~3 分钟，正常水位 |
+| 第 4 条卡死善后 | 7 次调用 + 73 分钟等待 | **反例，按第 45 条应在第 2 次超时即停** |
+
+目标水位：**2 cell / 条、≤3 分钟 / 条、批量 5 条 ≤15 分钟**。
+
+---
+
+## 八、发布前自检清单
+
 | 字段 | 期望 |
 |---|---|
+| 视频 | 已上传，缩略图 + 删除按钮 |
+| 描述 | 8~10 话题，含前五车品牌 |
 | 短标题 | 6~16 字，无标点 |
-| 位置 | 北京市（默认，可不改） |
-| 添加到合集 | **空**（铁律 30） |
-| 链接 / 活动 | 空 / 不参与活动 |
-| 定时发表 | 已选，时间 = 目标时点 |
-| 声明原创 | `[checked]` |
+| 定时发表 | 已选，值 = 目标时点**且日期正确** |
+| 声明原创 | `[checked]`，弹层已关 |
 | 视频标注 | 含AI生成内容 |
-
-### 9. 怀疑布局错乱时 —— 横向滚动定位
-窄视口下表单在 x≈664~980，看不到右侧字段。用滚动容器摆位：
-```python
-js = """(()=>{let sc=null;const walk=r=>{for(const e of r.querySelectorAll('*')){let s;
-try{s=getComputedStyle(e);}catch(_){s=null;}
-if(s&&(s.overflowY==='auto'||s.overflowY==='scroll')&&e.scrollHeight>e.clientHeight+30)sc=e;
-if(e.shadowRoot)walk(e.shadowRoot);}};walk(document);
-sc.scrollLeft=470; sc.scrollTop=620; return 'ok';})()"""
-bu.js(js)
-```
-`app-body` 容器实测 `scrollWidth 1169 / clientWidth 554 / scrollHeight 1641`。
-别用 `Emulation.setDeviceMetricsOverride` 放大视口——页面会按新宽度重排但截图仍是物理视口，反而更乱。
-
-### 10. 提交
-```python
-bu.click_xy(815, 891)   # 「发表」按钮
-```
-成功标志：URL 跳到 `/platform/post/list`，右上角 toast「已发表」，
-列表首条显示「将于 2026年11月13日 07:00 发表」。
-
----
-
-## 三、实测耗时
-
-| 阶段 | 首次（边试边摸路） | 已知路径预估 |
-|---|---|---|
-| 传视频 → 预览出现 | ~20 s | ~20 s |
-| 描述 + 短标题 | ~15 s | ~10 s |
-| 原创（含二级弹层） | ~40 s | ~15 s |
-| 视频标注 | ~10 s | ~8 s |
-| 定时 | ~90 s（坐标试错） | ~15 s |
-| 提交 → 已发表 | ~10 s | ~10 s |
-| **合计** | **约 12 分钟**（含反复截图定位） | **约 2 分钟/条** |
-
-9 条按已知路径跑，预计 20 分钟内可全部排完。
-
----
-
-## 四、失败路径（已证实走不通，别再试）
-
-- `bu.upload_file('input[type="file"]', path)` → `file input selector did not match`
-- 点上传按钮（ref 或坐标）→ 只拿到焦点，DOM 不生成 input，main 桌面也无系统文件框
-- `document.querySelectorAll('input')` → 0（全在 shadow DOM）
-- 直接给 `input.value` 赋值 → Vue 不认，时间框仍是旧值
-- `Emulation.setDeviceMetricsOverride` 放大视口 → 截图不跟随，操作坐标失准
-
-## 五、待补
-
-- 封面：发布页默认取视频首帧生成 3:4 预览图，**本次未单独上传「中间帧封面」**。
-  若要在信息流用 4.0s 中间帧封面，需在「封面预览 → 编辑」里上传 `_封面\*.png`。
-  注意视频号封面展示比例是 **3:4**，直接传 1080×1920 会上下被裁，标题与右下水印有被切风险。
-- 一次跑多条时的批量脚本：目前仍是逐条 GUI 操作，未封成一次性脚本（受限于 `bu` 只能在 `computer_use_tool` 内调用）。
+| 添加到合集 | **空**（铁律 30，永久不加） |
+| 位置 / 链接 / 活动 | 北京市 / 空 / 不参与活动 |
