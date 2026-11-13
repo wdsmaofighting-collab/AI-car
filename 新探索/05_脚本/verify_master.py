@@ -5,9 +5,14 @@ import os
 import re
 
 BASE = r"D:\work\副业\ai_-car\新探索"
-IMGS = [os.path.join(BASE, "01_素材库", "车图"), os.path.join(BASE, "01_素材库", "车图_原图")]
+# 车图_原图 是可选备份（2026-11-13 已清理出仓库，可用 fetch_and_replate.py 随时重下），不存在就跳过
+IMGS = [p for p in (os.path.join(BASE, "01_素材库", "车图"),
+                    os.path.join(BASE, "01_素材库", "车图_原图")) if os.path.isdir(p)]
 MASTER = os.path.join(BASE, "02_参数库", "车型配置总表.csv")
 PAT = re.compile(r"^.+_\d{4}款_45\.png$")
+
+if not IMGS:
+    raise SystemExit("[FAIL] 01_素材库\\车图 目录不存在，无法自检")
 
 for d in IMGS:
     fs = [f for f in os.listdir(d) if f.lower().endswith(".png")]
