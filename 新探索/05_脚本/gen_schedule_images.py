@@ -2,16 +2,22 @@ r"""按排期台账批量出图，复用 make_vs_modes 的版式函数
 支持 A（同价对位）/ C（越级挑战）/ G（纯电vs燃油）/ D（单项极限榜）
 """
 import os
+import sys
 import csv
 import re
 import importlib.util
 
 from PIL import Image, ImageDraw, ImageFont
 
-BASE = r"D:\work\副业\ai_-car\新探索"
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+import week_config as C  # noqa: E402  统一配置：路径与周目录都从这里来
+
+BASE = C.BASE
 SC = os.path.join(BASE, "05_脚本")
-SCHED = os.path.join(BASE, "02_参数库", "排期台账_本周.csv")
-OUTDIR = os.path.join(BASE, "03_对比方案", "本周_2026-11-13至11-15")
+SCHED = C.SCHED
+OUTDIR = C.IMGDIR
 
 _spec = importlib.util.spec_from_file_location("m", os.path.join(SC, "make_vs_modes.py"))
 m = importlib.util.module_from_spec(_spec)
@@ -435,8 +441,8 @@ def backfill(recs, done):
     if MARK in txt:
         txt = txt.split("\n" + MARK)[0].rstrip() + "\n"
     rows = ["", MARK, "",
-            "> 1080×1920，象牙底 `#F4F2ED` + 白面板 `#FFFFFF`，与 `03_对比方案\八种样例_2026-11-12\` 版式一致",
-            "> 目录：`03_对比方案\本周_2026-11-13至11-15\`", "",
+            r"> 1080×1920，象牙底 `#F4F2ED` + 白面板 `#FFFFFF`，与 `03_对比方案\八种样例_2026-11-12\` 版式一致",
+            "> 目录：`%s`" % OUTDIR.replace("\\", "\\"), "",
             "| 日期 | 时点 | 方式 | 成图 |", "|---|---|---|---|"]
     for d, t, mo, p in sorted(done):
         rows.append("| %s | %s | %s | `%s` |" % (d[5:], t, mo, os.path.basename(p)))

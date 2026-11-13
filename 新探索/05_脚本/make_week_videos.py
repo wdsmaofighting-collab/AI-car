@@ -16,27 +16,33 @@ import asyncio
 
 from PIL import Image, ImageDraw
 
-BASE = r"D:\work\副业\ai_-car\新探索"
-SCHED = os.path.join(BASE, "02_参数库", "排期台账_本周.csv")
-IMGDIR = os.path.join(BASE, "03_对比方案", "本周_2026-11-13至11-15")
-OUTDIR = os.path.join(BASE, "04_成片", "本周_2026-11-13至11-15")
-AUDDIR = os.path.join(OUTDIR, "audio")
-COVDIR = os.path.join(OUTDIR, "_封面")
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+import week_config as C  # noqa: E402  统一配置：路径、时长、种子、音色都从这里来
 
-FF = r"C:\ffmpeg\bin\ffmpeg.exe"
-FP = r"C:\ffmpeg\bin\ffprobe.exe"
+BASE = C.BASE
+SCHED = C.SCHED
+IMGDIR = C.IMGDIR
+OUTDIR = C.OUTDIR
+AUDDIR = C.AUDDIR
+COVDIR = C.COVDIR
 
-SKILL = r"C:\Users\peace\AppData\Local\Doubao\User Data\Default\.doubao\agent_mode\workspace\.user_skills\jianying-editor"
+FF = C.FF
+FP = C.FP
+
+SKILL = C.JIANYING_SKILL
 sys.path.insert(0, os.path.join(SKILL, "scripts"))
 from universal_tts import generate_voice  # noqa: E402
 
-BGM_DIR = r"D:\work\副业\配音"
-TOTAL = 8.0          # 成片总长 8 秒
-FPS = 30
-NFRAME = int(TOTAL * FPS)
-LEAD = 0.25          # 人声延后，先让封面图独立出现
-MAXVO = 7.3          # 人声上限，超出则加速
-SPEAKER = "zh_male_huoli"
+BGM_DIR = C.BGM_DIR
+TOTAL = C.TOTAL      # 成片总长 8 秒
+FPS = C.FPS
+NFRAME = C.NFRAME
+LEAD = C.LEAD        # 人声延后，先让封面图独立出现
+MAXVO = C.MAXVO      # 人声上限，超出则加速
+SPEAKER = C.SPEAKER_FALLBACK
+SEED = C.SEED
 
 # 三车版面的固定坐标（draw_E 模板）
 E_XS = [350, 588, 836]
@@ -80,11 +86,12 @@ def fp_dur(p):
         return 0.0
 
 
-def tts(text, out):
-    p = asyncio.run(generate_voice(text, out, speaker=SPEAKER, backend="sami"))
+def tts(text, out, speaker=None):
+    sp = speaker or SPEAKER
+    p = asyncio.run(generate_voice(text, out, speaker=sp, backend="sami"))
     if p and os.path.exists(p) and os.path.getsize(p) > 1000:
         return p, "sami"
-    p = asyncio.run(generate_voice(text, out, speaker=SPEAKER, backend=None))
+    p = asyncio.run(generate_voice(text, out, speaker=sp, backend=None))
     if p and os.path.exists(p) and os.path.getsize(p) > 1000:
         return p, "edge"
     return None, None
@@ -254,7 +261,7 @@ def main():
 
         txt = (rec.get("配音") or "").strip().rstrip("。") + "。" + TAILS[i % len(TAILS)]
         voice = os.path.join(AUDDIR, base + ".mp3")
-        vp, backend = tts(txt, voice)
+        vp, backend = tts(txt, voice, C.speaker_for(start + i))
         if not vp:
             fail.append((rec["日期"], "TTS失败", txt))
             print("  FAIL %s TTS 失败" % rec["日期"])

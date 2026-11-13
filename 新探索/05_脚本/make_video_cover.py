@@ -22,9 +22,14 @@ import sys
 
 from PIL import Image
 
-BASE = r"D:\work\副业\ai_-car\新探索"
-FFMPEG = r"C:\ffmpeg\bin\ffmpeg.exe"
-FFPROBE = r"C:\ffmpeg\bin\ffprobe.exe"
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+import week_config as C  # noqa: E402  统一配置：周目录、ffmpeg、封面帧时间
+
+BASE = C.BASE
+FFMPEG = C.FF
+FFPROBE = C.FP
 BG = (244, 242, 237)
 W, H = 1080, 1920
 CARD_H = 1440
@@ -73,11 +78,12 @@ def probe(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dir", default=os.path.join(BASE, "04_成片", "本周_2026-11-13至11-15"))
+    ap.add_argument("--dir", default=C.OUTDIR)
     ap.add_argument("--only", default="")
     ap.add_argument("--skip-dates", default="2026-11-13",
                     help="逗号分隔，跳过的日期前缀（默认已发布的 2026-11-13）")
-    ap.add_argument("--lead", type=float, default=0.3, help="片头封面卡时长（秒），须小于 LEAD 0.25+冗余")
+    ap.add_argument("--lead", type=float, default=C.CARD_LEAD,
+                    help="片头封面卡时长（秒），须小于 LEAD 0.25+冗余")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
 

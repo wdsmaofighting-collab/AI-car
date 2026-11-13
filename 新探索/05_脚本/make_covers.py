@@ -17,9 +17,15 @@ import os
 import subprocess
 import sys
 
-BASE = r"D:\work\副业\ai_-car\新探索"
-FFMPEG = r"C:\ffmpeg\bin\ffmpeg.exe"
-DEFAULT_DIR = os.path.join(BASE, "04_成片", "本周_2026-11-13至11-15")
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+import week_config as C  # noqa: E402  统一配置：周目录、ffmpeg、封面帧时间
+
+BASE = C.BASE
+FFMPEG = C.FF
+DEFAULT_DIR = C.OUTDIR
+DEFAULT_TIME = C.COVER_AT
 BG = (244, 242, 237)  # 与图内底色 #F4F2ED 一致
 
 
@@ -47,7 +53,7 @@ def make_3x4(src, dst, w=1080, h=1440):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default=DEFAULT_DIR)
-    ap.add_argument("--time", type=float, default=6.0, help="取第几秒的帧，默认 6.0")
+    ap.add_argument("--time", type=float, default=DEFAULT_TIME, help="取第几秒的帧，默认 6.0（铁律）")
     ap.add_argument("--skip-dates", default="", help="逗号分隔的日期前缀，跳过（如已发布）")
     ap.add_argument("--only", default="", help="逗号分隔的文件名前缀，只处理这些")
     ap.add_argument("--also-3x4", action="store_true")

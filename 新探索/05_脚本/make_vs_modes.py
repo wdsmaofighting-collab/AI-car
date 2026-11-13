@@ -810,7 +810,7 @@ def main():
         # 浅色版定稿：象牙底 + 车图区白面板，不再整屏半色
         split_val = None
         PANEL_FILL = "#FFFFFF"
-        OUT = os.path.join(BASE, "03_对比方案", "浅色版")
+        OUT = os.path.join(BASE, "03_对比方案", "_单图输出")
     elif split_val is None:
         OUT = os.path.join(BASE, "03_对比方案", "纯色版")
     os.makedirs(OUT, exist_ok=True)
