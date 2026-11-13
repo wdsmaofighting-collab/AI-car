@@ -15,7 +15,7 @@ MD = os.path.join(BASE, "06_文档", "发布清单_本周_2026-11-13至11-15.md"
 CSV_OUT = os.path.join(BASE, "02_参数库", "发布清单_本周.csv")
 
 FIELDS = ["日期", "时点", "方式", "标题", "短标题", "描述", "视频路径", "封面路径",
-          "原创声明", "AI声明", "合集", "话题数", "文件存在"]
+          "封面卡", "原创声明", "AI声明", "合集", "话题数", "文件存在"]
 
 
 def topic_count(desc):
@@ -29,7 +29,11 @@ def main():
     for r in rows:
         vname = (r.get("视频文件名") or "").strip()
         theme = vname.split("_")[3] if len(vname.split("_")) > 3 else ""
-        vpath = os.path.join(OUT, vname) if vname else ""
+        rawpath = os.path.join(OUT, vname) if vname else ""
+        pubpath = os.path.join(OUT, "_发布版", vname) if vname else ""
+        has_cover = bool(pubpath) and os.path.exists(pubpath)
+        # 铁律 28：优先用带片头封面卡的 _发布版，否则平台会截出空白封面
+        vpath = pubpath if has_cover else rawpath
         cpath = os.path.join(COV, vname.replace("_8s.mp4", "_封面.png")) if vname else ""
         ok = bool(vpath) and os.path.exists(vpath) and os.path.exists(cpath)
         if not ok:
@@ -44,6 +48,7 @@ def main():
             "描述": desc,
             "视频路径": vpath,
             "封面路径": cpath,
+            "封面卡": "是" if has_cover else "否（先跑 make_video_cover.py）",
             "原创声明": "必勾",
             "AI声明": "必勾（含 AI 生成）",
             "合集": "禁止添加",
@@ -65,6 +70,7 @@ def main():
         out.append("| 短标题 | %s |" % it["短标题"])
         out.append("| 视频文件（全路径） | `%s` |" % it["视频路径"])
         out.append("| 封面文件（全路径） | `%s` |" % it["封面路径"])
+        out.append("| 片头封面卡 | %s |" % it["封面卡"])
         out.append("| 原创声明 | %s |" % it["原创声明"])
         out.append("| AI 标注 | %s |" % it["AI声明"])
         out.append("| 合集 | %s |" % it["合集"])
