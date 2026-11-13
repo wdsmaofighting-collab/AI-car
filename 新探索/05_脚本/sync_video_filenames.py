@@ -3,9 +3,15 @@
 import csv
 import os
 import glob
+import sys
 
-P = r"D:\work\副业\ai_-car\新探索\02_参数库\排期台账_本周.csv"
-OUT = r"D:\work\副业\ai_-car\新探索\04_成片\本周_2026-11-13至11-15"
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+import week_config as C  # noqa: E402  统一配置
+
+P = C.SCHED
+OUT = C.OUTDIR
 
 rows = list(csv.DictReader(open(P, encoding="utf-8-sig")))
 fields = list(rows[0].keys())

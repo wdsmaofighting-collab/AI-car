@@ -10,23 +10,29 @@
 import argparse
 import csv
 import os
+import sys
 
-BASE = r"D:\work\副业\ai_-car\新探索"
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+import week_config as C  # noqa: E402  统一配置
+
+BASE = C.BASE
 
 WEEKS = {
     "this": {
-        "sched": os.path.join(BASE, "02_参数库", "排期台账_本周.csv"),
-        "md": os.path.join(BASE, "06_文档", "排期_本周_2026-11-13至2026-11-15.md"),
-        "imgdir": "03_对比方案\\本周_2026-11-13至11-15",
-        "title": "本周排期 2026-11-13 ~ 11-15（3 天 9 条）",
-        "days": {"2026-11-13": "周五", "2026-11-14": "周六", "2026-11-15": "周日"},
+        "sched": C.SCHED,
+        "md": os.path.join(BASE, "06_文档", "排期_本周_%s.md" % C.WEEK),
+        "imgdir": "03_对比方案\\本周_" + C.WEEK,
+        "title": "本周排期 %s" % C.WEEK.replace("至", " ~ "),
+        "days": {},
         "lead": "每天 07:00 / 11:00 / 19:00 各一条。**三车同框（E）固定 11:00**，07:00 与 19:00 按热度优先的双车对比，同一天不重方式。",
     },
     "next": {
         "sched": os.path.join(BASE, "02_参数库", "排期台账_下周.csv"),
-        "md": os.path.join(BASE, "06_文档", "排期_下周_2026-11-16至2026-11-22.md"),
-        "imgdir": "03_对比方案\\下周_2026-11-16至11-22",
-        "title": "下周排期 2026-11-16 ~ 11-22（7 天 21 条）",
+        "md": os.path.join(BASE, "06_文档", "排期_下周_%s.md" % C.NEXT_WEEK),
+        "imgdir": "03_对比方案\\下周_" + C.NEXT_WEEK,
+        "title": "下周排期 %s" % C.NEXT_WEEK.replace("至", " ~ "),
         "days": {},
         "lead": "每天 07:00 / 11:00 / 19:00 各一条。**三车同框（E）固定 11:00**，其余按级别覆盖与方式配比选条，并避开本周已用过的车。",
     },
@@ -48,7 +54,7 @@ def render(rows, cfg):
     for r in rows:
         if r["日期"] != day:
             day = r["日期"]
-            out.append("## %s %s\n" % (day, cfg["days"].get(day, "")))
+            out.append("## %s %s\n" % (day, r.get("星期") or ""))
         mode = r["对比方式"]
         cars = "  vs  ".join([r["车A"], r["车B"]] + ([r["车C"]] if r.get("车C") else []))
         zh = " / ".join([r["品牌A"], r["品牌B"]])

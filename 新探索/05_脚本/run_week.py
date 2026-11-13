@@ -15,15 +15,20 @@ import os
 import subprocess
 import sys
 
-BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+import week_config as C  # noqa: E402  统一配置
+
+BASE = C.BASE
 SCRIPTS = os.path.join(BASE, "05_脚本")
-PY = r"D:\work\副业\ai_-car\.venv\Scripts\python.exe"
+PY = os.environ.get("CAR_PY") or os.path.join(os.path.dirname(BASE), ".venv", "Scripts", "python.exe")
 
 # (编号, 名称, 脚本, 附加参数)
 STEPS = [
     ("01", "出图",   "gen_schedule_images.py", []),
     ("02", "成片",   "make_week_videos.py", []),
-    ("03", "封面",   "make_covers.py", ["--time", "6.0", "--also-3x4"]),
+    ("03", "封面",   "make_covers.py", ["--time", "%.1f" % C.COVER_AT, "--also-3x4"]),
     ("04", "发布版", "make_video_cover.py", []),
     ("05", "清单",   "make_publish_sheet.py", []),
     ("06", "自检",   "check_schedule.py", ["--all"]),

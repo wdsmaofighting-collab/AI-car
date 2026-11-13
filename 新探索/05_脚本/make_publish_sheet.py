@@ -6,12 +6,18 @@
 """
 import csv
 import os
+import sys
 
-BASE = r"D:\work\副业\ai_-car\新探索"
-SCHED = os.path.join(BASE, "02_参数库", "排期台账_本周.csv")
-OUT = os.path.join(BASE, "04_成片", "本周_2026-11-13至11-15")
-COV = os.path.join(OUT, "_封面")
-MD = os.path.join(BASE, "06_文档", "发布清单_本周_2026-11-13至11-15.md")
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+import week_config as C  # noqa: E402  统一配置
+
+BASE = C.BASE
+SCHED = C.SCHED
+OUT = C.OUTDIR
+COV = C.COVDIR
+MD = os.path.join(BASE, "06_文档", "发布清单_本周_%s.md" % C.WEEK)
 CSV_OUT = os.path.join(BASE, "02_参数库", "发布清单_本周.csv")
 
 FIELDS = ["日期", "时点", "方式", "标题", "短标题", "描述", "视频路径", "封面路径",

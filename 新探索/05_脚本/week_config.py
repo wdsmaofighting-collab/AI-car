@@ -18,6 +18,8 @@ BASE = os.environ.get("CAR_BASE") or os.path.dirname(os.path.dirname(os.path.abs
 
 # ---- 当前周 ----
 WEEK = os.environ.get("CAR_WEEK", "2026-11-13至11-15")
+# 下一周（排期校验/预生成用；换周时一并设置）
+NEXT_WEEK = os.environ.get("CAR_NEXT_WEEK", "2026-11-16至11-22")
 
 # ---- 台账与素材 ----
 SCHED = os.path.join(BASE, "02_参数库", "排期台账_本周.csv")

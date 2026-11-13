@@ -21,12 +21,16 @@ import os
 import re
 import sys
 
-BASE = r"D:\work\副业\ai_-car\新探索"
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+import week_config as C  # noqa: E402  统一配置
+
+BASE = C.BASE
 WEEKS = {
-    "this": (os.path.join(BASE, "02_参数库", "排期台账_本周.csv"),
-             os.path.join(BASE, "04_成片", "本周_2026-11-13至11-15")),
+    "this": (C.SCHED, C.OUTDIR),
     "next": (os.path.join(BASE, "02_参数库", "排期台账_下周.csv"),
-             os.path.join(BASE, "04_成片", "本周_2026-11-16至11-22")),
+             os.path.join(BASE, "04_成片", "本周_" + C.NEXT_WEEK)),
 }
 ALLOWED = set("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
               "一二三四五六七八九十百千万亿年月日款级对比"
