@@ -132,10 +132,16 @@ def hp(r):
 
 def power_str(r):
     disp = (r.get("排量(L)") or "").strip()
+    air = (r.get("进气形式") or "").strip()
     h = r.get("最大马力(Ps)") or r.get("系统综合马力(Ps)") or ""
     parts = []
     if disp and disp not in ("", "-"):
-        parts.append(disp + "T" if not disp.endswith("T") and "L" not in disp else disp)
+        if disp.endswith("T") or disp.endswith("L"):
+            parts.append(disp)                                  # 数据本身已带后缀，原样用
+        else:
+            # 后缀必须看进气形式：涡轮/机械增压才是 T，自然吸气是 L
+            mark = "T" if ("涡轮" in air or "机械" in air) else "L"
+            parts.append(disp + mark)
     if h:
         parts.append(h + "马力")
     return " · ".join(parts)
