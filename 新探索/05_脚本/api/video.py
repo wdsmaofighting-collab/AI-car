@@ -28,9 +28,16 @@ def bgm_tracks():
     return V.bgm_pool()
 
 
-def bgm_for(index):
-    """按条号取 BGM，规则与整周出片一致（固定种子，重跑同一条拿到同一首）"""
+def bgm_for(index, name=None):
+    """按条号取 BGM；name 非空时按曲目名指定（铁律 49：高端条固定「无人扶我青云志」）"""
     pool = V.bgm_pool()
+    if name:
+        key = str(name).strip()
+        for p in pool:
+            stem = os.path.splitext(os.path.basename(p))[0]
+            if stem == key or key in stem:
+                return p
+        print("[!] 指定的 BGM 未找到：%s，退回随机轮询" % key)
     random.seed(C.SEED)
     random.shuffle(pool)
     return pool[index % len(pool)]
@@ -61,7 +68,7 @@ def compose_one(rec, index=0, bgm=None, force=False, mode=None):
     mode  : None 时按版面随机（E 固定 drop）
     返回 {ok, out, cover, mode, voice_dur, backend, chars, size, bgm, skipped, reason}
     """
-    return V.compose_one(rec, index, bgm or bgm_for(index), force=force, mode=mode)
+    return V.compose_one(rec, index, bgm or bgm_for(index, (rec.get("BGM") or "").strip()), force=force, mode=mode)
 
 
 def compose_by_key(key, sched=None, force=False, mode=None):

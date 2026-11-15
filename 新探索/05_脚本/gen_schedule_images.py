@@ -114,12 +114,11 @@ def gap_txt(rec):
 A_SPEC = [
     ("车身尺寸", m.dims_str, car_len, "max"),
     ("轴距", lambda r: (r.get("轴距(mm)") or "") + "mm", lambda r: m.num(r.get("轴距(mm)")), "max"),
-    ("座位", lambda r: (r.get("座位数(个)") or "") + "座", lambda r: m.num(r.get("座位数(个)")), "max"),
     ("动力", m.power_str, m.hp, "max"),
-    ("油耗", m.fuel, lambda r: m.num(r.get("WLTC综合油耗(L/100km)")), "min"),
-    ("后备厢", m.boot, None, None),
-    ("中控屏", m.screen, lambda r: m.num(r.get("中控屏幕尺寸")), "max"),
-    ("质保", m.warranty, lambda r: m.num(m.warranty(r)), "max"),
+    ("悬架", m.susp_str, None, None),
+    ("驱动", m.drive_str, None, None),
+    ("整备质量", m.mass_str, None, None),
+    ("能耗", m.energy_cmp, None, None),
 ]
 
 C_SPEC = [
@@ -134,7 +133,7 @@ C_SPEC = [
 G_SPEC = [
     ("级别", lambda r: r.get("级别") or "", None, None),
     ("车身尺寸", m.dims_str, car_len, "max"),
-    ("续航/油耗", lambda r: m.ev_range(r) or m.fuel(r), None, None),
+    ("续航/油耗", m.range_str, None, None),
     ("后备厢", m.boot, None, None),
     ("中控屏", m.screen, lambda r: m.num(r.get("中控屏幕尺寸")), "max"),
     ("座位", lambda r: (r.get("座位数(个)") or "") + "座", lambda r: m.num(r.get("座位数(个)")), "max"),
@@ -178,16 +177,23 @@ def draw_pair(rec, mode):
             wa += 1
     else:  # G
         items, wa, wb, tie = m.build_items(ra, rb, G_SPEC)
-        ev_side, oil_side = (ra, rb) if m.ev_range(ra) else (rb, ra)
-        fuel_l = m.num(oil_side.get("WLTC综合油耗(L/100km)")) or 7.0
-        ev_kwh = 15.0
-        oil_cost = int(20000 / 100 * fuel_l * 7.5)
-        ev_cost = int(20000 / 100 * ev_kwh * 0.6)
-        if m.ev_range(ra):
-            items.append(("年用车成本", "%d 元" % ev_cost, "%d 元" % oil_cost, -1))
+        ev_cost = int(20000 / 100 * 15.0 * 0.6)          # 纯电：15kWh/100km × 0.6 元
+
+        def _cost(x):
+            # 纯电按电费；插混/油车按亏电油耗。插混也有纯电续航，不能用 ev_range 判能源类型
+            if m.is_bev(x):
+                return ev_cost
+            fl = m.num(x.get("WLTC综合油耗(L/100km)") or x.get("NEDC综合油耗(L/100km)")) or 7.0
+            return int(20000 / 100 * fl * 7.5)
+
+        ca, cb = _cost(ra), _cost(rb)
+        if ca == cb:
+            items.append(("年用车成本", "%d 元" % ca, "%d 元" % cb, 0))
+        elif ca < cb:
+            items.append(("年用车成本", "%d 元" % ca, "%d 元" % cb, -1))
             wa += 1
         else:
-            items.append(("年用车成本", "%d 元" % oil_cost, "%d 元" % ev_cost, 1))
+            items.append(("年用车成本", "%d 元" % ca, "%d 元" % cb, 1))
             wb += 1
 
     # 任一侧缺参数的行直接不展示：显示成「-」再判胜负会被当成真赢
@@ -210,12 +216,14 @@ def draw_pair(rec, mode):
     y2 = m.name_block(d, a, b, y + 402)
     y2 = m.table(d, items, y2)
     y2 = m.verdict(d, y2, a["name"], b["name"], wa, wb, tie)
+    has_boot = any(it[0] == "后备厢" for it in items)
     if mode == "G":
-        lib_hint = "电耗按 15kWh/100km×0.6 元估算，油费按表内 WLTC 油耗×7.5 元/升，年行驶 2 万公里"
+        lib_hint = "纯电按 15kWh/100km×0.6 元；插混与油车按表内 WLTC 亏电油耗×7.5 元/升；年行驶 2 万公里"
         m.ctext(d, m.W / 2, y2, lib_hint, m.fit(d, lib_hint, 880, 16, bold=False), m.SUB)
         y2 += 26
-        m.boot_note(d, y2)
-    else:
+        if has_boot:
+            m.boot_note(d, y2)
+    elif has_boot:
         m.boot_note(d, y2)
     m.ctext(d, m.W / 2, 1586, "评论区说说你的选择", m.font(26, False), m.SUB)
 
@@ -318,7 +326,7 @@ E_SPEC = [
     ("车身尺寸", m.dims_str, car_len, "max"),
     ("轴距", lambda r: (r.get("轴距(mm)") or "") + "mm", lambda r: m.num(r.get("轴距(mm)")), "max"),
     ("动力", e_power, e_power_score, "max"),
-    ("续航/油耗", lambda r: m.ev_range(r) or m.fuel(r), None, None),
+    ("续航/油耗", m.range_str, None, None),
     ("后备厢", m.boot, lambda r: m.num(r.get("后备厢容积(L)")), "max"),
     ("中控屏", m.screen, lambda r: m.num(r.get("中控屏幕尺寸")), "max"),
 ]
@@ -421,8 +429,8 @@ def draw_E(rec):
     return path, len(rows), wins[0], wins[1], wins[2]
 
 
-MD = os.path.join(BASE, "06_文档", "排期_本周_2026-11-13至2026-11-15.md")
-MARK = "## 本周成图清单"
+MD = os.path.join(BASE, "06_文档", "排期_%s_%s.md" % (C.PERIOD, C.WEEK))
+MARK = "## %s成图清单" % C.PERIOD
 
 
 def backfill(recs, done):

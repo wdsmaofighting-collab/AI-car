@@ -16,18 +16,22 @@ import os
 # ---- 仓库根：由本文件位置自动上溯一级，不写死绝对路径 ----
 BASE = os.environ.get("CAR_BASE") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# ---- 当前周 ----
+# ---- 当前期次与周次 ----
+# PERIOD：产物目录前缀。出本周="本周"，出下周="下周"（默认本周，不影响既有调用）
+PERIOD = os.environ.get("CAR_PERIOD", "本周")
 WEEK = os.environ.get("CAR_WEEK", "2026-11-13至11-15")
 # 下一周（排期校验/预生成用；换周时一并设置）
 NEXT_WEEK = os.environ.get("CAR_NEXT_WEEK", "2026-11-16至11-22")
 
 # ---- 台账与素材 ----
-SCHED = os.path.join(BASE, "02_参数库", "排期台账_本周.csv")
+# 台账文件名随期次走；也可用 CAR_SCHED 直接指定文件名
+SCHED = os.path.join(BASE, "02_参数库",
+                     os.environ.get("CAR_SCHED") or ("排期台账_%s.csv" % PERIOD))
 MASTER = os.path.join(BASE, "02_参数库", "车型配置总表.csv")
 
 # ---- 产物目录 ----
-IMGDIR = os.path.join(BASE, "03_对比方案", "本周_" + WEEK)
-OUTDIR = os.path.join(BASE, "04_成片", "本周_" + WEEK)
+IMGDIR = os.path.join(BASE, "03_对比方案", PERIOD + "_" + WEEK)
+OUTDIR = os.path.join(BASE, "04_成片", PERIOD + "_" + WEEK)
 AUDDIR = os.path.join(OUTDIR, "audio")
 COVDIR = os.path.join(OUTDIR, "_封面")
 PUBDIR = os.path.join(OUTDIR, "_发布版")

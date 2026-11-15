@@ -147,14 +147,13 @@ def rebuild(key=None, date=None, tm=None, what=STEPS, backup=True, dry=False, lo
 
     if "pub" in steps:
         log("--- pub ---")
-        if not os.path.exists(paths["cover34"]):
-            raise SystemExit("缺 3:4 封面，先跑 cover 步骤：%s" % paths["cover34"])
+        # 正片 _8s.mp4 开头已内嵌 CARD_LEAD 秒完整封面帧（make_week_videos.gen_frames），
+        # 视频号列表缩略图取首帧即为对比卡；旧的「3:4 → 白底卡片」实现首帧是空的，已废弃
         if backup:
             _backup(paths["pub"])
-        cover.card(paths["cover34"], paths["card"])
-        p, err = cover.publish(paths["video"], paths["card"], paths["pub"])
-        if err:
-            raise SystemExit("发布版失败：%s" % err)
+        os.makedirs(os.path.dirname(paths["pub"]), exist_ok=True)
+        shutil.copyfile(paths["video"], paths["pub"])
+        log("    发布版 = 正片（已内嵌 %.2fs 封面帧）" % C.CARD_LEAD)
         done.append("pub")
 
     problems = []

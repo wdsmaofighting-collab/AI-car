@@ -1,0 +1,66 @@
+台账 21 条，输出 D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22，时长 8s，封面 4.0s
+[BGM] 可用 12 首：anothersunrise.mp3 / breath.mp3 / enennn.mp3 / loyal.mp3 / myheartwillgoon.mp3 / wake.mp3 / 唯我霸气.mp3 / 无人扶我青云志.mp3 / 气场.mp3 / 烂漫威士忌时刻.mp3 / 超模T台秀.mp3 / 雷军进行曲.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-16_0700.mp3
+  OK 2026-11-16 07:00 | 横带落位 | 配音 6.60s(sami) 36字 | 311KB | BGM 唯我霸气.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-16_1100.mp3
+  OK 2026-11-16 11:00 | 三车弹入 | 配音 5.98s(sami) 30字 | 286KB | BGM 烂漫威士忌时刻.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-16_1900.mp3
+  OK 2026-11-16 19:00 | 逐行揭幕 | 配音 5.60s(sami) 30字 | 292KB | BGM 气场.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-17_0700.mp3
+  OK 2026-11-17 07:00 | 逐行揭幕 | 配音 6.20s(sami) 34字 | 322KB | BGM breath.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-17_1100.mp3
+  OK 2026-11-17 11:00 | 三车弹入 | 配音 6.20s(sami) 31字 | 278KB | BGM myheartwillgoon.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-17_1900.mp3
+  OK 2026-11-17 19:00 | 横带落位 | 配音 5.60s(sami) 31字 | 307KB | BGM 无人扶我青云志.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-18_0700.mp3
+  OK 2026-11-18 07:00 | 逐行揭幕 | 配音 4.40s(sami) 25字 | 250KB | BGM loyal.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-18_1100.mp3
+  OK 2026-11-18 11:00 | 三车弹入 | 配音 5.60s(sami) 29字 | 280KB | BGM 超模T台秀.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-18_1900.mp3
+  OK 2026-11-18 19:00 | 横带落位 | 配音 5.80s(sami) 31字 | 299KB | BGM wake.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-19_0700.mp3
+  OK 2026-11-19 07:00 | 横带落位 | 配音 6.80s(sami) 35字 | 306KB | BGM 雷军进行曲.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-19_1100.mp3
+  OK 2026-11-19 11:00 | 三车弹入 | 配音 5.60s(sami) 29字 | 277KB | BGM anothersunrise.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-19_1900.mp3
+  OK 2026-11-19 19:00 | 逐行揭幕 | 配音 6.40s(sami) 38字 | 303KB | BGM enennn.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-20_0700.mp3
+  OK 2026-11-20 07:00 | 横带落位 | 配音 4.58s(sami) 25字 | 249KB | BGM 唯我霸气.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-20_1100.mp3
+  OK 2026-11-20 11:00 | 三车弹入 | 配音 5.20s(sami) 27字 | 274KB | BGM 烂漫威士忌时刻.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-20_1900.mp3
+  OK 2026-11-20 19:00 | 横带落位 | 配音 5.20s(sami) 28字 | 300KB | BGM 气场.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-21_0700.mp3
+  OK 2026-11-21 07:00 | 横带落位 | 配音 6.00s(sami) 36字 | 308KB | BGM breath.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-21_1100.mp3
+  OK 2026-11-21 11:00 | 三车弹入 | 配音 6.00s(sami) 31字 | 277KB | BGM myheartwillgoon.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-21_1900.mp3
+  OK 2026-11-21 19:00 | 逐行揭幕 | 配音 6.40s(sami) 36字 | 327KB | BGM 无人扶我青云志.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-22_0700.mp3
+  OK 2026-11-22 07:00 | 横带落位 | 配音 5.40s(sami) 31字 | 312KB | BGM loyal.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-22_1100.mp3
+  OK 2026-11-22 11:00 | 三车弹入 | 配音 6.00s(sami) 30字 | 276KB | BGM 超模T台秀.mp3
+[*] Intelligent TTS Trace: speaker=zh_male_huoli, dev=132379162190190, iid=2314914062247833
+[+] SAMI Success: D:\work\副业\ai_-car\新探索\04_成片\下周_2026-11-16至11-22\audio\2026-11-22_1900.mp3
+  OK 2026-11-22 19:00 | 横带落位 | 配音 5.38s(sami) 29字 | 303KB | BGM 无人扶我青云志.mp3
+完成 21/21，失败 0

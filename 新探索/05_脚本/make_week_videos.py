@@ -11,6 +11,7 @@ import os
 import csv
 import sys
 import random
+import itertools
 import subprocess
 import asyncio
 
@@ -103,6 +104,11 @@ def gen_frames(path, mode, is_e):
     W, H = img.size
     bg = img.getpixel((6, 6))          # 每张图自己的底色
 
+    # 前 CARD_LEAD 秒整图静置：视频号列表缩略图取首帧，必须是完整对比卡而不是空白底色
+    # 动画时间轴不变，多出来的这几帧由 ffmpeg -t 8.0 在尾部截掉（尾部本就是静止画面）
+    for _ in range(int(C.CARD_LEAD * FPS)):
+        yield img.copy()
+
     if mode == "wipe":
         sec = 3.5
         for n in range(NFRAME):
@@ -188,7 +194,7 @@ def build(img, voice, out, vd, bgm, mode, is_e):
     with open(logp, "wb") as lf:
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=lf)
         try:
-            for f in gen_frames(img, mode, is_e):
+            for f in itertools.islice(gen_frames(img, mode, is_e), NFRAME):
                 p.stdin.write(f.tobytes())
             p.stdin.close()
         except Exception as e:                               # noqa: BLE001
@@ -204,9 +210,12 @@ def build(img, voice, out, vd, bgm, mode, is_e):
     return p.returncode, err
 
 
+COVER_AT = 6.0   # 铁律 28：封面统一取第 6.0 秒帧（此时动效已完成、画面信息最完整）
+
+
 def cover_of(video, out, t=None):
-    """封面取视频正中间那一帧"""
-    t = TOTAL / 2 if t is None else t
+    """封面取第 6.0 秒那一帧"""
+    t = COVER_AT if t is None else t
     subprocess.run([FF, "-y", "-v", "error", "-ss", "%.2f" % t, "-i", video,
                     "-frames:v", "1", out], capture_output=True, text=True)
     return os.path.exists(out) and os.path.getsize(out) > 1000
@@ -235,8 +244,9 @@ def compose_one(rec, index, bgm, *, force=False, mode=None):
 
     base = "%s_%s" % (rec["日期"], rec["时点"].replace(":", ""))
     theme = (rec.get("短标题") or rec.get("标题") or "").replace(" ", "")
-    out = os.path.join(OUTDIR, "%s_%s_8s.mp4" % (base, theme))
-    cov = os.path.join(COVDIR, "%s_%s_封面.png" % (base, theme))
+    tag = (rec.get("对比方式") or "").strip().upper()   # A/C/D/E/G，与台账「视频文件名」列保持一致
+    out = os.path.join(OUTDIR, "%s_%s_%s_8s.mp4" % (base, tag, theme))
+    cov = os.path.join(COVDIR, "%s_%s_%s_封面.png" % (base, tag, theme))
 
     if os.path.exists(out) and os.path.getsize(out) > 1_000_000 and not force:
         cover_of(out, cov)
@@ -285,7 +295,16 @@ def main():
     random.shuffle(pool)
     ok, fail = 0, []
     for i, rec in enumerate(recs):
-        r = compose_one(rec, start + i, pool[(start + i) % len(pool)], force=force)
+        bgm = pool[(start + i) % len(pool)]
+        fixed = (rec.get("BGM") or "").strip()
+        if fixed:
+            name = fixed if fixed.lower().endswith(".mp3") else fixed + ".mp3"
+            cand = os.path.join(BGM_DIR, name)
+            if os.path.exists(cand):
+                bgm = cand
+            else:
+                print("  WARN 指定 BGM 不存在 %s，回退随机" % fixed)
+        r = compose_one(rec, start + i, bgm, force=force)
         if not r["ok"]:
             fail.append((rec["日期"], r.get("reason"),
                          r.get("err") or r.get("text") or rec.get("成图")))

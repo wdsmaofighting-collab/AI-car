@@ -61,7 +61,16 @@ path, used = voice.speak("十万块 两台车 你选哪个", "out.mp3", speaker=
 | `compose_one(rec, index=0, bgm=None, force=False, mode=None)` | 台账行、序号、BGM、是否重建 | 结果 dict | **一条完整成片**（含配音与封面帧） |
 | `compose_by_key(key, force=False, mode=None)` | key | 结果 dict | 最常用 |
 | `duration(path)` | 音/视频 | 秒 | 探时长 |
-| `bgm_tracks()` / `bgm_for(i)` | — | 曲库 / 第 i 条用的那首 | 固定种子，重跑同一条得同一首 |
+| `bgm_tracks()` / `bgm_for(i, name=None)` | — / 曲目名 | 曲库 / 第 i 条用的那首 | `name` 非空时按曲目名指定；固定种子，重跑同一条得同一首 |
+
+**BGM 按条指定（铁律 49）**：`compose_one` 会读台账行的 `BGM` 列，非空就用该曲目，空才走随机轮询。高端条（任一台入门价 ≥35 万）在台账里 `高端=是`、`BGM=无人扶我青云志`，出片时自动带上，不用手工指定。
+
+```python
+from api import video
+video.compose_by_key("2026-11-16_1100")                    # 按台账 BGM 列（高端条=无人扶我青云志）
+video.bgm_for(3, "无人扶我青云志")                          # 直接指定某首，返回绝对路径
+video.compose_one(rec, index=3, bgm=r"D:\work\副业\配音\无人扶我青云志.mp3")   # 临时覆盖
+```
 
 `compose_one` 返回 dict：
 
@@ -130,6 +139,10 @@ pipeline.rebuild(date="2026-11-15", tm="07:00", dry=True)    # 空跑
 | 先看计划不动文件 | `python 05_脚本\rebuild_one.py --key 2026-11-15_0700 --dry` |
 | 保留旧物料不备份 | 加 `--no-backup` |
 | 只改一段配音稿试听 | `from api import voice; voice.speak("文案", "试.mp3")` |
+| 重算可对比车型池 | `python 05_脚本\build_candidate_pool.py`（`--exclude 本周,下周`、`--per-level-pairs 30`） |
+| 按下周规则重排 | `python 05_脚本\gen_next_schedule.py --dry` 先看，去掉 `--dry` 才写台账 + 生成 MD |
+| 某条换 BGM | 台账 `BGM` 列填曲目名（不带 .mp3），空则随机 |
+| 查某条该用哪首 BGM | `from api import video; video.bgm_for(3, "无人扶我青云志")` |
 | 换周（不改代码） | `set CAR_WEEK=2026-11-16至11-22` + `set CAR_NEXT_WEEK=2026-11-23至11-29` |
 
 ---

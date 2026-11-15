@@ -142,6 +142,11 @@ def power_str(r):
             # 后缀必须看进气形式：涡轮/机械增压才是 T，自然吸气是 L
             mark = "T" if ("涡轮" in air or "机械" in air) else "L"
             parts.append(disp + mark)
+    else:
+        # 没有排量 = 纯电/电驱，前缀按能源类型写，别只剩一个「503马力」
+        energy = (r.get("能源类型") or "").strip()
+        if energy:
+            parts.append("纯电" if "纯电" in energy else energy)
     if h:
         parts.append(h + "马力")
     return " · ".join(parts)
@@ -168,10 +173,96 @@ def screen(r):
     return v
 
 
+def _cell(r, *keys):
+    """按序取第一个有效值；「-」「暂无」「—」都算空，不能直接 or"""
+    for k in keys:
+        v = (r.get(k) or "").strip()
+        if v and v not in ("-", "—", "暂无", "未公布"):
+            return v
+    return ""
+
+
 def ev_range(r):
-    v = (r.get("CLTC纯电续航里程(km)") or r.get("WLTC纯电续航里程(km)")
-         or r.get("CLTC综合续航(km)") or "")
+    v = _cell(r, "CLTC纯电续航里程(km)", "WLTC纯电续航里程(km)", "CLTC综合续航(km)")
     return v + "km" if v else ""
+
+
+def is_bev(r):
+    """真纯电：能源类型含「纯电」且不含插混/增程（插混也有纯电续航，不能混判）"""
+    e = (r.get("能源类型") or "")
+    return ("纯电" in e) and ("插" not in e) and ("增程" not in e)
+
+
+def range_str(r):
+    """续航/油耗统一带口径标签，避免同一列混三种单位，观众没法比"""
+    if is_bev(r):
+        tot = _cell(r, "CLTC综合续航(km)", "CLTC纯电续航里程(km)")
+        if tot:
+            return "CLTC " + tot + "km"
+    ev = _cell(r, "CLTC纯电续航里程(km)", "WLTC纯电续航里程(km)")
+    if ev:
+        return "纯电 " + ev + "km"
+    return ("WLTC " + fuel(r)) if fuel(r) else ""
+
+
+def energy_cmp(r):
+    """对比行的能耗统一口径：插混/增程用亏电油耗（与油车同为 L/100km），纯电才用续航
+    否则「纯电 281km」和「WLTC 5.9L」并排，观众根本没法比"""
+    if is_bev(r):
+        return range_str(r)
+    et = _cell(r, "能源类型")
+    if "插" in et or "增程" in et:
+        ev = _cell(r, "CLTC纯电续航里程(km)", "WLTC纯电续航里程(km)")
+        cd = _cell(r, "最低荷电状态油耗(L/100km)WLTC",
+                   "最低荷电状态油耗(L/100km)CLTC",
+                   "最低荷电状态油耗(L/100km)NEDC")
+        parts = []
+        if ev:
+            parts.append("纯电" + ev + "km")
+        if cd:
+            parts.append("亏电" + cd.replace("L/100km", "").replace("/100km", "") + "L")
+        if parts:
+            return "·".join(parts)
+    f = fuel(r)
+    return ("WLTC " + f) if f else range_str(r)
+
+
+def susp_str(r):
+    """前/后悬架：去掉「式/独立悬架」这类冗余，只留结构名，两车并排才放得下"""
+    def one(key):
+        v = _cell(r, key)
+        if not v:
+            return ""
+        for x in ("式非独立悬架", "式独立悬架", "非独立悬架", "独立悬架", "悬架"):
+            v = v.replace(x, "")
+        return v.replace("式", "").strip()
+    a, b = one("前悬架类型"), one("后悬架类型")
+    if not a and not b:
+        return ""
+    return "%s / %s" % (a or "—", b or "—")
+
+
+def drive_str(r):
+    """驱动方式：把「前置前驱」压成观众一眼懂的词"""
+    v = _cell(r, "驱动方式")
+    if not v:
+        return ""
+    for k, s in (("前置前驱", "前驱"), ("前置四驱", "四驱"), ("前置后驱", "后驱"),
+                 ("中置后驱", "后驱"), ("后置后驱", "后驱"), ("后置四驱", "四驱"),
+                 ("双电机四驱", "双电机四驱")):
+        v = v.replace(k, s)
+    return v
+
+
+def mass_str(r):
+    """整备质量：99.6% 的车都有，是同级比「谁扎实」的硬指标"""
+    v = _cell(r, "整备质量(kg)")
+    return (v + "kg") if v else ""
+
+
+def seat_mat(r):
+    v = _cell(r, "座椅材质")
+    return v.replace("皮/织物混搭", "皮织混搭") if v else ""
 
 
 def warranty(r):
@@ -717,7 +808,7 @@ def mode_G():
     spec = [
         ("级别", lambda r: r.get("级别") or "", None, None),
         ("车身尺寸", dims_str, lambda r: num((r.get("长*宽*高(mm)") or "").split("*")[0]), "max"),
-        ("续航/油耗", lambda r: ev_range(r) or fuel(r), None, None),
+        ("续航/油耗", range_str, None, None),
         ("后备厢", boot, None, None),
         ("中控屏", screen, lambda r: num(r.get("中控屏幕尺寸")), "max"),
         ("座位", lambda r: (r.get("座位数(个)") or "") + "座", lambda r: num(r.get("座位数(个)")), "max"),

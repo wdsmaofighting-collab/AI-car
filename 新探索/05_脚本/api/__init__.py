@@ -16,14 +16,14 @@ r"""车型对比流水线 · 能力 API
 """
 from .image import render, render_by_key, list_keys
 from .voice import speak, voices
-from .video import compose, compose_one, compose_by_key, duration, bgm_tracks
+from .video import compose, compose_one, compose_by_key, duration, bgm_tracks, bgm_for
 from .cover import frame, to_3x4, card, publish, probe
 from .pipeline import rebuild
 
 __all__ = [
     "render", "render_by_key", "list_keys",
     "speak", "voices",
-    "compose", "compose_one", "compose_by_key", "duration", "bgm_tracks",
+    "compose", "compose_one", "compose_by_key", "duration", "bgm_tracks", "bgm_for",
     "frame", "to_3x4", "card", "publish", "probe",
     "rebuild",
 ]

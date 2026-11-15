@@ -1,0 +1,548 @@
+# -*- coding: utf-8 -*-
+r"""按下周排期规则，从「可对比车型池」自动生成 21 条排期（台账 + MD）。
+
+规则（铁律 48 / 49）：
+  每天 07:00 / 11:00 / 19:00 三条，其中 11:00 固定三车（E），每天至少 1 条两车
+  每周 ≥2 条高端（入门价 ≥60 万；40–60 万算中门槛，不进高端），高端条 BGM 固定「无人扶我青云志」
+  车只能从池子取：02_参数库\可对比车型池.csv
+
+用法：
+  python gen_next_schedule.py --dry     # 只看排了什么，不写台账
+  python gen_next_schedule.py           # 写台账（旧台账自动备份）+ 生成 MD
+"""
+import argparse
+import collections
+import csv
+import datetime
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+import week_config as C  # noqa: E402
+
+POOL = os.path.join(C.BASE, "02_参数库", "可对比车型池.csv")
+MASTER = C.MASTER
+SCHED_NEXT = os.path.join(C.BASE, "02_参数库", "排期台账_下周.csv")
+HIGH_BGM = "无人扶我青云志"
+
+# 下周 7 天
+DATES = ["2026-11-%02d" % d for d in range(16, 23)]
+WEEKDAY = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+SLOTS = ["07:00", "11:00", "19:00"]
+
+# 特殊槽位（0=07:00, 1=11:00, 2=19:00）
+D_SLOTS = {}   # 2026-11-14 用户判定「比后备厢大」这类题材没意义 → 停用 D 榜
+               # （原先周三/周五 07:00 放 D 榜，现在自动回落到两车对比）
+HIGH_SLOTS = {5, 6}                        # 周六、周日 19:00 放高端
+C_SLOTS = {2, 3}                           # 周三、周四 19:00 放「差一级」C
+
+
+def load_master():
+    """car -> {file, min, 级别, 厂商}"""
+    cars = {}
+    for r in csv.DictReader(open(MASTER, encoding="utf-8-sig")):
+        raw = (r.get("price") or "").replace("万", "").strip()
+        try:
+            p = float(raw)
+        except ValueError:
+            continue
+        c = r.get("car") or ""
+        d = cars.get(c)
+        if d is None:
+            cars[c] = {"file": r.get("file") or "", "min": p, "max": p,
+                       "级别": r.get("级别") or "", "厂商": r.get("厂商") or "",
+                       "后备厢": _num(r.get("后备厢容积(L)")), "能源": r.get("能源类型") or ""}
+        else:
+            d["min"] = min(d["min"], p)
+            if d["后备厢"] is None:
+                d["后备厢"] = _num(r.get("后备厢容积(L)"))
+    return cars
+
+
+def _num(s):
+    m = re.search(r"\d+(?:\.\d+)?", (s or "").replace(",", ""))
+    return float(m.group()) if m else None
+
+
+def load_pool():
+    rows = list(csv.DictReader(open(POOL, encoding="utf-8-sig")))
+    return ([r for r in rows if r["类型"] == "两车"],
+            [r for r in rows if r["类型"] == "三车"],
+            [r for r in rows if r["类型"] == "高端"],
+            [r for r in rows if r["类型"] == "中门槛"])
+
+
+def fmt_wan(p):
+    """21.98 -> 22万；10.98 -> 11万"""
+    return "%d万" % round(p)
+
+
+def fmt_gap(diff):
+    """0.1 -> 差1千；0.0 -> 同价"""
+    k = int(round(diff * 10))
+    if k <= 0:
+        return "同价"
+    if k >= 10:
+        return "差%d万" % (k // 10)
+    return "差%d千" % k
+
+
+def tier_of(row):
+    """从池记录拿价位段文本，如 '21万'"""
+    a = float(row["入门价"].split("/")[0])
+    return fmt_wan(a)
+
+
+def pick_trios(trios, n):
+    """按级别轮转，保证 7 条 E 覆盖 7 个不同级别"""
+    out, used_lv, used_car = [], set(), set()
+    for r in trios:
+        if r["级别"] in used_lv:
+            continue
+        cars = (r["车A"], r["车B"], r["车C"])
+        if any(c in used_car for c in cars):
+            continue
+        out.append(r)
+        used_lv.add(r["级别"])
+        used_car.update(cars)
+        if len(out) >= n:
+            break
+    # 不够就放宽级别限制
+    if len(out) < n:
+        for r in trios:
+            if r in out:
+                continue
+            out.append(r)
+            if len(out) >= n:
+                break
+    return out
+
+
+def pick_pairs(pairs, n):
+    out, used_lv, used_car = [], set(), set()
+    for r in pairs:
+        if r["级别"] in used_lv:
+            continue
+        if r["车A"] in used_car or r["车B"] in used_car:
+            continue
+        out.append(r)
+        used_lv.add(r["级别"])
+        used_car.update((r["车A"], r["车B"]))
+        if len(out) >= n:
+            break
+    if len(out) < n:
+        for r in pairs:
+            if r in out:
+                continue
+            if r["车A"] in used_car or r["车B"] in used_car:
+                continue
+            out.append(r)
+            used_car.update((r["车A"], r["车B"]))
+            if len(out) >= n:
+                break
+    return out
+
+
+def _norm_car(x):
+    """去掉动力后缀，用于识别「同一台车的两个版本」"""
+    x = x or ""
+    for t in ("PHEV", "EV", "DM-i", "DMi", "DM", "EM-i", "EMi", "增程", "插混", "纯电"):
+        x = x.replace(t, "")
+    return x.strip()
+
+
+def _same_family(a, b):
+    """同车系双胞胎：宝马5系 / i5 这种同平台，参数几乎全平，做对比没看点"""
+    na, nb = _norm_car(a), _norm_car(b)
+    return bool(na) and bool(nb) and (na == nb or na in nb or nb in na)
+
+
+def _same_brand(r):
+    """是否同品牌：优先用品牌列，列缺失时用车名前两字兜底"""
+    ba, bb = (r.get("品牌A") or "").strip(), (r.get("品牌B") or "").strip()
+    if ba and bb:
+        return ba == bb
+    return (r.get("车A") or "")[:2] == (r.get("车B") or "")[:2]
+
+
+def pick_highs(highs, n):
+    """高端对：排除同品牌与同车系双胞胎，跨级别的优先，级别不撞"""
+    cand = [r for r in highs
+            if not r["备注"]
+            and not _same_brand(r)
+            and not _same_family(r["车A"], r["车B"])]
+    cand.sort(key=lambda r: (0 if "/" in (r["级别"] or "") else 1, -float(r["价差"] or 0)))
+    out, used_lv = [], set()
+    for r in cand:
+        if r["级别"] in used_lv:
+            continue
+        out.append(r)
+        used_lv.add(r["级别"])
+        if len(out) >= n:
+            break
+    for r in cand:                                   # 级别不够时放宽级别
+        if len(out) >= n:
+            break
+        if r not in out:
+            out.append(r)
+    for r in highs:                                  # 兑底
+        if len(out) >= n:
+            break
+        if r not in out:
+            out.append(r)
+    return out
+    for r in cand:                                   # 级别不够时放宽级别
+        if len(out) >= n:
+            break
+        if r not in out:
+            out.append(r)
+    for r in highs:                                  # 兑底
+        if len(out) >= n:
+            break
+        if r not in out:
+            out.append(r)
+    return out
+
+
+def pick_d(seg, cars):
+    """按后备厢容积取该价位段 Top5"""
+    lo, hi = [float(x.replace("至", "").replace("万", "")) for x in re.split(r"至", seg.replace("万", ""))]
+    cand = [(v["后备厢"], c) for c, v in cars.items() if lo <= v["min"] < hi and v["后备厢"]]
+    cand.sort(reverse=True)
+    return [c for _, c in cand[:5]]
+
+
+def pick_c(cars, used, n=2, gap=2.0):
+    """C 版式（差一级）：入门价接近但级别不同、不同厂商"""
+    names = [c for c in cars if c not in used and cars[c]["min"]]
+    cands = []
+    for a, b in __import__("itertools").combinations(names, 2):
+        if cars[a]["级别"] == cars[b]["级别"] or not cars[a]["级别"] or not cars[b]["级别"]:
+            continue
+        if cars[a]["厂商"] == cars[b]["厂商"]:
+            continue
+        diff = abs(cars[a]["min"] - cars[b]["min"])
+        if diff > gap:
+            continue
+        low, high = (a, b) if cars[a]["min"] <= cars[b]["min"] else (b, a)
+        cands.append((round(diff, 2), low, high))
+    cands.sort()
+    out, used_car = [], set(used)
+    for diff, low, high in cands:
+        if low in used_car or high in used_car:
+            continue
+        out.append({"级别": "%s / %s" % (cars[low]["级别"], cars[high]["级别"]),
+                    "车A": low, "车B": high, "车C": "", "价差": diff})
+        used_car.update((low, high))
+        if len(out) >= n:
+            break
+    return out
+
+
+def interleave(rows):
+    """按级别交错排列，避免整周都在同一个级别里打转"""
+    g = collections.OrderedDict()
+    for r in rows:
+        g.setdefault((r.get("级别") or "").split(" / ")[0], []).append(r)
+    out = []
+    while True:
+        moved = False
+        for lv in list(g.keys()):
+            if g[lv]:
+                out.append(g[lv].pop(0))
+                moved = True
+        if not moved:
+            break
+    return out
+
+
+def _take(cands, state, day_lv, used_car):
+    """取一条：优先「当天级别没重复 + 车没在全周用过」，取不到再逐级放宽"""
+    n = len(cands)
+    for k in range(n):                                   # 第一轮：严格
+        i = (state["i"] + k) % n
+        r = cands[i]
+        lv = (r.get("级别") or "").split(" / ")[0]
+        cs = [c for c in (r.get("车A"), r.get("车B"), r.get("车C")) if c]
+        if (lv and lv in day_lv) or any(c in used_car for c in cs):
+            continue
+        state["i"] = (i + 1) % n
+        if lv:
+            day_lv.add(lv)
+        used_car.update(cs)
+        return r
+    for k in range(n):                                   # 第二轮：只避当天级别
+        i = (state["i"] + k) % n
+        r = cands[i]
+        lv = (r.get("级别") or "").split(" / ")[0]
+        if lv and lv in day_lv:
+            continue
+        state["i"] = (i + 1) % n
+        if lv:
+            day_lv.add(lv)
+        used_car.update([c for c in (r.get("车A"), r.get("车B"), r.get("车C")) if c])
+        return r
+    r = cands[state["i"] % n]                            # 兜底
+    state["i"] = (state["i"] + 1) % n
+    return r
+
+
+def brand_of(car, cars):
+    v = cars.get(car, {}).get("厂商") or ""
+    for suf in ("汽车", "集团", "股份", "有限公司"):
+        v = v.replace(suf, "")
+    return v or car.split(" ")[0][:4]
+
+
+def rec_for(mode, cars, row=None, extra=None):
+    """构造一条台账记录"""
+    r = collections.OrderedDict()
+    r["周次"] = "下周排期 2026-11-16 ~ 11-22（7 天 21 条）"
+    r["日期"] = extra["日期"]
+    r["星期"] = extra["星期"]
+    r["时点"] = extra["时点"]
+    r["编号"] = extra["编号"]
+    r["对比方式"] = mode
+    r["高端"] = "否"
+    r["BGM"] = ""
+    return r
+
+
+def build(pairs, trios, highs, mids, cars):
+    rows = []
+    # 双槽：周六 19:00 旗舰（≥60 万）+ 周日 19:00 中门槛（40–60 万）
+    highs_sel = pick_highs(highs, 1)
+    mids_sel = pick_highs(mids, 1)
+    used_car = set()
+    for r in highs_sel + mids_sel:
+        used_car.update([c for c in (r["车A"], r["车B"], r["车C"]) if c])
+    # 高端先占位，两车/三车候选里剔掉已用车，并按级别交错排版
+    # 高端车只在高端槽出现，避免两车槽又抓到一台、把高端条数冲成 3 条
+    high_cars = set()
+    for r in highs + mids:
+        high_cars.update([r["车A"], r["车B"]])
+    pairs_sel = interleave([r for r in pairs
+                            if not any(c in used_car for c in (r["车A"], r["车B"], r["车C"]) if c)
+                            and not any(c in high_cars for c in (r["车A"], r["车B"], r["车C"]) if c)])
+    trios_sel = interleave([r for r in trios
+                            if not any(c in used_car for c in (r["车A"], r["车B"], r["车C"]) if c)])
+    c_sel = pick_c(cars, used_car, 8)
+    st_p, st_t, st_h, st_c = {"i": 0}, {"i": 0}, {"i": 0}, {"i": 0}
+    no = 14600
+    for di, date in enumerate(DATES):
+        day_lv = set()
+        for si, tm in enumerate(SLOTS):
+            no += 1
+            base = collections.OrderedDict()
+            base["周次"] = "下周排期 2026-11-16 ~ 11-22（7 天 21 条）"
+            base["日期"] = date
+            base["星期"] = WEEKDAY[di]
+            base["时点"] = tm
+            base["编号"] = str(no)
+            base["热度"] = "—"
+
+            if si == 1:                              # 11:00 固定 E 三车
+                row = _take(trios_sel, st_t, day_lv, used_car)
+                seg = tier_of(row)
+                lv = row["级别"]
+                a, b, c = row["车A"], row["车B"], row["车C"]
+                base.update({"对比方式": "E", "车A": a, "车B": b, "车C": c,
+                             "品牌A": brand_of(a, cars), "品牌B": brand_of(b, cars),
+                             "级别": lv, "价差": "—",
+                             "标题": "%s 三台%s怎么选" % (seg, lv),
+                             "短标题": "%s三台%s怎么选" % (seg, lv) if len("%s三台%s怎么选" % (seg, lv)) <= 16 else "三台%s怎么选" % lv,
+                             "配音": "同样是%s 三台%s 你选哪台" % (seg, lv),
+                             "描述": "%s，%s、%s、%s 摆一起，三台同价位，你选哪台？\n\n#%s #%s #%s #%s #%s #%s #%s #车型对比 #买车怎么选" % (
+                                 seg, a, b, c, brand_of(a, cars), brand_of(b, cars), a, b, c, lv, seg),
+                             "素材A": cars.get(a, {}).get("file", ""),
+                             "素材B": cars.get(b, {}).get("file", ""),
+                             "素材C": cars.get(c, {}).get("file", ""),
+                             "成图": "%s_%s_E_%svs%svs%s.png" % (date[5:], tm.replace(":", ""), a, b, c),
+                             "视频文件名": "%s_%s_E_%s_8s.mp4" % (date, tm.replace(":", ""), (base.get("短标题") or "三台对比")),
+                             "状态": "待生产", "高端": "否", "BGM": ""})
+
+            elif si == 0 and di in D_SLOTS:          # D 榜
+                seg = D_SLOTS[di]
+                top = pick_d(seg, cars)
+                base.update({"对比方式": "D", "车A": "%s 按后备厢" % seg, "车B": "Top5", "车C": "",
+                             "品牌A": "", "品牌B": "", "级别": "%s→后备厢" % seg, "价差": "—",
+                             "标题": "%s 后备厢Top5" % seg,
+                             "短标题": "%s后备厢排行" % seg,
+                             "配音": "%s 谁的后备厢最大" % seg,
+                             "描述": "%s 这个价位，后备厢最大的五台车，第一名你猜到了吗？\n\n#后备厢 #%s #车型排行 #买车怎么选 #空间 #SUV #轿车 #汽车知识" % (seg, seg),
+                             "素材A": "", "素材B": "", "素材C": "",
+                             "成图": "%s_%s_D_%s_后备厢.png" % (date[5:], tm.replace(":", ""), seg),
+                             "视频文件名": "%s_%s_D_%s后备厢排行_8s.mp4" % (date, tm.replace(":", ""), seg),
+                             "状态": "待生产", "高端": "否", "BGM": ""})
+
+            elif si == 2 and di in HIGH_SLOTS and (highs_sel or mids_sel):
+                # 周六 19:00 = 旗舰（≥60 万），周日 19:00 = 中门槛（40–60 万）
+                _sel = highs_sel if di == min(HIGH_SLOTS) else mids_sel
+                if not _sel:
+                    _sel = highs_sel or mids_sel
+                row = _sel[0]
+                _cs = [c for c in (row["车A"], row["车B"]) if c]
+                used_car.update(_cs)
+                _lv = (row["级别"] or "").split(" / ")[0]
+                if _lv:
+                    day_lv.add(_lv)
+                a, b = row["车A"], row["车B"]
+                diff = float(row["价差"])
+                gap = fmt_gap(diff)
+                lv = row["级别"]
+                seg = tier_of(row)
+                base.update({"对比方式": "G", "车A": a, "车B": b, "车C": "",
+                             "品牌A": brand_of(a, cars), "品牌B": brand_of(b, cars),
+                             "级别": lv, "价差": "%.2f万" % diff,
+                             "标题": "%s %s对%s" % (seg, a, b) if len("%s %s对%s" % (seg, a, b)) <= 20 else "%s级%s怎么挑" % (seg, lv),
+                             "短标题": "%s级%s怎么选" % (seg, lv) if len("%s级%s怎么选" % (seg, lv)) <= 16 else "%s高端怎么选" % seg,
+                             "配音": "%s和%s %s 你选哪个" % (a, b, gap),
+                             "描述": "%s 和 %s 摆一起，%s，%s。高端这价位，你会为哪台买单？\n\n#%s #%s #%s #%s #%s #%s #高端车 #豪车" % (
+                                 a, b, seg, gap, brand_of(a, cars), brand_of(b, cars), a, b, lv, seg),
+                             "素材A": cars.get(a, {}).get("file", ""),
+                             "素材B": cars.get(b, {}).get("file", ""),
+                             "素材C": "",
+                             "成图": "%s_%s_G_%svs%s.png" % (date[5:], tm.replace(":", ""), a, b),
+                             "视频文件名": "%s_%s_G_%s_8s.mp4" % (date, tm.replace(":", ""), base.get("短标题") or "高端对比"),
+                             "状态": "待生产",
+                             "高端": "是" if row.get("类型") == "高端" else "中",
+                             "BGM": HIGH_BGM})
+
+            elif si == 2 and di in C_SLOTS and c_sel:   # 「差一级」C 版式
+                row = _take(c_sel, st_c, day_lv, used_car)
+                a, b = row["车A"], row["车B"]
+                diff = float(row["价差"])
+                gap = fmt_gap(diff)
+                lv = row["级别"]
+                seg = fmt_wan(cars[a]["min"])
+                t1 = "%s %s和%s" % (seg, a, b)
+                base.update({"对比方式": "C", "车A": a, "车B": b, "车C": "",
+                             "品牌A": brand_of(a, cars), "品牌B": brand_of(b, cars),
+                             "级别": lv, "价差": "%.2f万" % diff,
+                             "标题": t1 if len(t1) <= 20 else "%s 差一级怎么挑" % seg,
+                             "短标题": "%s差一级怎么挑" % seg if len("%s差一级怎么挑" % seg) <= 16 else "差一级怎么挑",
+                             "配音": "%s和%s %s 你选哪个" % (a, b, gap),
+                             "描述": "%s 和 %s 摆一起，%s，%s，级别却差一档。这种越级对比你怎么选？\n\n#%s #%s #%s #%s #%s #%s #差一级 #买车怎么选 #汽车知识" % (
+                                 a, b, seg, gap, brand_of(a, cars), brand_of(b, cars), a, b, lv, seg),
+                             "素材A": cars.get(a, {}).get("file", ""),
+                             "素材B": cars.get(b, {}).get("file", ""),
+                             "素材C": "",
+                             "成图": "%s_%s_C_%svs%s.png" % (date[5:], tm.replace(":", ""), a, b),
+                             "视频文件名": "%s_%s_C_%s_8s.mp4" % (date, tm.replace(":", ""), base.get("短标题") or "差一级"),
+                             "状态": "待生产", "高端": "否", "BGM": ""})
+
+            else:                                     # 两车
+                row = _take(pairs_sel, st_p, day_lv, used_car)
+                a, b = row["车A"], row["车B"]
+                diff = float(row["价差"])
+                gap = fmt_gap(diff)
+                lv = row["级别"]
+                seg = tier_of(row)
+                cross = row["备注"] == "跨级别"
+                mode = "C" if cross else "A"
+                base.update({"对比方式": mode, "车A": a, "车B": b, "车C": "",
+                             "品牌A": brand_of(a, cars), "品牌B": brand_of(b, cars),
+                             "级别": lv, "价差": "%.2f万" % diff,
+                             "标题": "%s 一台%s一台%s" % (seg, a, b) if len("%s 一台%s一台%s" % (seg, a, b)) <= 20 else "%s级%s怎么选" % (seg, lv),
+                             "短标题": "%s级%s怎么选" % (seg, lv) if len("%s级%s怎么选" % (seg, lv)) <= 16 else "%s两台怎么挑" % seg,
+                             "配音": "%s和%s %s 你选哪个" % (a, b, gap),
+                             "描述": "%s 和 %s 摆一起，%s，%s。这个价位最能打的就它俩，你选谁？\n\n#%s #%s #%s #%s #%s #%s #车型对比 #买车怎么选 #汽车知识" % (
+                                 a, b, seg, gap, brand_of(a, cars), brand_of(b, cars), a, b, lv, seg),
+                             "素材A": cars.get(a, {}).get("file", ""),
+                             "素材B": cars.get(b, {}).get("file", ""),
+                             "素材C": "",
+                             "成图": "%s_%s_%s_%svs%s.png" % (date[5:], tm.replace(":", ""), mode, a, b),
+                             "视频文件名": "%s_%s_%s_%s_8s.mp4" % (date, tm.replace(":", ""), mode, base.get("短标题") or "对比"),
+                             "状态": "待生产", "高端": "否", "BGM": ""})
+            # 成片名统一用最终短标题（update 之后再算，否则取到空值）
+            base["视频文件名"] = "%s_%s_%s_%s_8s.mp4" % (
+                base["日期"], base["时点"].replace(":", ""), base["对比方式"], base["短标题"])
+            # 任一台入门价 ≥60 万 → 这条属于高端题材，BGM 固定「无人扶我青云志」
+            hi_cars = [c for c in (base.get("车A"), base.get("车B"), base.get("车C"))
+                       if c and c in cars and cars[c].get("min", 0) >= 60]
+            if hi_cars and base["高端"] != "中":
+                base["高端"] = "是"
+                base["BGM"] = HIGH_BGM
+            rows.append(base)
+    return rows
+
+
+def validate(rows):
+    probs = []
+    for r in rows:
+        k = "%s %s %s" % (r["日期"], r["时点"], r["对比方式"])
+        if len(r["标题"]) > 20:
+            probs.append("%s 标题超20字(%d): %s" % (k, len(r["标题"]), r["标题"]))
+        bad = [ch for ch in r["标题"] if not ("\u4e00" <= ch <= "\u9fff" or ch.isdigit() or ch.isalpha() or ch == " ")]
+        if bad:
+            probs.append("%s 标题含标点: %s" % (k, "".join(bad)))
+        if not (6 <= len(r["短标题"]) <= 16):
+            probs.append("%s 短标题%d字超范围: %s" % (k, len(r["短标题"]), r["短标题"]))
+        bad = [ch for ch in r["短标题"] if not ("\u4e00" <= ch <= "\u9fff" or ch.isdigit() or ch.isalpha() or ch == " ")]
+        if bad:
+            probs.append("%s 短标题含标点: %s" % (k, "".join(bad)))
+        if len(r["配音"]) > 30:
+            probs.append("%s 配音%d字超30: %s" % (k, len(r["配音"]), r["配音"]))
+        if re.search(r"\d+\.\d+\s*万", r["配音"]):
+            probs.append("%s 配音含小数价格: %s" % (k, r["配音"]))
+        n = len([t for t in r["描述"].split("#")[1:] if t.strip()])
+        if not (8 <= n <= 10):
+            probs.append("%s 描述话题%d个(要求8~10)" % (k, n))
+    return probs
+
+
+def main():
+    ap = argparse.ArgumentParser(description="生成下周排期")
+    ap.add_argument("--dry", action="store_true", help="不写台账，只打印")
+    a = ap.parse_args()
+
+    cars = load_master()
+    pairs, trios, highs, mids = load_pool()
+    rows = build(pairs, trios, highs, mids, cars)
+    probs = validate(rows)
+
+    cnt = collections.Counter(r["对比方式"] for r in rows)
+    print("生成 %d 条：E %d｜A %d｜C %d｜D %d｜G(高端) %d" % (
+        len(rows), cnt["E"], cnt["A"], cnt["C"], cnt["D"], cnt["G"]))
+    print("旗舰条 %d｜中门槛条 %d（BGM=%s）" % (
+        sum(1 for r in rows if r["高端"] == "是"),
+        sum(1 for r in rows if r["高端"] == "中"), HIGH_BGM))
+    for di in range(7):
+        day = [r for r in rows if r["日期"] == DATES[di]]
+        modes = [r["对比方式"] for r in day]
+        ok = "E" in modes and any(m in ("A", "C", "G") for m in modes)
+        print("  %s %s %s %s" % (DATES[di], WEEKDAY[di], " ".join(modes), "OK" if ok else "!!! 缺三车或两车"))
+    print("文案问题 %d 项" % len(probs))
+    for p in probs:
+        print("  ! " + p)
+
+    if a.dry:
+        print("\n--dry：不写台账")
+        return
+    if probs:
+        print("\n文案问题未清零，已中止写入（先修模板再加 --force 也不写）")
+        return
+
+    if os.path.exists(SCHED_NEXT):
+        bak = SCHED_NEXT.replace(".csv", "_旧_%s.csv" % datetime.datetime.now().strftime("%Y%m%d_%H%M"))
+        shutil.copy2(SCHED_NEXT, bak)
+        print("旧台账已备份：%s" % os.path.basename(bak))
+    fields = list(rows[0].keys())
+    with open(SCHED_NEXT, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        w.writerows(rows)
+    print("已写台账：%s（%d 列 %d 行）" % (SCHED_NEXT, len(fields), len(rows)))
+
+    py = sys.executable
+    rc = subprocess.call([py, os.path.join(_HERE, "render_sched_md.py"), "--week", "next"])
+    print("render_sched_md exit=%d" % rc)
+
+
+if __name__ == "__main__":
+    main()
