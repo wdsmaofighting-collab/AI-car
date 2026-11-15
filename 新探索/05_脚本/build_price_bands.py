@@ -1,11 +1,16 @@
 # -*- coding: utf-8 -*-
-r"""按「价位段 × 能源大类」把车系归类：5 万以内有哪些电车、哪些油车；6 万、7 万各有哪些。
+r"""按「价位段 × 能源大类」把车系归类：X 万预算有哪些电车、哪些油车。
 
 用法：
-  python build_price_bands.py                     # 全量，写 02_参数库\价位段车型清单.csv
-  python build_price_bands.py --min 5 --max 8     # 只看 5–8 万区间
-  python build_price_bands.py --energy 纯电        # 只看某一能源大类
-  python build_price_bands.py --show              # 只在终端打印，不写文件
+  python build_price_bands.py                     # 粗表 + 细表都写
+  python build_price_bands.py --coarse            # 只写粗表（13 档）
+  python build_price_bands.py --show --min 8 --max 12
+  python build_price_bands.py --energy 纯电 --show
+
+输出：
+  02_参数库\价位段车型清单.csv      粗表：13 档（5万以内 / 5-6 / 6-7 / 7-8 / 8-10 / 10-12 / 12-15 /
+                                    15-20 / 20-25 / 25-30 / 30-40 / 40-60 / 60以上）
+  02_参数库\价位段车型清单_细.csv   细表：3–30 万每 1 万一段，30–60 万每 5 万一段，60 万以上
 
 口径：
   - 车系级，取该车系「该能源大类」的最低入门价（同一车系既有纯电又有插混时分别计入两类）
@@ -25,23 +30,24 @@ import week_config as C  # noqa: E402
 from build_candidate_pool import _price, MASTER, SUPP  # noqa: E402
 
 OUT_CSV = os.path.join(C.BASE, "02_参数库", "价位段车型清单.csv")
+OUT_FINE = os.path.join(C.BASE, "02_参数库", "价位段车型清单_细.csv")
 
-# 价格段：低价段切 1 万宽（用户常问 5/6/7 万），往上逐步放大
-BANDS = [
-    ("5万以内", 0, 5),
-    ("5-6万", 5, 6),
-    ("6-7万", 6, 7),
-    ("7-8万", 7, 8),
-    ("8-10万", 8, 10),
-    ("10-12万", 10, 12),
-    ("12-15万", 12, 15),
-    ("15-20万", 15, 20),
-    ("20-25万", 20, 25),
-    ("25-30万", 25, 30),
-    ("30-40万", 30, 40),
-    ("40-60万", 40, 60),
+# 粗表：低价段切 1 万宽，往上逐步放大
+COARSE = [
+    ("5万以内", 0, 5), ("5-6万", 5, 6), ("6-7万", 6, 7), ("7-8万", 7, 8),
+    ("8-10万", 8, 10), ("10-12万", 10, 12), ("12-15万", 12, 15), ("15-20万", 15, 20),
+    ("20-25万", 20, 25), ("25-30万", 25, 30), ("30-40万", 30, 40), ("40-60万", 40, 60),
     ("60万以上", 60, 9999),
 ]
+
+
+def fine_bands():
+    """细表：3–30 万每 1 万一段，30–60 万每 5 万一段，60 万以上一档"""
+    b = [("%d-%d万" % (lo, lo + 1), lo, lo + 1) for lo in range(3, 30)]
+    b += [("%d-%d万" % (lo, lo + 5), lo, lo + 5) for lo in range(30, 60, 5)]
+    b.append(("60万以上", 60, 9999))
+    return b
+
 
 ORDER = ["纯电", "插混/增程", "油电混", "纯燃油"]
 MAX_SHOW = 20  # 单格车型超过这么多就截断，避免一格刷屏
@@ -93,14 +99,7 @@ def collect():
     return best
 
 
-def band_of(price):
-    for label, lo, hi in BANDS:
-        if lo <= price < hi:
-            return label, lo, hi
-    return None, None, None
-
-
-def build(best, lo_lim=None, hi_lim=None, only_energy=None):
+def build(best, bands, lo_lim=None, hi_lim=None, only_energy=None):
     groups = collections.defaultdict(list)
     for (car, cls), (p, lv, vendor) in best.items():
         if lo_lim is not None and p < lo_lim:
@@ -109,17 +108,18 @@ def build(best, lo_lim=None, hi_lim=None, only_energy=None):
             continue
         if only_energy and cls != only_energy:
             continue
-        label, _, _ = band_of(p)
-        if not label:
-            continue
-        groups[(label, cls)].append((p, car, lv))
-    rows = []
-    for label, lo, hi in BANDS:
+        for label, lo, hi in bands:
+            if lo <= p < hi:
+                groups[(label, cls)].append((p, car, lv))
+                break
+    rows, seen = [], set()
+    for label, lo, hi in bands:
         for cls in ORDER:
             items = sorted(groups.get((label, cls), []))
-            if not items:
+            if not items or (label, cls) in seen:
                 continue
-            names = ["%s" % c for _, c, _ in items[:MAX_SHOW]]
+            seen.add((label, cls))
+            names = [c for _, c, _ in items[:MAX_SHOW]]
             text = "、".join(names) + ("… 等%d台" % len(items) if len(items) > MAX_SHOW else "")
             rows.append(collections.OrderedDict([
                 ("价格段", label),
@@ -133,32 +133,40 @@ def build(best, lo_lim=None, hi_lim=None, only_energy=None):
     return rows
 
 
+def write(rows, path):
+    with open(path, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        w.writeheader()
+        w.writerows(rows)
+    print("写入 %s（%d 组）" % (path, len(rows)))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--min", type=float, default=None, help="只看价格 >= 该值（万）")
     ap.add_argument("--max", type=float, default=None, help="只看价格 < 该值（万）")
     ap.add_argument("--energy", default=None, choices=ORDER, help="只看某一能源大类")
     ap.add_argument("--show", action="store_true", help="只打印，不写文件")
+    ap.add_argument("--coarse", action="store_true", help="只写粗表，不写细表")
     a = ap.parse_args()
 
     best = collect()
-    rows = build(best, a.min, a.max, a.energy)
-    if not rows:
+    coarse = build(best, COARSE, a.min, a.max, a.energy)
+    fine = build(best, fine_bands(), a.min, a.max, a.energy)
+    if not coarse:
         print("没有命中任何车系")
         return
 
-    total = sum(r["车系数"] for r in rows)
-    print("分组 %d 个｜车系记录 %d 条（同车系多能源会分别计入）" % (len(rows), total))
-    for r in rows:
-        print("%-8s %-6s %2d台  %s" % (r["价格段"], r["能源大类"], r["车系数"], r["车型"][:78]))
+    print("粗表 %d 组｜细表 %d 组｜车系记录 %d 条（同车系多能源分别计入）"
+          % (len(coarse), len(fine), sum(r["车系数"] for r in coarse)))
+    for r in coarse:
+        print("%-8s %-6s %3d台  %s" % (r["价格段"], r["能源大类"], r["车系数"], r["车型"][:70]))
 
     if a.show:
         return
-    with open(OUT_CSV, "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
-        w.writeheader()
-        w.writerows(rows)
-    print("\n写入 %s" % OUT_CSV)
+    write(coarse, OUT_CSV)
+    if not a.coarse:
+        write(fine, OUT_FINE)
 
 
 if __name__ == "__main__":
