@@ -139,7 +139,7 @@ pipeline.rebuild(date="2026-11-15", tm="07:00", dry=True)    # 空跑
 | 先看计划不动文件 | `python 05_脚本\rebuild_one.py --key 2026-11-15_0700 --dry` |
 | 保留旧物料不备份 | 加 `--no-backup` |
 | 只改一段配音稿试听 | `from api import voice; voice.speak("文案", "试.mp3")` |
-| 重算可对比车型池 | `python 05_脚本\build_candidate_pool.py`（`--exclude 本周,下周`、`--per-level-pairs 30`） |
+| 重算可对比车型池 | `python 05_脚本\build_candidate_pool.py`（默认 `--exclude all`，扫全部 `排期台账_*.csv`；`--per-level-pairs 30`） |
 | 按下周规则重排 | `python 05_脚本\gen_next_schedule.py --dry` 先看，去掉 `--dry` 才写台账 + 生成 MD |
 | 某条换 BGM | 台账 `BGM` 列填曲目名（不带 .mp3），空则随机 |
 | 查某条该用哪首 BGM | `from api import video; video.bgm_for(3, "无人扶我青云志")` |

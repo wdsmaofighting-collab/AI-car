@@ -299,6 +299,11 @@ def brand_of(car, cars):
     return v or car.split(" ")[0][:4]
 
 
+def clean_name(name):
+    """去掉车名里的点号（大众 ID.4CROZZ → 大众ID4CROZZ），纯给标题/短标题/配音用"""
+    return (name or "").replace(".", "")
+
+
 def rec_for(mode, cars, row=None, extra=None):
     """构造一条台账记录"""
     r = collections.OrderedDict()
@@ -396,14 +401,16 @@ def build(pairs, trios, highs, mids, cars):
                 gap = fmt_gap(diff)
                 lv = row["级别"]
                 seg = tier_of(row)
+                # 文案里的车名去掉 "ID.4CROZZ" 这类点号，避免标题/短标题踩「禁标点」校验
+                an, bn = clean_name(a), clean_name(b)
                 base.update({"对比方式": "G", "车A": a, "车B": b, "车C": "",
                              "品牌A": brand_of(a, cars), "品牌B": brand_of(b, cars),
                              "级别": lv, "价差": "%.2f万" % diff,
-                             "标题": "%s %s对%s" % (seg, a, b) if len("%s %s对%s" % (seg, a, b)) <= 20 else "%s级%s怎么挑" % (seg, lv),
+                             "标题": "%s %s对%s" % (seg, an, bn) if len("%s %s对%s" % (seg, an, bn)) <= 20 else "%s级%s怎么挑" % (seg, lv),
                              "短标题": "%s级%s怎么选" % (seg, lv) if len("%s级%s怎么选" % (seg, lv)) <= 16 else "%s高端怎么选" % seg,
-                             "配音": "%s和%s %s 你选哪个" % (a, b, gap),
+                             "配音": "%s和%s %s 你选哪个" % (an, bn, gap),
                              "描述": "%s 和 %s 摆一起，%s，%s。高端这价位，你会为哪台买单？\n\n#%s #%s #%s #%s #%s #%s #高端车 #豪车" % (
-                                 a, b, seg, gap, brand_of(a, cars), brand_of(b, cars), a, b, lv, seg),
+                                 an, bn, seg, gap, brand_of(a, cars), brand_of(b, cars), an, bn, lv, seg),
                              "素材A": cars.get(a, {}).get("file", ""),
                              "素材B": cars.get(b, {}).get("file", ""),
                              "素材C": "",
@@ -420,15 +427,16 @@ def build(pairs, trios, highs, mids, cars):
                 gap = fmt_gap(diff)
                 lv = row["级别"]
                 seg = fmt_wan(cars[a]["min"])
-                t1 = "%s %s和%s" % (seg, a, b)
+                an, bn = clean_name(a), clean_name(b)
+                t1 = "%s %s和%s" % (seg, an, bn)
                 base.update({"对比方式": "C", "车A": a, "车B": b, "车C": "",
                              "品牌A": brand_of(a, cars), "品牌B": brand_of(b, cars),
                              "级别": lv, "价差": "%.2f万" % diff,
                              "标题": t1 if len(t1) <= 20 else "%s 差一级怎么挑" % seg,
                              "短标题": "%s差一级怎么挑" % seg if len("%s差一级怎么挑" % seg) <= 16 else "差一级怎么挑",
-                             "配音": "%s和%s %s 你选哪个" % (a, b, gap),
+                             "配音": "%s和%s %s 你选哪个" % (an, bn, gap),
                              "描述": "%s 和 %s 摆一起，%s，%s，级别却差一档。这种越级对比你怎么选？\n\n#%s #%s #%s #%s #%s #%s #差一级 #买车怎么选 #汽车知识" % (
-                                 a, b, seg, gap, brand_of(a, cars), brand_of(b, cars), a, b, lv, seg),
+                                 an, bn, seg, gap, brand_of(a, cars), brand_of(b, cars), an, bn, lv, seg),
                              "素材A": cars.get(a, {}).get("file", ""),
                              "素材B": cars.get(b, {}).get("file", ""),
                              "素材C": "",
@@ -445,14 +453,15 @@ def build(pairs, trios, highs, mids, cars):
                 seg = tier_of(row)
                 cross = row["备注"] == "跨级别"
                 mode = "C" if cross else "A"
+                an, bn = clean_name(a), clean_name(b)
                 base.update({"对比方式": mode, "车A": a, "车B": b, "车C": "",
                              "品牌A": brand_of(a, cars), "品牌B": brand_of(b, cars),
                              "级别": lv, "价差": "%.2f万" % diff,
-                             "标题": "%s 一台%s一台%s" % (seg, a, b) if len("%s 一台%s一台%s" % (seg, a, b)) <= 20 else "%s级%s怎么选" % (seg, lv),
+                             "标题": "%s 一台%s一台%s" % (seg, an, bn) if len("%s 一台%s一台%s" % (seg, an, bn)) <= 20 else "%s级%s怎么选" % (seg, lv),
                              "短标题": "%s级%s怎么选" % (seg, lv) if len("%s级%s怎么选" % (seg, lv)) <= 16 else "%s两台怎么挑" % seg,
-                             "配音": "%s和%s %s 你选哪个" % (a, b, gap),
+                             "配音": "%s和%s %s 你选哪个" % (an, bn, gap),
                              "描述": "%s 和 %s 摆一起，%s，%s。这个价位最能打的就它俩，你选谁？\n\n#%s #%s #%s #%s #%s #%s #车型对比 #买车怎么选 #汽车知识" % (
-                                 a, b, seg, gap, brand_of(a, cars), brand_of(b, cars), a, b, lv, seg),
+                                 an, bn, seg, gap, brand_of(a, cars), brand_of(b, cars), an, bn, lv, seg),
                              "素材A": cars.get(a, {}).get("file", ""),
                              "素材B": cars.get(b, {}).get("file", ""),
                              "素材C": "",
