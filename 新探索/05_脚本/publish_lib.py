@@ -13,6 +13,9 @@ rec 为台账一行，需含：日期、时点、短标题、描述、视频文�
 依赖：cell 内已定义 bu、J、OUT、json、time、re、os。
 """
 
+import json
+import os
+
 JS_DATE = """(function(){var w=document.querySelector('wujie-app');var root=w.shadowRoot;
 function fire(e){['pointerdown','mousedown','pointerup','mouseup','click'].forEach(function(k){
  try{e.dispatchEvent(new PointerEvent(k,{bubbles:true,cancelable:true,composed:true,pointerType:'mouse',button:0}));}
@@ -63,8 +66,32 @@ def _set_title(txt):
              "t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}));return 'ok';})()")
 
 
+def _preflight_gate(rec):
+    """上传前闸门：读 <OUT>/_preflight.json，判红的条目一律不发。
+    没有预检结果文件也拒绝 —— 宁可漏发，不发灰缩略图。
+    """
+    p = os.path.join(OUT, "_preflight.json")
+    if not os.path.exists(p):
+        return "缺少 _preflight.json，先跑 05_脚本\\preflight.py"
+    try:
+        with open(p, encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception as e:
+        return "预检文件读取失败：%s" % e
+    k = "%s_%s" % (rec["日期"], rec["时点"].replace(":", ""))
+    it = (data.get("items") or {}).get(k)
+    if it is None:
+        return "%s 不在预检清单里（台账与成片目录对不上）" % k
+    if it.get("ok"):
+        return ""
+    return "%s 预检未过：%s" % (k, "；".join(it.get("fails") or ["未知原因"]))
+
+
 def do_one(rec):
     """发布一条并核验列表时间。返回 OK/FAIL + 各步状态。"""
+    gate = _preflight_gate(rec)
+    if gate:
+        return "FAIL(preflight) " + gate
     label = rec["日期"] + " " + rec["时点"]
     day = int(rec["日期"][-2:]); hour = int(rec["时点"].split(":")[0])
     steps = []
