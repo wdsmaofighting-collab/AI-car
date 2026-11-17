@@ -78,6 +78,8 @@ def _preflight_gate(rec):
             data = json.load(f)
     except Exception as e:
         return "预检文件读取失败：%s" % e
+    if not data.get("frame_checked", True):
+        return "预检是用 --no-frame 跑的，首帧没验，不能当放行依据"
     k = "%s_%s" % (rec["日期"], rec["时点"].replace(":", ""))
     it = (data.get("items") or {}).get(k)
     if it is None:

@@ -140,7 +140,7 @@ pipeline.rebuild(date="2026-11-15", tm="07:00", dry=True)    # 空跑
 | 保留旧物料不备份 | 加 `--no-backup` |
 | 只改一段配音稿试听 | `from api import voice; voice.speak("文案", "试.mp3")` |
 | 重算可对比车型池 | `python 05_脚本\build_candidate_pool.py`（默认 `--exclude all`，扫全部 `排期台账_*.csv`；`--per-level-pairs 30`） |
-| 上传前跑闸门 | `python 05_脚本\preflight.py`（`--key` 单条、`--no-frame` 跳抽帧、`--quiet` 只看红）；红项一律不发 |
+| 上传前跑闸门 | `python 05_脚本\preflight.py`（`--key` 单条且不覆盖全量、`--no-frame` 跳抽帧但闸门会拒用其结果、`--quiet` 只看红）；退出码 0 全绿 / 1 有红 / 2 目录或台账不存在；红项一律不发 |
 | 按下周规则重排 | `python 05_脚本\gen_next_schedule.py --dry` 先看，去掉 `--dry` 才写台账 + 生成 MD |
 | 某条换 BGM | 台账 `BGM` 列填曲目名（不带 .mp3），空则随机 |
 | 查某条该用哪首 BGM | `from api import video; video.bgm_for(3, "无人扶我青云志")` |

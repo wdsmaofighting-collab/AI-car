@@ -8,22 +8,25 @@ r"""上传前置闸门（preflight）：把「发布之后才发现的坑」挪�
   python preflight.py --no-frame                   # 跳过 ffmpeg 抽帧（文案/数据/文件仍查）
   python preflight.py --quiet                      # 只打红项与汇总
 
-检查项（每条 12 项）：
+检查项（每条 14 项）：
    1 成片存在、命名合规、以 _8s.mp4 结尾
    2 帧数 = 240（8s×30fps）
-   3 时长 = 8.0±0.1s
-   4 首帧不是空白/纯色（灰度标准差 < 15 判红，铁律 55）
-   5 封面 *_封面.png 存在，且与首帧画面一致（32×32 灰度平均差 > 10 判红）
-   6 标题 ≤20 字无标点；短标题 6~16 无标点
-   7 配音 ≤30 字无小数价格；描述话题 8~10
-   8 时点 ∈ 07:00 / 11:00 / 19:00
-   9 参与车型能耗字段齐全（铁律 52/58）：纯油要油耗、纯电要 CLTC 续航、插混要纯电续航+亏电油耗
-  10 题材不在禁用清单（后备厢 / 后备箱 / 排行 / Top）
-  11 同一天三条车型不重叠、标题不重复
-  12 成片文件名在台账内不重复
+   3 时长 = 8.0±0.1s；分辨率 1080×1920
+   4 有音频流（配音/BGM 没丢，否则是哑片）
+   5 首帧有内容（全尺寸灰度 std≥8 且暗像素≥0.5%，铁律 55）
+   6 封面 *_封面.png 存在、尺寸与成片一致，且与首帧画面一致（32×32 灰度平均差 > 10 判红）
+   7 标题 ≤20 字无标点；短标题 6~16 无标点
+   8 配音 ≤30 字无小数价格；描述话题 8~10
+   9 时点 ∈ 07:00 / 11:00 / 19:00
+  10 参与车型能耗字段齐全（铁律 52/58）：纯油要油耗、纯电要 CLTC 续航、插混要纯电续航+亏电油耗
+  11 题材不在禁用清单（后备厢 / 后备箱 / 排行 / Top / 销量榜）
+  12 同一天三条车型不重叠、标题不重复（按全量台账算，--key 单条也能查到自己撞不撞）
+  13 成片文件名在台账内不重复
+  14 台账里没有 None 车名（占位符如「15至20万 按后备厢」会被能耗检查拦下）
 
-退出码：0 全绿；1 有红项
+退出码：0 全绿；1 有红项；2 环境/参数问题（台账或成片目录不存在，此时不写 json）
 产物：<outdir>\_preflight.json —— publish_lib.do_one() 读它，红条直接拒绝上传
+注意：--key 单条只更新自己那一项、不覆盖全量；--no-frame 的结果会被闸门拒用
 """
 import argparse
 import collections
@@ -56,8 +59,11 @@ DARK_RATIO_MIN = 0.005
 # 封面与首帧平均绝对差上限（32×32 灰度，0~255）——同一画面应接近 0
 COVER_DIFF_MAX = 10.0
 
-# 铁律 56：比较后备箱这种题材不再做
-BANNED = ("后备厢", "后备箱", "排行", "top5", "Top5", "销量榜")
+# 铁律 56：比较后备箱这种题材不再做（比较时统一 lower，别重复写大小写变体）
+BANNED = ("后备厢", "后备箱", "排行", "top5", "销量榜")
+
+# 成片固定 1080×1920（9:16），封面同尺寸；3:4 版另存 _封面3x4.png 不进闸门
+VIDEO_WH = (1080, 1920)
 
 # 铁律 52 能耗口径：哪类能源看哪几列
 E_OIL = ("WLTC综合油耗(L/100km)", "NEDC综合油耗(L/100km)", "CLTC综合油耗(L/100km)")
@@ -114,29 +120,34 @@ def ffprobe(path, args):
         return ""
 
 
-def frame_count(path):
-    raw = ffprobe(path, ["-select_streams", "v:0", "-count_frames",
-                         "-show_entries", "stream=nb_read_frames", "-of", "csv=p=0"])
+def probe_video(path):
+    """一次 ffprobe 拿帧数/时长/宽高/有无音频流。
+    原来要两次调用（先 -count_frames 数帧、再单独查 duration），全量 21 条白等一轮进程。
+    """
     try:
-        return int((raw or "").split(",")[0])
-    except ValueError:
-        return -1
-
-
-def duration(path):
-    raw = ffprobe(path, ["-show_entries", "format=duration", "-of", "csv=p=0"])
-    try:
-        return float(raw.split(",")[0])
-    except ValueError:
-        return -1.0
+        r = subprocess.run(
+            [C.FP, "-v", "error", "-count_frames",
+             "-show_entries", "stream=codec_type,nb_read_frames,width,height:format=duration",
+             "-of", "json", path],
+            capture_output=True, text=True, timeout=60)
+        d = json.loads(r.stdout or "{}")
+        streams = d.get("streams") or []
+        v = next((s for s in streams if s.get("codec_type") == "video"), {})
+        return {"frames": int(v.get("nb_read_frames") or -1),
+                "w": v.get("width"), "h": v.get("height"),
+                "audio": any(s.get("codec_type") == "audio" for s in streams),
+                "duration": float((d.get("format") or {}).get("duration") or -1)}
+    except Exception:
+        return {"frames": -1, "w": None, "h": None, "audio": False, "duration": -1.0}
 
 
 def grab_first_frame(mp4, out_png):
     cmd = [C.FF, "-v", "error", "-i", mp4, "-vf", "select=eq(n\\,0)",
            "-frames:v", "1", "-y", out_png]
     try:
-        subprocess.run(cmd, capture_output=True, timeout=90)
-        return os.path.exists(out_png) and os.path.getsize(out_png) > 0
+        r = subprocess.run(cmd, capture_output=True, timeout=90)
+        return (r.returncode == 0 and os.path.exists(out_png)
+                and os.path.getsize(out_png) > 0)
     except Exception:
         return False
 
@@ -170,6 +181,14 @@ def cover_diff(first_png, cover_png):
         return sum(abs(x - y) for x, y in zip(a, b)) / float(len(a))
     except Exception:
         return -1.0
+
+
+def image_size(png):
+    try:
+        from PIL import Image
+        return Image.open(png).size
+    except Exception:
+        return (-1, -1)
 
 
 def energy_check(car, prof):
@@ -236,20 +255,23 @@ def check_one(rec, outdir, prof, do_frame=True):
     ntag = len([t for t in desc.split("#")[1:] if t.strip()])
     if not (DESC_MIN <= ntag <= DESC_MAX):
         fails.append("描述话题 %d 个，要求 %d~%d" % (ntag, DESC_MIN, DESC_MAX))
-    # 10 禁用题材
+    # 10 禁用题材（命中就不再做能耗检查：题材本身已否，再报两条缺车系只是噪音）
+    banned_hit = False
     for word in BANNED:
         if word.lower() in (title + short + vname).lower():
             fails.append("题材禁用词：%s（铁律 56）" % word)
+            banned_hit = True
             break
     # 9 能耗
-    for k in ("车A", "车B", "车C"):
-        car = (rec.get(k) or "").strip()
-        if not car:
-            continue
-        note, miss = energy_check(car, prof)
-        metrics["能耗_" + k] = note
-        if miss:
-            fails.append("%s(%s) 能耗不足：%s" % (k, car, "；".join(miss)))
+    if not banned_hit:
+        for k in ("车A", "车B", "车C"):
+            car = (rec.get(k) or "").strip()
+            if not car:
+                continue
+            note, miss = energy_check(car, prof)
+            metrics["能耗_" + k] = note
+            if miss:
+                fails.append("%s(%s) 能耗不足：%s" % (k, car, "；".join(miss)))
 
     # 1 文件
     if not vname:
@@ -266,15 +288,23 @@ def check_one(rec, outdir, prof, do_frame=True):
         else:
             metrics["bytes"] = os.path.getsize(vpath)
             if do_frame:
-                # 2 帧数 / 3 时长
-                n = frame_count(vpath)
+                # 2 帧数 / 3 时长 / 分辨率
+                info = probe_video(vpath)
+                n, d = info["frames"], info["duration"]
                 metrics["frames"] = n
                 if n != C.NFRAME:
                     fails.append("帧数 %d，应为 %d" % (n, C.NFRAME))
-                d = duration(vpath)
                 metrics["duration"] = round(d, 3)
                 if not (abs(d - C.TOTAL) <= 0.1):
                     fails.append("时长 %.2fs，应为 %.1fs" % (d, C.TOTAL))
+                vw, vh = info["w"], info["h"]
+                metrics["size"] = "%dx%d" % (vw or 0, vh or 0)
+                if vw and vh and (vw, vh) != VIDEO_WH:
+                    fails.append("分辨率 %dx%d，应为 %dx%d"
+                                 % (vw, vh, VIDEO_WH[0], VIDEO_WH[1]))
+                if not info.get("audio"):
+                    fails.append("没有音频流：配音/BGM 丢了，发出去是哑片")
+                metrics["audio"] = bool(info.get("audio"))
                 # 4 首帧
                 tmpdir = tempfile.mkdtemp(prefix="pf_")
                 first = os.path.join(tmpdir, "first.png")
@@ -299,6 +329,10 @@ def check_one(rec, outdir, prof, do_frame=True):
                             fails.append("封面与首帧无法比对")
                         elif diff > COVER_DIFF_MAX:
                             fails.append("封面与首帧不一致（差 %.1f > %.0f）" % (diff, COVER_DIFF_MAX))
+                        cw, ch = image_size(cpath)
+                        if vw and vh and (cw, ch) != (vw, vh):
+                            fails.append("封面 %dx%d 与成片 %dx%d 尺寸不一致"
+                                         % (cw, ch, vw, vh))
                 for f in os.listdir(tmpdir):
                     try:
                         os.remove(os.path.join(tmpdir, f))
@@ -312,54 +346,66 @@ def check_one(rec, outdir, prof, do_frame=True):
 
 
 def dedupe_checks(rows, results):
-    """11 同日不撞车 / 12 文件名不重复"""
+    """11 同日不撞车 / 12 文件名不重复。
+
+    冲突在全量台账上算、再回填给 results —— 这样 --key 单条检查也能查出
+    「自己这条是不是跟当天另一条撞车」，旧写法只拿筛选后的 1 行比对等于没查。
+    """
+    conflicts = collections.defaultdict(list)
+
+    def keyof(r):
+        return "%s_%s" % ((r.get("日期") or "").strip(),
+                          (r.get("时点") or "").replace(":", ""))
+
     by_day = collections.defaultdict(list)
     for r in rows:
         by_day[(r.get("日期") or "").strip()].append(r)
     for day, items in by_day.items():
-        cars, titles = [], collections.Counter()
+        cars, titles = collections.defaultdict(list), collections.defaultdict(list)
         for r in items:
-            key = "%s_%s" % (r["日期"], r["时点"].replace(":", ""))
-            cn = [c for c in (r.get("车A"), r.get("车B"), r.get("车C")) if (c or "").strip()]
-            for c in cn:
-                if c in cars:
-                    results[key]["fails"].append("同一天与另一条用了同一台车：%s" % c)
-                    results[key]["ok"] = False
-                cars.append(c)
-            titles[(r.get("标题") or "").strip()] += 1
-        for t, n in titles.items():
-            if n > 1 and t:
-                for r in items:
-                    if (r.get("标题") or "").strip() == t:
-                        key = "%s_%s" % (r["日期"], r["时点"].replace(":", ""))
-                        results[key]["fails"].append("同一天标题重复：%s" % t)
-                        results[key]["ok"] = False
-    seen = collections.Counter((r.get("视频文件名") or "").strip() for r in rows if (r.get("视频文件名") or "").strip())
-    for vname, n in seen.items():
-        if n > 1:
-            for r in rows:
-                if (r.get("视频文件名") or "").strip() == vname:
-                    key = "%s_%s" % (r["日期"], r["时点"].replace(":", ""))
-                    results[key]["fails"].append("成片文件名重复：%s" % vname)
-                    results[key]["ok"] = False
+            for c in (r.get("车A"), r.get("车B"), r.get("车C")):
+                c = (c or "").strip()
+                if c:
+                    cars[c].append(keyof(r))
+            t = (r.get("标题") or "").strip()
+            if t:
+                titles[t].append(keyof(r))
+        for c, ks in cars.items():
+            if len(ks) > 1:
+                for k in ks:
+                    conflicts[k].append("同一天与另一条用了同一台车：%s" % c)
+        for t, ks in titles.items():
+            if len(ks) > 1:
+                for k in ks:
+                    conflicts[k].append("同一天标题重复：%s" % t)
+
+    vnames = collections.defaultdict(list)
+    for r in rows:
+        v = (r.get("视频文件名") or "").strip()
+        if v:
+            vnames[v].append(keyof(r))
+    for v, ks in vnames.items():
+        if len(ks) > 1:
+            for k in ks:
+                conflicts[k].append("成片文件名重复：%s" % v)
+
+    for k, msgs in conflicts.items():
+        if k in results:
+            results[k]["fails"].extend(msgs)
+            results[k]["ok"] = False
 
 
 def pick_outdir(explicit, sched):
-    """按台账文件名推期次：排期台账_下周.csv -> 04_成片\下周_<NEXT_WEEK>"""
+    """按台账文件名推期次：排期台账_下周.csv -> 04_成片\下周_<NEXT_WEEK>。
+    推不出来就报错，不许回退到别的期次目录（否则会拿错目录的文件冒充本期）。
+    """
     if explicit:
         return explicit if os.path.isabs(explicit) else os.path.join(BASE, explicit)
     name = os.path.basename(sched)
     m = re.match(r"排期台账_(本周|下周)\.csv", name)
     period = m.group(1) if m else C.PERIOD
     week = C.NEXT_WEEK if period == "下周" else C.WEEK
-    p = os.path.join(BASE, "04_成片", "%s_%s" % (period, week))
-    if os.path.isdir(p):
-        return p
-    for cand in ("%s_%s" % (C.PERIOD, C.WEEK), "下周_" + C.NEXT_WEEK, "本周_" + C.WEEK):
-        q = os.path.join(BASE, "04_成片", cand)
-        if os.path.isdir(q):
-            return q
-    return p
+    return os.path.join(BASE, "04_成片", "%s_%s" % (period, week))
 
 
 def pick_sched(explicit):
@@ -385,7 +431,16 @@ def main():
     if not os.path.exists(sched):
         print("台账不存在：%s" % sched)
         return 1
+    if not os.path.isdir(outdir):
+        print("成片目录不存在：%s" % outdir)
+        root = os.path.join(BASE, "04_成片")
+        if os.path.isdir(root):
+            print("现有期次目录：" + "、".join(
+                d for d in sorted(os.listdir(root)) if os.path.isdir(os.path.join(root, d))))
+        print("用 --outdir 指定；脚本不自己新建目录（防止往错期次写 json 误判）")
+        return 2
     rows = list(csv.DictReader(open(sched, encoding="utf-8-sig")))
+    all_rows = rows
     if a.key:
         rows = [r for r in rows if "%s_%s" % (r["日期"], r["时点"].replace(":", "")) == a.key]
         if not rows:
@@ -397,7 +452,7 @@ def main():
     for r in rows:
         key, res = check_one(r, outdir, prof, do_frame=not a.no_frame)
         results[key] = res
-    dedupe_checks(rows, results)
+    dedupe_checks(all_rows, results)
 
     red = [k for k, v in results.items() if not v["ok"]]
     print("预检 %d 条｜通过 %d｜红 %d｜成片目录 %s" % (len(results), len(results) - len(red), len(red), outdir))
@@ -408,7 +463,8 @@ def main():
         tail = ""
         if m:
             parts = []
-            for f in ("frames", "duration", "first_std", "dark_pct", "cover_diff", "bytes"):
+            for f in ("frames", "duration", "size", "audio", "first_std", "dark_pct",
+                      "cover_diff", "bytes"):
                 if f in m:
                     parts.append("%s=%s" % (f, m[f]))
             tail = "  [" + " ".join(parts) + "]" if parts else ""
@@ -419,14 +475,32 @@ def main():
     payload = {"week": os.path.basename(outdir),
                "generated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                "sched": os.path.basename(sched),
+               "partial": bool(a.key),
+               "frame_checked": not a.no_frame,
                "items": results}
     os.makedirs(outdir, exist_ok=True)
     jpath = os.path.join(outdir, "_preflight.json")
+    # --key 单条检查只更新这一条，绝不能把整份闸门文件覆盖成 1 条
+    # （那样其余条目全变成「不在预检清单」，批量发布会被整批拦掉）
+    if a.key:
+        try:
+            with open(jpath, encoding="utf-8") as f:
+                old = json.load(f)
+            merged = collections.OrderedDict(old.get("items") or {})
+            merged.update(results)
+            payload["items"] = merged
+            payload["merged_from"] = old.get("generated")
+        except Exception:
+            pass
     with open(jpath, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=1)
     print("写入 %s" % jpath)
+    if a.no_frame:
+        print("注意：本次跳过了抽帧（--no-frame），闸门里首帧相关项未验，别拿它当放行依据")
     if red:
         print("结论：%d 条红，先修再上传（改完重跑本脚本）" % len(red))
+        print("  单条重做：python 05_脚本\\rebuild_one.py --key <上面某个 RED key>")
+        print("  重做完要再跑一次全量：--key 只更新单条，不放行整批")
         return 1
     print("结论：全绿，可以进 publish_lib 上传")
     return 0
