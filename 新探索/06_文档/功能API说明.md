@@ -39,6 +39,8 @@ image.render_by_key("2026-11-15_0700")           # 重出这一条的图
 image.render(image.load_rows()[3], mode="C")     # 用别的版式出第 4 条
 ```
 
+**版式口径（铁律 60）**：A/C/G 两车对比走 V2 双栏 VS 版式（`make_vs_modes.draw_pair_v2`，墨青/暖赭双栏 + 中部 VS 圆标 + 三列参数表）；E 三车、D 榜单沿用各自旧版式。参数行取总表现有项，缺值行自动隐藏，不编数据。
+
 ### 配音 `api.voice`
 
 | 函数 | 入参 | 返回 | 说明 |

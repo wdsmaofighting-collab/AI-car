@@ -441,6 +441,83 @@ def verdict(d, y, left, right, wa, wb, tie):
     return y + 44
 
 
+# ---------- 新版式 V2：双栏 VS（墨青/暖赭，米白底）----------
+LEFTBAR = (47, 107, 99)      # 左车名条 墨青
+RIGHTBAR = (154, 107, 63)    # 右车名条 暖赭
+_V2_PANEL_TOP, _V2_PANEL_BOT = 296, 566
+_V2_ROW_TOP, _V2_ROW_BOT = 624, 1470
+
+
+def draw_pair_v2(im, d, a, b, items, wa, wb, tie, title, sub):
+    """双栏 VS 对比卡绘制层。返回胜场统计后的 y 坐标，供口径注释接续。
+
+    items: [(label, va, vb, win)]，win: -1 a 胜 / 1 b 胜 / 0 平。
+    数据取数、缺值过滤、胜负重算由调用方完成，本函数只负责排版上色。
+    """
+    # 标题 + 副标题
+    ctext(d, W / 2, 76, title, fit(d, title, 950, 46), INK)
+    if sub:
+        ctext(d, W / 2, 142, sub, fit(d, sub, 900, 24, bold=False), SUB)
+
+    # 左右车名色条
+    bar_y, bar_h = 208, 58
+    for item, cx, col in ((a, 270, LEFTBAR), (b, 810, RIGHTBAR)):
+        ft = fit(d, item["name"], 380, 30)
+        bb = d.textbbox((0, 0), item["name"], font=ft)
+        tw = bb[2] - bb[0]
+        d.rounded_rectangle((cx - tw / 2 - 26, bar_y, cx + tw / 2 + 26, bar_y + bar_h),
+                            radius=29, fill=col)
+        d.text((cx - tw / 2 - bb[0], bar_y + (bar_h - (bb[3] - bb[1])) / 2 - bb[1]),
+               item["name"], font=ft, fill=(255, 255, 255))
+
+    # 车图白面板
+    d.rounded_rectangle((24, _V2_PANEL_TOP, 516, _V2_PANEL_BOT), radius=26, fill=CARD)
+    d.rounded_rectangle((564, _V2_PANEL_TOP, 1056, _V2_PANEL_BOT), radius=26, fill=CARD)
+    for item, cx in ((a, 270), (b, 810)):
+        p = os.path.join(IMGS, item.get("file") or "")
+        if os.path.exists(p):
+            car = Image.open(p).convert("RGBA")
+            car.thumbnail((400, 220), Image.LANCZOS)
+            x = int(cx - car.width / 2)
+            y = int(_V2_PANEL_TOP + 18 + (220 - car.height) / 2)
+            im.paste(car, (x, y), car)
+        ctext(d, cx, _V2_PANEL_BOT - 58, item["cfg"],
+              fit(d, item["cfg"], 430, 18, bold=False), SUB)
+        ctext(d, cx, _V2_PANEL_BOT - 32, item["price"], font(30), GOLD)
+
+    # 中部 VS 圆标
+    vx, vy, vr = 540, 396, 46
+    d.ellipse((vx - vr, vy - vr, vx + vr, vy + vr), fill=BG, outline=LINE, width=2)
+    ctext(d, vx, vy - 26, "VS", font(34), GOLD)
+
+    # 三列参数表
+    y = _V2_ROW_TOP
+    n = max(len(items), 1)
+    rh = int(min(104, max(76, (_V2_ROW_BOT - y) / n)))
+    for label, va, vb, win in items:
+        vy = y + (rh - 40) / 2
+        fa = fit(d, va, 298, 29, bold=True)
+        rtext(d, 428, vy, va, fa, WIN if win < 0 else INK)
+        fb = fit(d, vb, 304, 29, bold=True)
+        d.text((652, vy - 2), vb, font=fb, fill=WIN if win > 0 else INK)
+
+        cx = 540
+        cy = y + (rh - 46) / 2
+        d.rounded_rectangle((cx - 88, cy, cx + 88, cy + 46), radius=23, fill=CHIP)
+        lf = fit(d, label, 160, 21)
+        bb = d.textbbox((0, 0), label, font=lf)
+        d.text((cx - (bb[2] - bb[0]) / 2 - bb[0],
+                cy + (46 - (bb[3] - bb[1])) / 2 - bb[1]), label, font=lf, fill=CHIPTX)
+
+        y += rh
+        d.line([(120, y - 16), (960, y - 16)], fill=LINE, width=1)
+
+    # 胜场统计
+    verdict(d, 1480, a["name"], b["name"], wa, wb, tie)
+    return 1524
+
+
+
 def boot_note(d, y):
     """后备厢两侧口径不同时必须讲清楚，否则会被当成直接比大小"""
     t = "后备厢为各车官方公布口径，扩展容积与常规容积不可直接比大小"

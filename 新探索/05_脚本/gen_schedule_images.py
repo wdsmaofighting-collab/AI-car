@@ -144,7 +144,7 @@ def draw_pair(rec, mode):
     ra, rb = pair_trims(rec["车A"], rec["车B"])
     a, b = item_of(rec["车A"], ra), item_of(rec["车B"], rb)
     title = rec["标题"]
-    sub = "%s vs %s，%s" % (a["name"], b["name"], gap_txt(rec))
+    sub = "%s · %s" % (ra.get("级别") or "", ra.get("能源类型") or "")
     cta = (rec.get("配音") or "").strip() or "同样的钱 你选哪台"
 
     if mode == "A":
@@ -208,19 +208,12 @@ def draw_pair(rec, mode):
     tie = sum(1 for it in items if it[3] == 0)
 
     im, d = m.new_canvas()
-    y = m.head(d, "", title, sub)
-    m.cta_top(d, y + 12, cta)
-    if m.PANEL_FILL:
-        m.round_panel(d, y + 86, y + 534, m.PANEL_FILL)
-    m.cars(im, a, b, top=y + 88, bottom=y + 534)
-    y2 = m.name_block(d, a, b, y + 402)
-    y2 = m.table(d, items, y2)
-    y2 = m.verdict(d, y2, a["name"], b["name"], wa, wb, tie)
+    y2 = m.draw_pair_v2(im, d, a, b, items, wa, wb, tie, title, sub)
     has_boot = any(it[0] == "后备厢" for it in items)
     if mode == "G":
         lib_hint = "纯电按 15kWh/100km×0.6 元；插混与油车按表内 WLTC 亏电油耗×7.5 元/升；年行驶 2 万公里"
         m.ctext(d, m.W / 2, y2, lib_hint, m.fit(d, lib_hint, 880, 16, bold=False), m.SUB)
-        y2 += 26
+        y2 += 24
         if has_boot:
             m.boot_note(d, y2)
     elif has_boot:
