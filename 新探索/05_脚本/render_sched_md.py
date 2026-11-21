@@ -57,7 +57,7 @@ def render(rows, cfg):
             out.append("## %s %s\n" % (day, r.get("星期") or ""))
         mode = r["对比方式"]
         cars = "  vs  ".join([r["车A"], r["车B"]] + ([r["车C"]] if r.get("车C") else []))
-        zh = " / ".join([r["品牌A"], r["品牌B"]])
+        zh = " / ".join([b for b in (r.get("品牌A"), r.get("品牌B"), r.get("品牌C")) if b])
         out.append("### %s ｜%s ｜%s\n" % (r["时点"], mode, r["标题"]))
         out.append("| 项 | 内容 |\n|---|---|")
         out.append("| 车 | %s |" % cars)
@@ -77,7 +77,8 @@ def render(rows, cfg):
         out.append("```\n")
 
     out.append("## 成图清单\n")
-    out.append("> 1080×1920，象牙底 `#F4F2ED` + 白面板 `#FFFFFF`，右下角水印「AI评车」\n")
+    out.append("> 1080×1920（另出 1080×1440 的 3:4 版），象牙底 `#F4F2ED` + 白面板 `#FFFFFF`，"
+               "两车对比固定 V2 双栏（左栏墨青 `#2F6B63` / 右栏暖赭 `#9A6B3F`），右下角水印「AI评车」\n")
     out.append("| 日期 | 时点 | 方式 | 成图 |\n|---|---|---|---|")
     for r in rows:
         out.append("| %s | %s | %s | `%s` |" % (r["日期"][5:], r["时点"], r["对比方式"], r["成图"] or "—"))
@@ -86,9 +87,22 @@ def render(rows, cfg):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--week", choices=["this", "next"], default="this")
+    ap.add_argument("--week", choices=["this", "next"], default=None)
+    ap.add_argument("--sched", help="台账 CSV；给了就按它渲染，忽略 --week")
+    ap.add_argument("--md", help="MD 输出路径")
+    ap.add_argument("--title", help="文档标题，如「下下周排期 2026-11-30 ~ 12-06」")
+    ap.add_argument("--imgdir", help="成图目录名，如 下下周_2026-11-30至12-06")
     a = ap.parse_args()
-    cfg = WEEKS[a.week]
+    if a.sched:
+        cfg = dict(WEEKS["next"])
+        cfg["sched"] = a.sched
+        cfg["md"] = a.md or os.path.join(BASE, "06_文档", "排期_%s.md"
+                                         % os.path.basename(a.sched).replace("排期台账_", "").replace(".csv", ""))
+        cfg["title"] = a.title or cfg["title"]
+        cfg["imgdir"] = a.imgdir or cfg["imgdir"]
+        cfg["days"] = {}
+    else:
+        cfg = WEEKS[a.week or "this"]
     rows = list(csv.DictReader(open(cfg["sched"], encoding="utf-8-sig")))
     open(cfg["md"], "w", encoding="utf-8").write(render(rows, cfg))
     print("写入 %s %d 条" % (cfg["md"], len(rows)))

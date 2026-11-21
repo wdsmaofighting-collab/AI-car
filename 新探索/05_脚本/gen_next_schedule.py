@@ -28,10 +28,13 @@ import week_config as C  # noqa: E402
 POOL = os.path.join(C.BASE, "02_参数库", "可对比车型池.csv")
 MASTER = C.MASTER
 SCHED_NEXT = os.path.join(C.BASE, "02_参数库", "排期台账_下周.csv")
+MD_OUT = os.path.join(C.BASE, "06_文档", "排期_下周_%s.md" % C.NEXT_WEEK)
+IMG_SUB = "下周_" + C.NEXT_WEEK
 HIGH_BGM = "无人扶我青云志"
 
-# 下周 7 天
+# 默认下周 7 天（2026-11-16 ~ 11-22）；要排别的周用 --start 指定周一
 DATES = ["2026-11-%02d" % d for d in range(16, 23)]
+WK_LABEL = "下周排期 2026-11-16 ~ 11-22（7 天 21 条）"
 WEEKDAY = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
 SLOTS = ["07:00", "11:00", "19:00"]
 
@@ -40,6 +43,22 @@ D_SLOTS = {}   # 2026-11-14 用户判定「比后备厢大」这类题材没意�
                # （原先周三/周五 07:00 放 D 榜，现在自动回落到两车对比）
 HIGH_SLOTS = {5, 6}                        # 周六、周日 19:00 放高端
 C_SLOTS = {2, 3}                           # 周三、周四 19:00 放「差一级」C
+
+
+def set_week(start, out_csv=None, out_md=None, label="", img_sub=None):
+    """切换到任意一周：start 必须是周一。不给路径时按日期自动命名，避免覆盖已有台账。"""
+    global DATES, WK_LABEL, SCHED_NEXT, MD_OUT, IMG_SUB
+    d0 = datetime.date.fromisoformat(start)
+    if d0.weekday() != 0:
+        raise SystemExit("--start 必须是周一：%s 是%s" % (d0, WEEKDAY[d0.weekday()]))
+    DATES = [(d0 + datetime.timedelta(days=i)).isoformat() for i in range(7)]
+    d1 = d0 + datetime.timedelta(days=6)
+    span = "%s至%s" % (DATES[0], d1.strftime("%m-%d"))
+    WK_LABEL = "%s排期 %s ~ %s（7 天 21 条）" % (label or "该周", DATES[0], d1.strftime("%m-%d"))
+    SCHED_NEXT = out_csv or os.path.join(C.BASE, "02_参数库", "排期台账_%s.csv" % span)
+    MD_OUT = out_md or os.path.join(C.BASE, "06_文档", "排期_%s.md" % span)
+    IMG_SUB = img_sub or span
+    return span
 
 
 def load_master():
@@ -261,15 +280,25 @@ def interleave(rows):
     return out
 
 
-def _take(cands, state, day_lv, used_car):
-    """取一条：优先「当天级别没重复 + 车没在全周用过」，取不到再逐级放宽"""
+def _fam_clash(r, week_fams):
+    """这一条里有没有「本周已经用过的车系」（汉L EV / 汉L DM、尚界Z7 / Z7T 算同一车系）"""
+    for c in (r.get("车A"), r.get("车B"), r.get("车C")):
+        if c and any(_same_family(c, f) for f in week_fams):
+            return True
+    return False
+
+
+def _take(cands, state, day_lv, used_car, week_fams=None):
+    """取一条：优先「当天级别没重复 + 车没在全周用过 + 车系没在本周出现过」，取不到再逐级放宽"""
     n = len(cands)
-    for k in range(n):                                   # 第一轮：严格
+    for k in range(n):                                   # 第一轮：严格（含车系）
         i = (state["i"] + k) % n
         r = cands[i]
         lv = (r.get("级别") or "").split(" / ")[0]
         cs = [c for c in (r.get("车A"), r.get("车B"), r.get("车C")) if c]
         if (lv and lv in day_lv) or any(c in used_car for c in cs):
+            continue
+        if week_fams is not None and _fam_clash(r, week_fams):
             continue
         state["i"] = (i + 1) % n
         if lv:
@@ -307,7 +336,7 @@ def clean_name(name):
 def rec_for(mode, cars, row=None, extra=None):
     """构造一条台账记录"""
     r = collections.OrderedDict()
-    r["周次"] = "下周排期 2026-11-16 ~ 11-22（7 天 21 条）"
+    r["周次"] = WK_LABEL
     r["日期"] = extra["日期"]
     r["星期"] = extra["星期"]
     r["时点"] = extra["时点"]
@@ -318,33 +347,87 @@ def rec_for(mode, cars, row=None, extra=None):
     return r
 
 
+def _brand_key(car, carmap):
+    """品牌识别用：有厂商列用厂商，没有就取车名前两个字（宝马7系 / 宝马i7 都归「宝马」）"""
+    v = (carmap.get(car, {}).get("厂商") or "").strip()
+    for suf in ("汽车", "集团", "股份", "有限公司"):
+        v = v.replace(suf, "")
+    if v:
+        return v
+    return (car or "")[:2]
+
+
+def _brands_differ(cars_list, carmap):
+    """同一组车里品牌不能撞（奥迪A8+宝马7系+宝马i7 这种要剔掉）"""
+    br = [_brand_key(c, carmap) for c in cars_list if c]
+    return len(set(br)) == len(br)
+
+
+def _no_family_clash(cars_list):
+    """同车系双胞胎（魏牌高山 / 魏牌高山PHEV）不能同框"""
+    cs = [c for c in cars_list if c]
+    for i in range(len(cs)):
+        for j in range(i + 1, len(cs)):
+            if _same_family(cs[i], cs[j]):
+                return False
+    return True
+
+
+def _group_ok(r, carmap):
+    cs = [r.get(k) for k in ("车A", "车B", "车C")]
+    return _brands_differ(cs, carmap) and _no_family_clash(cs)
+
+
 def build(pairs, trios, highs, mids, cars):
     rows = []
-    # 双槽：周六 19:00 旗舰（≥60 万）+ 周日 19:00 中门槛（40–60 万）
-    highs_sel = pick_highs(highs, 1)
-    mids_sel = pick_highs(mids, 1)
-    used_car = set()
-    for r in highs_sel + mids_sel:
-        used_car.update([c for c in (r["车A"], r["车B"], r["车C"]) if c])
-    # 高端先占位，两车/三车候选里剔掉已用车，并按级别交错排版
     # 高端车只在高端槽出现，避免两车槽又抓到一台、把高端条数冲成 3 条
     high_cars = set()
     for r in highs + mids:
         high_cars.update([r["车A"], r["车B"]])
+
+    # 1) 三车先定：一周 7 条、7 个不同级别（同一级别不在一周里重复）
+    trios_ok = [r for r in trios if _group_ok(r, cars)]
+    trios_head = pick_trios(interleave(trios_ok), 7)
+    e_sel = trios_head[:len(DATES)]
+    e_cars = {c for r in e_sel for c in (r["车A"], r["车B"], r["车C"]) if c}
+
+    # 2) 双槽：周六 19:00 旗舰（≥60 万）+ 周日 19:00 中门槛（40–60 万）
+    #    避开当天 11:00 三车已占的级别，也避开三车里已出现的车
+    def _hi_cand(lst, di):
+        lv = (e_sel[di].get("级别") or "").split(" / ")[0] if di < len(e_sel) else ""
+        cand = [r for r in lst
+                if not any(c in e_cars for c in (r["车A"], r["车B"], r["车C"]) if c)
+                and (r.get("级别") or "").split(" / ")[0] != lv]
+        return cand or lst
+
+    highs_sel = pick_highs(_hi_cand(highs, min(HIGH_SLOTS)), 1) if highs else []
+    mids_sel = pick_highs(_hi_cand(mids, max(HIGH_SLOTS)), 1) if mids else []
+
+    used_car = set(e_cars)
+    for r in highs_sel + mids_sel:
+        used_car.update([c for c in (r["车A"], r["车B"], r["车C"]) if c])
+
+    # 3) 两车/差一级：剔掉本周已占的车、高端车，并按级别交错排版
     pairs_sel = interleave([r for r in pairs
-                            if not any(c in used_car for c in (r["车A"], r["车B"], r["车C"]) if c)
+                            if _group_ok(r, cars)
+                            and not any(c in used_car for c in (r["车A"], r["车B"], r["车C"]) if c)
                             and not any(c in high_cars for c in (r["车A"], r["车B"], r["车C"]) if c)])
-    trios_sel = interleave([r for r in trios
-                            if not any(c in used_car for c in (r["车A"], r["车B"], r["车C"]) if c)])
+    trios_sel = trios_head + [r for r in interleave(trios_ok) if r not in trios_head]
     c_sel = pick_c(cars, used_car, 8)
     st_p, st_t, st_h, st_c = {"i": 0}, {"i": 0}, {"i": 0}, {"i": 0}
+    # 本周已经占掉的车系（三车先占，两车/C 再避让，避免汉L EV / 汉L DM 这种同车系重复）
+    week_fams = [_norm_car(c) for r in e_sel
+                 for c in (r["车A"], r["车B"], r["车C"]) if c]
     no = 14600
     for di, date in enumerate(DATES):
         day_lv = set()
+        e_row = e_sel[di] if di < len(e_sel) else None
+        if e_row and e_row.get("级别"):
+            day_lv.add(e_row["级别"])       # 当天 11:00 的级别先占住，两车槽避让
         for si, tm in enumerate(SLOTS):
             no += 1
             base = collections.OrderedDict()
-            base["周次"] = "下周排期 2026-11-16 ~ 11-22（7 天 21 条）"
+            base["周次"] = WK_LABEL
             base["日期"] = date
             base["星期"] = WEEKDAY[di]
             base["时点"] = tm
@@ -352,12 +435,13 @@ def build(pairs, trios, highs, mids, cars):
             base["热度"] = "—"
 
             if si == 1:                              # 11:00 固定 E 三车
-                row = _take(trios_sel, st_t, day_lv, used_car)
+                row = e_row or _take(trios_sel, st_t, day_lv, used_car, week_fams)
                 seg = tier_of(row)
                 lv = row["级别"]
                 a, b, c = row["车A"], row["车B"], row["车C"]
                 base.update({"对比方式": "E", "车A": a, "车B": b, "车C": c,
                              "品牌A": brand_of(a, cars), "品牌B": brand_of(b, cars),
+                             "品牌C": brand_of(c, cars),
                              "级别": lv, "价差": "—",
                              "标题": "%s 三台%s怎么选" % (seg, lv),
                              "短标题": "%s三台%s怎么选" % (seg, lv) if len("%s三台%s怎么选" % (seg, lv)) <= 16 else "三台%s怎么选" % lv,
@@ -375,7 +459,7 @@ def build(pairs, trios, highs, mids, cars):
                 seg = D_SLOTS[di]
                 top = pick_d(seg, cars)
                 base.update({"对比方式": "D", "车A": "%s 按后备厢" % seg, "车B": "Top5", "车C": "",
-                             "品牌A": "", "品牌B": "", "级别": "%s→后备厢" % seg, "价差": "—",
+                             "品牌A": "", "品牌B": "", "品牌C": "", "级别": "%s→后备厢" % seg, "价差": "—",
                              "标题": "%s 后备厢Top5" % seg,
                              "短标题": "%s后备厢排行" % seg,
                              "配音": "%s 谁的后备厢最大" % seg,
@@ -405,6 +489,7 @@ def build(pairs, trios, highs, mids, cars):
                 an, bn = clean_name(a), clean_name(b)
                 base.update({"对比方式": "G", "车A": a, "车B": b, "车C": "",
                              "品牌A": brand_of(a, cars), "品牌B": brand_of(b, cars),
+                             "品牌C": "",
                              "级别": lv, "价差": "%.2f万" % diff,
                              "标题": "%s %s对%s" % (seg, an, bn) if len("%s %s对%s" % (seg, an, bn)) <= 20 else "%s级%s怎么挑" % (seg, lv),
                              "短标题": "%s级%s怎么选" % (seg, lv) if len("%s级%s怎么选" % (seg, lv)) <= 16 else "%s高端怎么选" % seg,
@@ -421,7 +506,7 @@ def build(pairs, trios, highs, mids, cars):
                              "BGM": HIGH_BGM})
 
             elif si == 2 and di in C_SLOTS and c_sel:   # 「差一级」C 版式
-                row = _take(c_sel, st_c, day_lv, used_car)
+                row = _take(c_sel, st_c, day_lv, used_car, week_fams)
                 a, b = row["车A"], row["车B"]
                 diff = float(row["价差"])
                 gap = fmt_gap(diff)
@@ -431,6 +516,7 @@ def build(pairs, trios, highs, mids, cars):
                 t1 = "%s %s和%s" % (seg, an, bn)
                 base.update({"对比方式": "C", "车A": a, "车B": b, "车C": "",
                              "品牌A": brand_of(a, cars), "品牌B": brand_of(b, cars),
+                             "品牌C": "",
                              "级别": lv, "价差": "%.2f万" % diff,
                              "标题": t1 if len(t1) <= 20 else "%s 差一级怎么挑" % seg,
                              "短标题": "%s差一级怎么挑" % seg if len("%s差一级怎么挑" % seg) <= 16 else "差一级怎么挑",
@@ -445,7 +531,7 @@ def build(pairs, trios, highs, mids, cars):
                              "状态": "待生产", "高端": "否", "BGM": ""})
 
             else:                                     # 两车
-                row = _take(pairs_sel, st_p, day_lv, used_car)
+                row = _take(pairs_sel, st_p, day_lv, used_car, week_fams)
                 a, b = row["车A"], row["车B"]
                 diff = float(row["价差"])
                 gap = fmt_gap(diff)
@@ -456,6 +542,7 @@ def build(pairs, trios, highs, mids, cars):
                 an, bn = clean_name(a), clean_name(b)
                 base.update({"对比方式": mode, "车A": a, "车B": b, "车C": "",
                              "品牌A": brand_of(a, cars), "品牌B": brand_of(b, cars),
+                             "品牌C": "",
                              "级别": lv, "价差": "%.2f万" % diff,
                              "标题": "%s 一台%s一台%s" % (seg, an, bn) if len("%s 一台%s一台%s" % (seg, an, bn)) <= 20 else "%s级%s怎么选" % (seg, lv),
                              "短标题": "%s级%s怎么选" % (seg, lv) if len("%s级%s怎么选" % (seg, lv)) <= 16 else "%s两台怎么挑" % seg,
@@ -477,6 +564,9 @@ def build(pairs, trios, highs, mids, cars):
             if hi_cars and base["高端"] != "中":
                 base["高端"] = "是"
                 base["BGM"] = HIGH_BGM
+            for c in (base.get("车A"), base.get("车B"), base.get("车C")):
+                if c:
+                    week_fams.append(_norm_car(c))
             rows.append(base)
     return rows
 
@@ -506,9 +596,20 @@ def validate(rows):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="生成下周排期")
+    ap = argparse.ArgumentParser(description="生成某周排期（默认下周）")
     ap.add_argument("--dry", action="store_true", help="不写台账，只打印")
+    ap.add_argument("--start", help="该周周一，YYYY-MM-DD；不给则沿用默认下周 2026-11-16")
+    ap.add_argument("--out", help="台账 CSV 路径；不给则按日期自动命名")
+    ap.add_argument("--md", help="MD 输出路径；不给则按日期自动命名")
+    ap.add_argument("--label", default="", help="周次标签，如 下下周")
+    ap.add_argument("--imgdir", help="成图目录名（相对 03_对比方案），如 下下周_2026-11-30至12-06")
     a = ap.parse_args()
+    if a.start:
+        span = set_week(a.start, a.out, a.md, a.label, a.imgdir)
+        print("目标周：%s（%s）" % (WK_LABEL, span))
+        print("台账：%s" % SCHED_NEXT)
+        print("文档：%s" % MD_OUT)
+        print("成图目录：03_对比方案\\%s\n" % IMG_SUB)
 
     cars = load_master()
     pairs, trios, highs, mids = load_pool()
@@ -549,7 +650,10 @@ def main():
     print("已写台账：%s（%d 列 %d 行）" % (SCHED_NEXT, len(fields), len(rows)))
 
     py = sys.executable
-    rc = subprocess.call([py, os.path.join(_HERE, "render_sched_md.py"), "--week", "next"])
+    rc = subprocess.call([py, os.path.join(_HERE, "render_sched_md.py"),
+                          "--sched", SCHED_NEXT, "--md", MD_OUT,
+                          "--title", WK_LABEL.replace("（7 天 21 条）", ""),
+                          "--imgdir", IMG_SUB])
     print("render_sched_md exit=%d" % rc)
 
 
