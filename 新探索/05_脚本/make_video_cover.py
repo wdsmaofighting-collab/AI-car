@@ -47,19 +47,22 @@ def make_card(cover3x4, out_card):
 
 def build(video, card, out_path, lead):
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    # 音频同样要裁掉被封面卡替换掉的那 lead 秒，否则音画错位 lead 秒；
+    # 且必须重编码而不是 copy：配音较长时音频流会顶到 8.0s 边界，copy 会被整条丢弃（出过哑片）
     fc = (
         "[0:v]fps=30,scale=%d:%d,format=yuv420p[c];"
         "[1:v]trim=start=%.3f,setpts=PTS-STARTPTS,format=yuv420p[t];"
-        "[c][t]concat=n=2:v=1:a=0[v]" % (W, H, lead)
+        "[c][t]concat=n=2:v=1:a=0[v];"
+        "[1:a]atrim=start=%.3f,asetpts=PTS-STARTPTS[a]" % (W, H, lead, lead)
     )
     cmd = [
         FFMPEG, "-y", "-v", "error",
         "-loop", "1", "-framerate", "30", "-t", "%.3f" % lead, "-i", card,
         "-i", video,
         "-filter_complex", fc,
-        "-map", "[v]", "-map", "1:a",
+        "-map", "[v]", "-map", "[a]",
         "-c:v", "libx264", "-crf", "19", "-preset", "medium", "-pix_fmt", "yuv420p",
-        "-r", "30", "-c:a", "copy", "-movflags", "+faststart",
+        "-r", "30", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-movflags", "+faststart",
         "-t", "8.0", out_path,
     ]
     r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="ignore")

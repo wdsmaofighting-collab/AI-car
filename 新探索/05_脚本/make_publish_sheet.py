@@ -17,8 +17,8 @@ BASE = C.BASE
 SCHED = C.SCHED
 OUT = C.OUTDIR
 COV = C.COVDIR
-MD = os.path.join(BASE, "06_文档", "发布清单_本周_%s.md" % C.WEEK)
-CSV_OUT = os.path.join(BASE, "02_参数库", "发布清单_本周.csv")
+MD = os.path.join(BASE, "06_文档", "发布清单_%s_%s.md" % (C.PERIOD, C.WEEK))
+CSV_OUT = os.path.join(BASE, "02_参数库", "发布清单_%s_%s.csv" % (C.PERIOD, C.WEEK))
 
 FIELDS = ["日期", "时点", "方式", "标题", "短标题", "描述", "视频路径", "封面路径",
           "封面卡", "原创声明", "AI声明", "合集", "话题数", "文件存在"]

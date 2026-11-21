@@ -142,6 +142,9 @@ pipeline.rebuild(date="2026-11-15", tm="07:00", dry=True)    # 空跑
 | 保留旧物料不备份 | 加 `--no-backup` |
 | 只改一段配音稿试听 | `from api import voice; voice.speak("文案", "试.mp3")` |
 | 重算可对比车型池 | `python 05_脚本\build_candidate_pool.py`（默认 `--exclude all`，扫全部 `排期台账_*.csv`；`--per-level-pairs 30`） |
+| 整周出片（图已好） | `python 05_脚本\run_week.py --from 02` 一键跑成片→封面→发布版→清单→自检；先设 `CAR_PERIOD` / `CAR_WEEK` / `CAR_SCHED` 三个环境变量 |
+| 只重出发布版 | `python 05_脚本\make_video_cover.py --skip-dates ""`（音频按 lead 裁齐并重编码，不会出哑片） |
+| 生成发布清单 | `python 05_脚本\make_publish_sheet.py`，输出 `06_文档\发布清单_<期次>_<周>.md` + `02_参数库\发布清单_<期次>_<周>.csv` |
 | 上传前跑闸门 | `python 05_脚本\preflight.py`（`--key` 单条且不覆盖全量、`--no-frame` 跳抽帧但闸门会拒用其结果、`--quiet` 只看红）；退出码 0 全绿 / 1 有红 / 2 目录或台账不存在；红项一律不发 |
 | 按下周规则重排 | `python 05_脚本\gen_next_schedule.py --dry` 先看，去掉 `--dry` 才写台账 + 生成 MD |
 | 排任意一周（不改代码） | `python 05_脚本\gen_next_schedule.py --start 2026-11-23 --label 下周 --imgdir 下周_2026-11-23至11-29`；`--start` 必须是周一，台账/文档按日期自动命名（`排期台账_<起>至<止>.csv`、`排期_<起>至<止>.md`），不覆盖已有「本周/下周」台账 |
