@@ -77,7 +77,7 @@ def render(rows, cfg):
         out.append("```\n")
 
     out.append("## 成图清单\n")
-    out.append("> 1080×1920（另出 1080×1440 的 3:4 版），象牙底 `#F4F2ED` + 白面板 `#FFFFFF`，"
+    out.append("> 成图 1080×1920；象牙底 `#F4F2ED` + 白面板 `#FFFFFF`，"
                "两车对比固定 V2 双栏（左栏墨青 `#2F6B63` / 右栏暖赭 `#9A6B3F`），右下角水印「AI评车」\n")
     out.append("| 日期 | 时点 | 方式 | 成图 |\n|---|---|---|---|")
     for r in rows:

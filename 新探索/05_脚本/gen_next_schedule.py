@@ -375,7 +375,15 @@ def _no_family_clash(cars_list):
 
 def _group_ok(r, carmap):
     cs = [r.get(k) for k in ("车A", "车B", "车C")]
+    if not all(c in carmap for c in cs if c):      # 池子里有总表没收录的车 → 出不了图，直接剔掉
+        return False
     return _brands_differ(cs, carmap) and _no_family_clash(cs)
+
+
+def _data_ok(rows, carmap):
+    """两台车都得在车型配置总表里，否则出图时取不到参数（路虎卫士/途锐这种）"""
+    return [r for r in rows
+            if all(c in carmap for c in (r.get("车A"), r.get("车B"), r.get("车C")) if c)]
 
 
 def build(pairs, trios, highs, mids, cars):
@@ -400,8 +408,8 @@ def build(pairs, trios, highs, mids, cars):
                 and (r.get("级别") or "").split(" / ")[0] != lv]
         return cand or lst
 
-    highs_sel = pick_highs(_hi_cand(highs, min(HIGH_SLOTS)), 1) if highs else []
-    mids_sel = pick_highs(_hi_cand(mids, max(HIGH_SLOTS)), 1) if mids else []
+    highs_sel = pick_highs(_hi_cand(_data_ok(highs, cars), min(HIGH_SLOTS)), 1) if highs else []
+    mids_sel = pick_highs(_hi_cand(_data_ok(mids, cars), max(HIGH_SLOTS)), 1) if mids else []
 
     used_car = set(e_cars)
     for r in highs_sel + mids_sel:

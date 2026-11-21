@@ -119,20 +119,26 @@ A_SPEC = [
     ("驱动", m.drive_str, None, None),
     ("整备质量", m.mass_str, None, None),
     ("能耗", m.energy_cmp, None, None),
+    ("后备厢", m.boot, None, None),
+    ("中控屏", m.screen, lambda r: m.num(r.get("中控屏幕尺寸")), "max"),
 ]
 
 C_SPEC = [
     ("级别", lambda r: r.get("级别") or "", None, None),
     ("车身尺寸", m.dims_str, car_len, "max"),
     ("轴距", lambda r: (r.get("轴距(mm)") or "") + "mm", lambda r: m.num(r.get("轴距(mm)")), "max"),
+    ("驱动", m.drive_str, None, None),
     ("纯电续航", m.ev_range, lambda r: m.num(r.get("CLTC纯电续航里程(km)")), "max"),
     ("后备厢", m.boot, None, None),
     ("中控屏", m.screen, lambda r: m.num(r.get("中控屏幕尺寸")), "max"),
+    ("座位", lambda r: (r.get("座位数(个)") or "") + "座", lambda r: m.num(r.get("座位数(个)")), "max"),
 ]
 
 G_SPEC = [
     ("级别", lambda r: r.get("级别") or "", None, None),
     ("车身尺寸", m.dims_str, car_len, "max"),
+    ("轴距", lambda r: (r.get("轴距(mm)") or "") + "mm", lambda r: m.num(r.get("轴距(mm)")), "max"),
+    ("驱动", m.drive_str, None, None),
     ("续航/油耗", m.range_str, None, None),
     ("后备厢", m.boot, None, None),
     ("中控屏", m.screen, lambda r: m.num(r.get("中控屏幕尺寸")), "max"),
@@ -144,7 +150,12 @@ def draw_pair(rec, mode):
     ra, rb = pair_trims(rec["车A"], rec["车B"])
     a, b = item_of(rec["车A"], ra), item_of(rec["车B"], rb)
     title = rec["标题"]
-    sub = "%s · %s" % (ra.get("级别") or "", ra.get("能源类型") or "")
+    _EN = {"纯电动": "纯电", "增程式": "增程", "插电式混合动力": "插混"}
+    la, lb = ra.get("级别") or "", rb.get("级别") or ""
+    ea, eb = ra.get("能源类型") or "", rb.get("能源类型") or ""
+    lv_txt = la if la == lb else "%s / %s" % (la, lb)
+    en_txt = _EN.get(ea, ea) if ea == eb else "%s / %s" % (_EN.get(ea, ea), _EN.get(eb, eb))
+    sub = "%s · %s" % (lv_txt, en_txt)
     cta = (rec.get("配音") or "").strip() or "同样的钱 你选哪台"
 
     if mode == "A":
@@ -355,7 +366,14 @@ def draw_E(rec):
     trio = [item_of(c, t) for c, t in zip(cars, trims)]
 
     im, d = m.new_canvas()
-    yh = m.head(d, "", rec["标题"], "三台同价 %g 万档，摆一起只比参数" % round(anchor, 2))
+    ps = [m.num(t["raw"].get("price")) for t in trio if m.num(t["raw"].get("price"))]
+    if ps and max(ps) - min(ps) <= 0.5:
+        sub_e = "三台同价 %g 万档，摆一起只比参数" % round(min(ps), 2)
+    elif ps:
+        sub_e = "%g~%g 万，价位挨着，摆一起比参数" % (round(min(ps), 2), round(max(ps), 2))
+    else:
+        sub_e = "三台同价位，摆一起只比参数"
+    yh = m.head(d, "", rec["标题"], sub_e)
     cta = (rec.get("配音") or "").strip() or "三选一 你买哪台"
     m.cta_top(d, yh + 12, cta)
 

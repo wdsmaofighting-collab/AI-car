@@ -493,7 +493,7 @@ def draw_pair_v2(im, d, a, b, items, wa, wb, tie, title, sub):
     # 三列参数表
     y = _V2_ROW_TOP
     n = max(len(items), 1)
-    rh = int(min(104, max(76, (_V2_ROW_BOT - y) / n)))
+    rh = int((_V2_ROW_BOT - y) / n)          # 行高按条数铺满，避免下半截空一大块
     for label, va, vb, win in items:
         vy = y + (rh - 40) / 2
         fa = fit(d, va, 298, 29, bold=True)
