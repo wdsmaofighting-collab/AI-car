@@ -28,6 +28,17 @@ m.PANEL_FILL = "#FFFFFF"
 m.SPLIT = None
 m.load()
 
+# ---- 视觉变体轮换（铁律 64）：主题/色条/指标行按条目序号错开，避免一周画面雷同 ----
+THEME_SETS = ["light", "light2"]
+
+
+def apply_variant(idx):
+    """每条出图前按序号套一套变体：暖象牙底 ↔ 冷灰白底，色条三组错开。"""
+    m.set_theme(THEME_SETS[idx % len(THEME_SETS)])
+    m.PANEL_FILL = "#FFFFFF"
+    m.SPLIT = None
+    m.set_bars(idx)
+
 BANDS = [("10万内", 0, 10), ("10至15万", 10, 15), ("15至20万", 15, 20),
          ("20至30万", 20, 30), ("30万以上", 30, 99)]
 
@@ -145,8 +156,39 @@ G_SPEC = [
     ("座位", lambda r: (r.get("座位数(个)") or "") + "座", lambda r: m.num(r.get("座位数(个)")), "max"),
 ]
 
+# ---- 指标备用集：与核心集换一批行/调顺序，按序号轮换，避免每条参数表一模一样 ----
+_SEAT = (lambda r: (r.get("座位数(个)") or "") + "座", lambda r: m.num(r.get("座位数(个)")), "max")
+_WAR = (lambda r: m.warranty(r), lambda r: m.num(m.warranty(r)), "max")
 
-def draw_pair(rec, mode):
+A_SPEC_ALT = [
+    ("轴距", lambda r: (r.get("轴距(mm)") or "") + "mm", lambda r: m.num(r.get("轴距(mm)")), "max"),
+    ("动力", m.power_str, m.hp, "max"),
+    ("座位",) + _SEAT,
+    ("能耗", m.energy_cmp, None, None),
+    ("中控屏", m.screen, lambda r: m.num(r.get("中控屏幕尺寸")), "max"),
+    ("后备厢", m.boot, None, None),
+    ("质保",) + _WAR,
+]
+C_SPEC_ALT = [
+    ("级别", lambda r: r.get("级别") or "", None, None),
+    ("轴距", lambda r: (r.get("轴距(mm)") or "") + "mm", lambda r: m.num(r.get("轴距(mm)")), "max"),
+    ("动力", m.power_str, m.hp, "max"),
+    ("纯电续航", m.ev_range, lambda r: m.num(r.get("CLTC纯电续航里程(km)")), "max"),
+    ("中控屏", m.screen, lambda r: m.num(r.get("中控屏幕尺寸")), "max"),
+    ("座位",) + _SEAT,
+]
+G_SPEC_ALT = [
+    ("级别", lambda r: r.get("级别") or "", None, None),
+    ("动力", m.power_str, m.hp, "max"),
+    ("续航/油耗", m.range_str, None, None),
+    ("座位",) + _SEAT,
+    ("中控屏", m.screen, lambda r: m.num(r.get("中控屏幕尺寸")), "max"),
+    ("后备厢", m.boot, None, None),
+]
+
+
+def draw_pair(rec, mode, idx):
+    apply_variant(idx)
     ra, rb = pair_trims(rec["车A"], rec["车B"])
     a, b = item_of(rec["车A"], ra), item_of(rec["车B"], rb)
     title = rec["标题"]
@@ -158,10 +200,14 @@ def draw_pair(rec, mode):
     sub = "%s · %s" % (lv_txt, en_txt)
     cta = (rec.get("配音") or "").strip() or "同样的钱 你选哪台"
 
+    _spec_sets = {"A": (A_SPEC, A_SPEC_ALT), "C": (C_SPEC, C_SPEC_ALT), "G": (G_SPEC, G_SPEC_ALT)}
+    _core, _alt = _spec_sets[mode]
+    spec = _alt if idx % 2 else _core
+
     if mode == "A":
-        items, wa, wb, tie = m.build_items(ra, rb, A_SPEC)
+        items, wa, wb, tie = m.build_items(ra, rb, spec)
     elif mode == "C":
-        items, wa, wb, tie = m.build_items(ra, rb, C_SPEC)
+        items, wa, wb, tie = m.build_items(ra, rb, spec)
         # 级别高低 build_items 比不了，按文字手工标
         for i, (label, va, vb, win) in enumerate(items):
             if label != "级别":
@@ -187,7 +233,7 @@ def draw_pair(rec, mode):
             items.insert(2, ("纯电续航", ev, "燃油车", -1))
             wa += 1
     else:  # G
-        items, wa, wb, tie = m.build_items(ra, rb, G_SPEC)
+        items, wa, wb, tie = m.build_items(ra, rb, spec)
         ev_cost = int(20000 / 100 * 15.0 * 0.6)          # 纯电：15kWh/100km × 0.6 元
 
         def _cost(x):
@@ -335,6 +381,14 @@ E_SPEC = [
     ("中控屏", m.screen, lambda r: m.num(r.get("中控屏幕尺寸")), "max"),
 ]
 
+E_SPEC_ALT = [
+    ("轴距", lambda r: (r.get("轴距(mm)") or "") + "mm", lambda r: m.num(r.get("轴距(mm)")), "max"),
+    ("动力", e_power, e_power_score, "max"),
+    ("座位",) + _SEAT,
+    ("后备厢", m.boot, lambda r: m.num(r.get("后备厢容积(L)")), "max"),
+    ("中控屏", m.screen, lambda r: m.num(r.get("中控屏幕尺寸")), "max"),
+]
+
 
 def trio_pick(cars):
     """三台车各取最靠近「起价中位数」的那一档，保证图上价格真的在同一档"""
@@ -360,10 +414,12 @@ def trio_pick(cars):
     return out, anchor
 
 
-def draw_E(rec):
+def draw_E(rec, idx):
+    apply_variant(idx)
     cars = [rec["车A"], rec["车B"], rec["车C"]]
     trims, anchor = trio_pick(cars)
     trio = [item_of(c, t) for c, t in zip(cars, trims)]
+    e_spec = E_SPEC_ALT if idx % 2 else E_SPEC
 
     im, d = m.new_canvas()
     ps = [m.num(t["raw"].get("price")) for t in trio if m.num(t["raw"].get("price"))]
@@ -395,7 +451,7 @@ def draw_E(rec):
     m.ctext(d, m.W / 2, 686, "红色加粗 = 该项占优", m.font(19, False), m.SUB)
 
     rows = []
-    for label, fn, score, mode in E_SPEC:
+    for label, fn, score, mode in e_spec:
         rows.append((label, [fn(t["raw"]) for t in trio],
                      [score(t["raw"]) if score else None for t in trio], mode))
     rows = [r for r in rows
@@ -474,19 +530,19 @@ def main():
     print("台账 %d 条 → %s" % (len(recs), OUTDIR))
     fails = []
     done = []
-    for rec in recs:
+    for idx, rec in enumerate(recs):
         mode = rec["对比方式"]
         try:
             if mode == "D":
                 path, n, wa, wb, tie = draw_D(rec)
             elif mode == "E":
-                path, n, w1, w2, w3 = draw_E(rec)
+                path, n, w1, w2, w3 = draw_E(rec, idx)
                 print("  OK %s %s E | 行%d %d:%d:%d | %s" % (
                     rec["日期"], rec["时点"], n, w1, w2, w3, os.path.basename(path)))
                 done.append((rec["日期"], rec["时点"], mode, path))
                 continue
             elif mode in ("A", "C", "G"):
-                path, n, wa, wb, tie = draw_pair(rec, mode)
+                path, n, wa, wb, tie = draw_pair(rec, mode, idx)
             else:
                 fails.append((rec["日期"], mode, "未支持的方式"))
                 continue

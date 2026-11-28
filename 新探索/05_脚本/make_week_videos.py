@@ -229,7 +229,7 @@ def compose_one(rec, index, bgm, *, force=False, mode=None):
     index  : 该条在整周里的序号，决定配音音色与尾句
     bgm    : BGM 文件路径
     force  : True 时即使同名成片已存在也重建
-    mode   : "wipe" 逐行揭幕 / "drop" 依次弹入；None 时按版面随机（E 固定 drop）
+    mode   : "wipe" 逐行揭幕 / "drop" 依次弹入；None 时按序号交替（E 也参与轮换）
 
     返回 dict：{ok, out, cover, mode, voice_dur, backend, chars, size, bgm, skipped, reason}
     失败不抛异常，由调用方决定是跳过还是中断。
@@ -240,7 +240,8 @@ def compose_one(rec, index, bgm, *, force=False, mode=None):
 
     is_e = (rec.get("对比方式") or "").strip().upper() == "E"
     if mode is None:
-        mode = "drop" if is_e else random.choice(["wipe", "drop"])
+        # 按序号确定性交替 wipe/drop，相邻条动效不重复；三车也不再固定 drop（铁律 64）
+        mode = ("drop", "wipe")[index % 2]
 
     base = "%s_%s" % (rec["日期"], rec["时点"].replace(":", ""))
     theme = (rec.get("短标题") or rec.get("标题") or "").replace(" ", "")

@@ -30,6 +30,10 @@ THEMES = {
     "light": dict(bg="#F4F2ED", ink="#0F1720", sub="#5C6775", line="#E3DFD6",
                   chip="#EAE6DD", chiptx="#475569", gold="#8A6A35", win="#B03A2E",
                   bar="#E2E8F0", card="#FFFFFF", boxcard="#FFFFFF", halo=None),
+    # 变体 2：冷灰白底 + 冷蓝强调，和暖象牙底错开，避免一周 21 条同一套配色
+    "light2": dict(bg="#EDF1F6", ink="#101828", sub="#55606E", line="#DCE3EC",
+                   chip="#E7EDF4", chiptx="#3F5568", gold="#2F6F8F", win="#C0392B",
+                   bar="#D9E2EC", card="#FFFFFF", boxcard="#FFFFFF", halo=None),
 }
 THEME = "dark"
 
@@ -441,9 +445,21 @@ def verdict(d, y, left, right, wa, wb, tie):
     return y + 44
 
 
-# ---------- 新版式 V2：双栏 VS（墨青/暖赭，米白底）----------
-LEFTBAR = (47, 107, 99)      # 左车名条 墨青
-RIGHTBAR = (154, 107, 63)    # 右车名条 暖赭
+# ---------- 新版式 V2：双栏 VS（车名色条可轮换）----------
+# 色条配色组：(左车条, 右车条)。一周内按条目序号轮换，避免所有车名条同一对颜色
+BAR_SETS = [
+    ((47, 107, 99), (154, 107, 63)),    # 墨青 / 暖赭（定稿原配）
+    ((38, 78, 120), (150, 70, 58)),     # 深蓝 / 砖红
+    ((58, 102, 74), (160, 100, 50)),    # 黛绿 / 橙棕
+]
+LEFTBAR, RIGHTBAR = BAR_SETS[0]
+
+
+def set_bars(i):
+    """按序号选一组左右车名色条"""
+    global LEFTBAR, RIGHTBAR
+    LEFTBAR, RIGHTBAR = BAR_SETS[i % len(BAR_SETS)]
+
 _V2_PANEL_TOP, _V2_PANEL_BOT = 296, 566
 _V2_ROW_TOP, _V2_ROW_BOT = 624, 1470
 
@@ -579,7 +595,7 @@ def build_items(ra, rb, spec):
 # ---------- 方式 A：同价对位 ----------
 def cta_mid(d, y0=318, txt="买大的还是买强的", box_h=258):
     """竖排胶囊，塞在两台车图正中间的空档（x 504~576）"""
-    if THEME == "light":
+    if THEME != "dark":
         bg, fg = "#F2EEE4", "#8A6A35"
     else:
         bg, fg = CHIP, GOLD
@@ -596,7 +612,7 @@ def cta_mid(d, y0=318, txt="买大的还是买强的", box_h=258):
 
 def cta_top(d, y, txt="同样的钱 你买大的还是买强的", h=62):
     """横排胶囊，放在标题下方、车图上方，跨中线"""
-    if THEME == "light":
+    if THEME != "dark":
         bg, fg = "#F2EEE4", "#8A6A35"
     else:
         bg, fg = CHIP, GOLD

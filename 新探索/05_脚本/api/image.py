@@ -28,20 +28,32 @@ def _settle(path, out_name):
     return dst
 
 
-def render(rec, mode=None, out_name=None):
+def _index_of(rec):
+    """单条出图时按台账序号定位变体；定位不到退回 0（原配主题/核心集）"""
+    k = key_of(rec)
+    for i, r in enumerate(load_rows()):
+        if key_of(r) == k:
+            return i
+    return 0
+
+
+def render(rec, mode=None, out_name=None, idx=None):
     """出一条对比图，返回绝对路径。
 
     rec      : 台账行 dict，至少含 日期/时点/对比方式/车A/车B
     mode     : "A"/"C"/"D"/"E"/"G"，默认取 rec["对比方式"]
     out_name : 指定落盘文件名（如台账「成图」列），默认按脚本规则命名
+    idx      : 变体序号（主题/色条/指标集轮换用）；不给则按台账行序号定位
     """
     mode = (mode or rec.get("对比方式") or "").strip().upper()
+    if idx is None:
+        idx = _index_of(rec)
     if mode == "D":
         res = G.draw_D(rec)
     elif mode == "E":
-        res = G.draw_E(rec)
+        res = G.draw_E(rec, idx)
     elif mode in ("A", "C", "G"):
-        res = G.draw_pair(rec, mode)
+        res = G.draw_pair(rec, mode, idx)
     else:
         raise ValueError("未知对比方式：%r" % mode)
     path = res[0] if isinstance(res, (tuple, list)) else res
@@ -63,7 +75,7 @@ def list_keys(sched=None):
 
 def render_by_key(key, sched=None, mode=None):
     """按台账 key（如 2026-11-15_0700）出图"""
-    for rec in load_rows(sched):
+    for i, rec in enumerate(load_rows(sched)):
         if key_of(rec) == key:
-            return render(rec, mode=mode)
+            return render(rec, mode=mode, idx=i)
     raise KeyError("台账里没有 %s" % key)
