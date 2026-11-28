@@ -148,6 +148,7 @@ pipeline.rebuild(date="2026-11-15", tm="07:00", dry=True)    # 空跑
 | 上传前跑闸门 | `python 05_脚本\preflight.py`（`--key` 单条且不覆盖全量、`--no-frame` 跳抽帧但闸门会拒用其结果、`--quiet` 只看红）；退出码 0 全绿 / 1 有红 / 2 目录或台账不存在；红项一律不发 |
 | 按下周规则重排 | `python 05_脚本\gen_next_schedule.py --dry` 先看，去掉 `--dry` 才写台账 + 生成 MD |
 | 排任意一周（不改代码） | `python 05_脚本\gen_next_schedule.py --start 2026-11-23 --label 下周 --imgdir 下周_2026-11-23至11-29`；`--start` 必须是周一，台账/文档按日期自动命名（`排期台账_<起>至<止>.csv`、`排期_<起>至<止>.md`），不覆盖已有「本周/下周」台账 |
+| 文案句式在哪改 | `gen_next_schedule.py` 顶部 `COPY_A/COPY_E/COPY_G/COPY_C` 套池 + `TAG_GROUPS` 大词组，`compose_copy()` 按方式与周内序号轮换；改完必须 `--dry` 跑到「文案问题 0 项」再写台账（铁律 63） |
 | 从台账重渲染某周 MD | `python 05_脚本\render_sched_md.py --sched 02_参数库\排期台账_2026-11-23至11-29.csv --md 06_文档\排期_2026-11-23至11-29.md --title "下周排期 2026-11-23 ~ 11-29" --imgdir 下周_2026-11-23至11-29` |
 | 某条换 BGM | 台账 `BGM` 列填曲目名（不带 .mp3），空则随机 |
 | 查某条该用哪首 BGM | `from api import video; video.bgm_for(3, "无人扶我青云志")` |

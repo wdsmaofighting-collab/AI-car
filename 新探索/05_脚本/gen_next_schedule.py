@@ -32,6 +32,56 @@ MD_OUT = os.path.join(C.BASE, "06_文档", "排期_下周_%s.md" % C.NEXT_WEEK)
 IMG_SUB = "下周_" + C.NEXT_WEEK
 HIGH_BGM = "无人扶我青云志"
 
+# ---- 文案套池（同质化整改：句式按周内序号轮换，不再每条同一模板）----
+# 占位符：seg 价位段 / lv1 单级别 / an bn cn 去点车名 / gap 同价或差X千X万 / ba bb bc 品牌
+COPY_A = [
+    {"title": "{seg} 一台{an}一台{bn}", "short": "{seg}级{lv1}怎么选",
+     "voice": "{an}和{bn} {gap} 你选哪个",
+     "desc": "{an} 和 {bn} 摆一起，{seg}，{gap}。这个价位最能打的就它俩，你选谁？"},
+    {"title": "{seg} {an}对比{bn}", "short": "{seg}两台怎么挑",
+     "voice": "{an}对比{bn} {gap} 差别在哪",
+     "desc": "{seg} 预算，{an} 对上 {bn}，{gap}。参数逐项拉出来比，看完心里就有数。"},
+    {"title": "{seg}买{an}还是{bn}", "short": "{seg} {an}二选一",
+     "voice": "预算{seg} {an}和{bn} 怎么挑",
+     "desc": "{seg} 左右，{an} 和 {bn} 怎么挑？{gap}，直接看对比结果。"},
+    {"title": "{seg}级{lv1} 二选一", "short": "{lv1}二选一怎么挑",
+     "voice": "{an}和{bn} 摆一起 {gap} 你站谁",
+     "desc": "{an} 和 {bn} 同档 {gap}，{seg} 价位。空间动力能耗逐项摆开，你更看好哪台？"},
+]
+COPY_E = [
+    {"title": "{seg} 三台{lv1}怎么选", "short": "{seg}三台{lv1}怎么选",
+     "voice": "同样是{seg} 三台{lv1} 你选哪台",
+     "desc": "{seg}，{an}、{bn}、{cn} 摆一起，三台同价位，你选哪台？"},
+    {"title": "{seg}三台{lv1}谁更值", "short": "{seg}三台{lv1}挑哪台",
+     "voice": "{seg} 这三台{lv1} 谁更值得买",
+     "desc": "{seg} 预算三台 {lv1}：{an}、{bn}、{cn}，参数逐项摆开，谁更值一眼看清。"},
+    {"title": "{seg} {an}{bn}{cn}同台比", "short": "三台{lv1}谁更值",
+     "voice": "{seg}预算 三台{lv1} 挑哪台不后悔",
+     "desc": "{an} {bn} {cn} 三台 {lv1} 同台，{seg} 价位。把核心参数放一起比，选哪台心里有数。"},
+]
+COPY_G = [
+    {"title": "{seg} {an}对{bn}", "short": "{seg}级{lv1}怎么选",
+     "voice": "{an}和{bn} {gap} 你选哪个",
+     "desc": "{an} 和 {bn} 摆一起，{seg}，{gap}。高端这价位，你会为哪台买单？"},
+    {"title": "{seg}级{lv1}怎么挑", "short": "{seg}高端怎么选",
+     "voice": "高端{seg} {an}和{bn} 怎么选",
+     "desc": "{seg} 旗舰对决，{an} 对上 {bn}，{gap}。这个级别，配置和质感你更认谁？"},
+]
+COPY_C = [
+    {"title": "{seg} {an}和{bn}", "short": "{seg}差一级怎么挑",
+     "voice": "{an}和{bn} {gap} 你选哪个",
+     "desc": "{an} 和 {bn} 摆一起，{seg}，{gap}，级别却差一档。这种越级对比你怎么选？"},
+    {"title": "{seg} 差一级怎么挑", "short": "越级对比怎么选",
+     "voice": "越级对比 {an}对{bn} 怎么挑",
+     "desc": "{an} 越级对上 {bn}，{seg} {gap}，级别差一档。跨级买车到底值不值，看完对比再说。"},
+]
+# 描述尾部大词轮换（A/E 用，避免每条结尾三个大词完全相同）
+TAG_GROUPS = [
+    ["车型对比", "买车怎么选", "汽车知识"],
+    ["选车攻略", "购车建议", "家用车"],
+    ["买车参考", "汽车对比", "用车知识"],
+]
+
 # 默认下周 7 天（2026-11-16 ~ 11-22）；要排别的周用 --start 指定周一
 DATES = ["2026-11-%02d" % d for d in range(16, 23)]
 WK_LABEL = "下周排期 2026-11-16 ~ 11-22（7 天 21 条）"
@@ -333,6 +383,54 @@ def clean_name(name):
     return (name or "").replace(".", "")
 
 
+def _strip_punct(s):
+    return "".join(ch for ch in (s or "") if ("\u4e00" <= ch <= "\u9fff" or ch.isdigit() or ch.isalpha() or ch == " "))
+
+
+def compose_copy(mode, idx, ctx):
+    """按方式与周内序号取一套文案，长度/标点不合规自动回退保底。
+
+    ctx: seg 价位段 / lv 级别 / an bn cn 去点车名 / gap 同价或差X千X万 /
+         ba bb bc 品牌 / a b c 原始车名（话题用）。
+    返回 标题 / 短标题 / 配音 / 描述（描述含话题串）。
+    """
+    lv1 = (ctx.get("lv") or "").split(" / ")[0]
+    ctx = dict(ctx); ctx["lv1"] = lv1
+    pool = {"A": COPY_A, "E": COPY_E, "G": COPY_G, "C": COPY_C}[mode]
+    tpl = pool[idx % len(pool)]
+    f = lambda k: tpl[k].format(**ctx)
+    fb = {
+        "A": ("{seg}级{lv1}怎么选", "{seg}级{lv1}怎么选", "{an}和{bn} {gap} 你选哪个"),
+        "E": ("{seg}三台{lv1}怎么选", "{seg}三台{lv1}怎么选", "同样是{seg} 三台{lv1} 你选哪台"),
+        "G": ("{seg}级{lv1}怎么挑", "{seg}高端怎么选", "{an}和{bn} {gap} 你选哪个"),
+        "C": ("{seg} 差一级怎么挑", "{seg}差一级怎么挑", "{an}和{bn} {gap} 你选哪个"),
+    }[mode]
+    title = _strip_punct(f("title"))
+    if len(title) > 20:
+        title = fb[0].format(**ctx)
+    short = _strip_punct(f("short"))
+    if not (6 <= len(short) <= 16):
+        short = fb[1].format(**ctx)
+    voice = f("voice")
+    if len(voice) > 30:
+        voice = fb[2].format(**ctx)
+    if len(voice) > 30:
+        voice = "{an}和{bn} 你选哪个".format(**ctx) if mode != "E" else "三台{lv1} 你选哪台".format(**ctx)
+
+    g = TAG_GROUPS[idx % len(TAG_GROUPS)]
+    if mode == "E":
+        tags = [ctx["ba"], ctx["bb"], ctx["bc"], ctx["a"], ctx["b"], ctx["c"], lv1, ctx["seg"]] + g[:2]
+    elif mode == "G":
+        tags = [ctx["ba"], ctx["bb"], ctx["a"], ctx["b"], lv1, ctx["seg"], "高端车", "豪车"]
+    elif mode == "C":
+        tags = [ctx["ba"], ctx["bb"], ctx["a"], ctx["b"], lv1, ctx["seg"], "差一级", "买车怎么选", "汽车知识"]
+    else:
+        tags = [ctx["ba"], ctx["bb"], ctx["a"], ctx["b"], lv1, ctx["seg"]] + g
+    tags = [t for t in tags if t]
+    desc = f("desc") + "\n\n" + " ".join("#" + t for t in tags)
+    return {"标题": title, "短标题": short, "配音": voice, "描述": desc}
+
+
 def rec_for(mode, cars, row=None, extra=None):
     """构造一条台账记录"""
     r = collections.OrderedDict()
@@ -427,6 +525,7 @@ def build(pairs, trios, highs, mids, cars):
     week_fams = [_norm_car(c) for r in e_sel
                  for c in (r["车A"], r["车B"], r["车C"]) if c]
     no = 14600
+    copy_idx = {"A": 0, "E": 0, "G": 0, "C": 0}   # 各方式文案套池轮换计数
     for di, date in enumerate(DATES):
         day_lv = set()
         e_row = e_sel[di] if di < len(e_sel) else None
@@ -447,15 +546,17 @@ def build(pairs, trios, highs, mids, cars):
                 seg = tier_of(row)
                 lv = row["级别"]
                 a, b, c = row["车A"], row["车B"], row["车C"]
+                ba, bb, bc = brand_of(a, cars), brand_of(b, cars), brand_of(c, cars)
+                an, bn, cn = clean_name(a), clean_name(b), clean_name(c)
+                ci = copy_idx["E"]; copy_idx["E"] += 1
+                cp = compose_copy("E", ci, {"seg": seg, "lv": lv, "an": an, "bn": bn, "cn": cn,
+                                            "gap": "同价", "ba": ba, "bb": bb, "bc": bc,
+                                            "a": a, "b": b, "c": c})
                 base.update({"对比方式": "E", "车A": a, "车B": b, "车C": c,
-                             "品牌A": brand_of(a, cars), "品牌B": brand_of(b, cars),
-                             "品牌C": brand_of(c, cars),
+                             "品牌A": ba, "品牌B": bb, "品牌C": bc,
                              "级别": lv, "价差": "—",
-                             "标题": "%s 三台%s怎么选" % (seg, lv),
-                             "短标题": "%s三台%s怎么选" % (seg, lv) if len("%s三台%s怎么选" % (seg, lv)) <= 16 else "三台%s怎么选" % lv,
-                             "配音": "同样是%s 三台%s 你选哪台" % (seg, lv),
-                             "描述": "%s，%s、%s、%s 摆一起，三台同价位，你选哪台？\n\n#%s #%s #%s #%s #%s #%s #%s #车型对比 #买车怎么选" % (
-                                 seg, a, b, c, brand_of(a, cars), brand_of(b, cars), a, b, c, lv, seg),
+                             "标题": cp["标题"], "短标题": cp["短标题"],
+                             "配音": cp["配音"], "描述": cp["描述"],
                              "素材A": cars.get(a, {}).get("file", ""),
                              "素材B": cars.get(b, {}).get("file", ""),
                              "素材C": cars.get(c, {}).get("file", ""),
@@ -495,15 +596,15 @@ def build(pairs, trios, highs, mids, cars):
                 seg = tier_of(row)
                 # 文案里的车名去掉 "ID.4CROZZ" 这类点号，避免标题/短标题踩「禁标点」校验
                 an, bn = clean_name(a), clean_name(b)
+                ba, bb = brand_of(a, cars), brand_of(b, cars)
+                ci = copy_idx["G"]; copy_idx["G"] += 1
+                cp = compose_copy("G", ci, {"seg": seg, "lv": lv, "an": an, "bn": bn, "gap": gap,
+                                            "ba": ba, "bb": bb, "a": a, "b": b})
                 base.update({"对比方式": "G", "车A": a, "车B": b, "车C": "",
-                             "品牌A": brand_of(a, cars), "品牌B": brand_of(b, cars),
-                             "品牌C": "",
+                             "品牌A": ba, "品牌B": bb, "品牌C": "",
                              "级别": lv, "价差": "%.2f万" % diff,
-                             "标题": "%s %s对%s" % (seg, an, bn) if len("%s %s对%s" % (seg, an, bn)) <= 20 else "%s级%s怎么挑" % (seg, lv),
-                             "短标题": "%s级%s怎么选" % (seg, lv) if len("%s级%s怎么选" % (seg, lv)) <= 16 else "%s高端怎么选" % seg,
-                             "配音": "%s和%s %s 你选哪个" % (an, bn, gap),
-                             "描述": "%s 和 %s 摆一起，%s，%s。高端这价位，你会为哪台买单？\n\n#%s #%s #%s #%s #%s #%s #高端车 #豪车" % (
-                                 an, bn, seg, gap, brand_of(a, cars), brand_of(b, cars), an, bn, lv, seg),
+                             "标题": cp["标题"], "短标题": cp["短标题"],
+                             "配音": cp["配音"], "描述": cp["描述"],
                              "素材A": cars.get(a, {}).get("file", ""),
                              "素材B": cars.get(b, {}).get("file", ""),
                              "素材C": "",
@@ -521,16 +622,15 @@ def build(pairs, trios, highs, mids, cars):
                 lv = row["级别"]
                 seg = fmt_wan(cars[a]["min"])
                 an, bn = clean_name(a), clean_name(b)
-                t1 = "%s %s和%s" % (seg, an, bn)
+                ba, bb = brand_of(a, cars), brand_of(b, cars)
+                ci = copy_idx["C"]; copy_idx["C"] += 1
+                cp = compose_copy("C", ci, {"seg": seg, "lv": lv, "an": an, "bn": bn, "gap": gap,
+                                            "ba": ba, "bb": bb, "a": a, "b": b})
                 base.update({"对比方式": "C", "车A": a, "车B": b, "车C": "",
-                             "品牌A": brand_of(a, cars), "品牌B": brand_of(b, cars),
-                             "品牌C": "",
+                             "品牌A": ba, "品牌B": bb, "品牌C": "",
                              "级别": lv, "价差": "%.2f万" % diff,
-                             "标题": t1 if len(t1) <= 20 else "%s 差一级怎么挑" % seg,
-                             "短标题": "%s差一级怎么挑" % seg if len("%s差一级怎么挑" % seg) <= 16 else "差一级怎么挑",
-                             "配音": "%s和%s %s 你选哪个" % (an, bn, gap),
-                             "描述": "%s 和 %s 摆一起，%s，%s，级别却差一档。这种越级对比你怎么选？\n\n#%s #%s #%s #%s #%s #%s #差一级 #买车怎么选 #汽车知识" % (
-                                 an, bn, seg, gap, brand_of(a, cars), brand_of(b, cars), an, bn, lv, seg),
+                             "标题": cp["标题"], "短标题": cp["短标题"],
+                             "配音": cp["配音"], "描述": cp["描述"],
                              "素材A": cars.get(a, {}).get("file", ""),
                              "素材B": cars.get(b, {}).get("file", ""),
                              "素材C": "",
@@ -548,15 +648,15 @@ def build(pairs, trios, highs, mids, cars):
                 cross = row["备注"] == "跨级别"
                 mode = "C" if cross else "A"
                 an, bn = clean_name(a), clean_name(b)
+                ba, bb = brand_of(a, cars), brand_of(b, cars)
+                ci = copy_idx[mode]; copy_idx[mode] += 1
+                cp = compose_copy(mode, ci, {"seg": seg, "lv": lv, "an": an, "bn": bn, "gap": gap,
+                                            "ba": ba, "bb": bb, "a": a, "b": b})
                 base.update({"对比方式": mode, "车A": a, "车B": b, "车C": "",
-                             "品牌A": brand_of(a, cars), "品牌B": brand_of(b, cars),
-                             "品牌C": "",
+                             "品牌A": ba, "品牌B": bb, "品牌C": "",
                              "级别": lv, "价差": "%.2f万" % diff,
-                             "标题": "%s 一台%s一台%s" % (seg, an, bn) if len("%s 一台%s一台%s" % (seg, an, bn)) <= 20 else "%s级%s怎么选" % (seg, lv),
-                             "短标题": "%s级%s怎么选" % (seg, lv) if len("%s级%s怎么选" % (seg, lv)) <= 16 else "%s两台怎么挑" % seg,
-                             "配音": "%s和%s %s 你选哪个" % (an, bn, gap),
-                             "描述": "%s 和 %s 摆一起，%s，%s。这个价位最能打的就它俩，你选谁？\n\n#%s #%s #%s #%s #%s #%s #车型对比 #买车怎么选 #汽车知识" % (
-                                 an, bn, seg, gap, brand_of(a, cars), brand_of(b, cars), an, bn, lv, seg),
+                             "标题": cp["标题"], "短标题": cp["短标题"],
+                             "配音": cp["配音"], "描述": cp["描述"],
                              "素材A": cars.get(a, {}).get("file", ""),
                              "素材B": cars.get(b, {}).get("file", ""),
                              "素材C": "",
