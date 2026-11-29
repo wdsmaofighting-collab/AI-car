@@ -47,6 +47,12 @@ COPY_A = [
     {"title": "{seg}级{lv1} 二选一", "short": "{lv1}二选一怎么挑",
      "voice": "{an}和{bn} 摆一起 {gap} 你站谁",
      "desc": "{an} 和 {bn} 同档 {gap}，{seg} 价位。空间动力能耗逐项摆开，你更看好哪台？"},
+    {"title": "{seg}级{lv1}两台怎么选", "short": "{seg} {lv1}挑哪台",
+     "voice": "{an}和{bn} {gap} 差别在哪",
+     "desc": "{seg} 预算，{an} 和 {bn} 同档 {gap}。空间动力能耗逐项摆开，你更看好哪台？"},
+    {"title": "{seg} {lv1}二选一", "short": "{seg}级{lv1}怎么选",
+     "voice": "预算{seg} {an}和{bn} 谁更值",
+     "desc": "{an} {bn} 这两台 {lv1}，{seg} 价位 {gap}。核心参数放一起比，选哪台心里有数。"},
 ]
 COPY_E = [
     {"title": "{seg} 三台{lv1}怎么选", "short": "{seg}三台{lv1}怎么选",
@@ -383,6 +389,17 @@ def clean_name(name):
     return (name or "").replace(".", "")
 
 
+def clean_tag(v):
+    """话题标签清洗：厂商名里的空格必须去掉，否则 `#AITO 问界` 会被空格截断只认前半段；
+    中英混排时优先取中文段（AITO 问界 → 问界）。"""
+    v = (v or "").strip()
+    parts = [p for p in v.split() if p]
+    if not parts:
+        return ""
+    zh = [p for p in parts if re.search(r"[\u4e00-\u9fff]", p)]
+    return (zh[0] if zh else parts[-1]).replace(" ", "")
+
+
 def _strip_punct(s):
     return "".join(ch for ch in (s or "") if ("\u4e00" <= ch <= "\u9fff" or ch.isdigit() or ch.isalpha() or ch == " "))
 
@@ -399,18 +416,31 @@ def compose_copy(mode, idx, ctx):
     pool = {"A": COPY_A, "E": COPY_E, "G": COPY_G, "C": COPY_C}[mode]
     tpl = pool[idx % len(pool)]
     f = lambda k: tpl[k].format(**ctx)
+    # 兜底三元组：标题 / 短标题 / 配音，标题与短标题刻意用不同句式，避免兜底后两句雷同
     fb = {
-        "A": ("{seg}级{lv1}怎么选", "{seg}级{lv1}怎么选", "{an}和{bn} {gap} 你选哪个"),
-        "E": ("{seg}三台{lv1}怎么选", "{seg}三台{lv1}怎么选", "同样是{seg} 三台{lv1} 你选哪台"),
+        "A": ("{seg}级{lv1}怎么选", "{seg}两台怎么挑", "{an}和{bn} {gap} 你选哪个"),
+        "E": ("{seg}三台{lv1}怎么选", "三台{lv1}挑哪台", "同样是{seg} 三台{lv1} 你选哪台"),
         "G": ("{seg}级{lv1}怎么挑", "{seg}高端怎么选", "{an}和{bn} {gap} 你选哪个"),
-        "C": ("{seg} 差一级怎么挑", "{seg}差一级怎么挑", "{an}和{bn} {gap} 你选哪个"),
+        "C": ("{seg} 差一级怎么挑", "越级对比怎么选", "{an}和{bn} {gap} 你选哪个"),
     }[mode]
-    title = _strip_punct(f("title"))
+
+    def _fmt(key, obj):
+        return _strip_punct(obj[key].format(**ctx))
+
+    title = _fmt("title", tpl)
     if len(title) > 20:
-        title = fb[0].format(**ctx)
-    short = _strip_punct(f("short"))
+        # 含车名模板超长：先回退套池内不含车名占位的模板，再退回保底句式
+        alt = next((p for p in pool
+                    if "{an}" not in p["title"] and "{bn}" not in p["title"] and "{cn}" not in p["title"]), None)
+        if alt:
+            cand = _fmt("title", alt)
+            if len(cand) <= 20:
+                title = cand
+        if len(title) > 20:
+            title = _strip_punct(fb[0].format(**ctx))
+    short = _fmt("short", tpl)
     if not (6 <= len(short) <= 16):
-        short = fb[1].format(**ctx)
+        short = _strip_punct(fb[1].format(**ctx))
     voice = f("voice")
     if len(voice) > 30:
         voice = fb[2].format(**ctx)
@@ -418,14 +448,15 @@ def compose_copy(mode, idx, ctx):
         voice = "{an}和{bn} 你选哪个".format(**ctx) if mode != "E" else "三台{lv1} 你选哪台".format(**ctx)
 
     g = TAG_GROUPS[idx % len(TAG_GROUPS)]
+    ba, bb, bc = clean_tag(ctx["ba"]), clean_tag(ctx["bb"]), clean_tag(ctx.get("bc", ""))
     if mode == "E":
-        tags = [ctx["ba"], ctx["bb"], ctx["bc"], ctx["a"], ctx["b"], ctx["c"], lv1, ctx["seg"]] + g[:2]
+        tags = [ba, bb, bc, ctx["a"], ctx["b"], ctx["c"], lv1, ctx["seg"]] + g[:2]
     elif mode == "G":
-        tags = [ctx["ba"], ctx["bb"], ctx["a"], ctx["b"], lv1, ctx["seg"], "高端车", "豪车"]
+        tags = [ba, bb, ctx["a"], ctx["b"], lv1, ctx["seg"], "高端车", "豪车"]
     elif mode == "C":
-        tags = [ctx["ba"], ctx["bb"], ctx["a"], ctx["b"], lv1, ctx["seg"], "差一级", "买车怎么选", "汽车知识"]
+        tags = [ba, bb, ctx["a"], ctx["b"], lv1, ctx["seg"], "差一级", "买车怎么选", "汽车知识"]
     else:
-        tags = [ctx["ba"], ctx["bb"], ctx["a"], ctx["b"], lv1, ctx["seg"]] + g
+        tags = [ba, bb, ctx["a"], ctx["b"], lv1, ctx["seg"]] + g
     tags = [t for t in tags if t]
     desc = f("desc") + "\n\n" + " ".join("#" + t for t in tags)
     return {"标题": title, "短标题": short, "配音": voice, "描述": desc}
