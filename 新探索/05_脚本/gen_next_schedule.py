@@ -694,9 +694,10 @@ def build(pairs, trios, highs, mids, cars):
                              "成图": "%s_%s_%s_%svs%s.png" % (date[5:], tm.replace(":", ""), mode, a, b),
                              "视频文件名": "%s_%s_%s_%s_8s.mp4" % (date, tm.replace(":", ""), mode, base.get("短标题") or "对比"),
                              "状态": "待生产", "高端": "否", "BGM": ""})
-            # 成片名统一用最终短标题（update 之后再算，否则取到空值）
+            # 成片名统一用最终短标题（update 之后再算，否则取到空值）；短标题去空格，
+            # 与落盘文件名口径一致（compose_one 的 theme 同样去空格），否则清单按台账名找不到成片/封面
             base["视频文件名"] = "%s_%s_%s_%s_8s.mp4" % (
-                base["日期"], base["时点"].replace(":", ""), base["对比方式"], base["短标题"])
+                base["日期"], base["时点"].replace(":", ""), base["对比方式"], base["短标题"].replace(" ", ""))
             # 任一台入门价 ≥60 万 → 这条属于高端题材，BGM 固定「无人扶我青云志」
             hi_cars = [c for c in (base.get("车A"), base.get("车B"), base.get("车C"))
                        if c and c in cars and cars[c].get("min", 0) >= 60]

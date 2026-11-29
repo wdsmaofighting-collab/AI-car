@@ -171,9 +171,9 @@ def build(img, voice, out, vd, bgm, mode, is_e):
 
     fc = (
         "[0:v]format=yuv420p[v];"
-        "[1:a]%sadelay=%d|%d[a1];"
+        "[1:a]%sadelay=%d|%d,asetpts=N/SR/TB[a1];"
         "[2:a]volume=0.13,atrim=0:%s,asetpts=N/SR/TB[a2];"
-        "[a1][a2]amix=inputs=2:duration=longest:dropout_transition=0[a]"
+        "[a1][a2]amix=inputs=2:duration=longest:dropout_transition=0,asetpts=N/SR/TB[a]"
     ) % (atempo, lead_ms, lead_ms, TOTAL)
 
     cmd = [FF, "-y", "-v", "error",
