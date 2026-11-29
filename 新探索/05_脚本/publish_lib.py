@@ -1,78 +1,57 @@
 # -*- coding: utf-8 -*-
-"""视频号单条定时发布流程（2026-11-14 实测通过，配合 aha_browser_use 使用）。
+"""视频号单条定时发布流程（2026-11-29 本周实测口径，配合 aha_browser_use 使用）。
 
 调用方式（在 computer_use_tool 的 bu cell 内）：
     import aha_browser_use as bu, csv, os, json, time, re
-    OUT = r"D:\\work\\副业\\ai_-car\\新探索\\04_成片\\下周_2026-11-16至11-22"
     def J(s): return bu.js(s)
     exec(open(r"D:\\work\\副业\\ai_-car\\新探索\\05_脚本\\publish_lib.py", encoding="utf-8").read())
     for rec in todo:
         print(do_one(rec))
 
-rec 为台账一行，需含：日期、时点、短标题、描述、视频文件名。
-依赖：cell 内已定义 bu、J、OUT、json、time、re、os。
+rec 为台账一行，需含：日期(YYYY-MM-DD)、时点(HH:MM)、短标题、描述、视频文件名。
+依赖：cell 内已定义 bu、J、json、time、re、os。
+
+本周口径（2026-11-30~12-06，跨 11/12 月）：
+- 上传优先 _发布版（带片头封面卡），缺失再回退根目录原片；
+- 定时日历按「日期文本 + 非 faded/disabled」定位当月格，不依赖序号偏移；目标月晚于
+  当前月时先点表头下月箭头翻月；
+- 原创：先勾主 checkbox，弹窗里再勾「已阅读并同意」协议 checkbox，最后点「声明原创」；
+- AI 标注选「含AI生成内容」；不加合集。
 """
 
 import json
 import os
+import sys
+import re
+import time
 
-JS_DATE = """(function(){var w=document.querySelector('wujie-app');var root=w.shadowRoot;
-function fire(e){['pointerdown','mousedown','pointerup','mouseup','click'].forEach(function(k){
- try{e.dispatchEvent(new PointerEvent(k,{bubbles:true,cancelable:true,composed:true,pointerType:'mouse',button:0}));}
- catch(x){e.dispatchEvent(new MouseEvent(k,{bubbles:true,cancelable:true,composed:true,button:0}));}});}
-var as=root.querySelectorAll('a');var cnt=0;var t=-1;
-for(var i=0;i<as.length;i++){var x=(as[i].textContent||'').trim();if(/^\\d{1,2}$/.test(x)){cnt++;if(cnt===__D__){t=i;break;}}}
-if(t<0)return 'no';fire(as[t]);return 'ok';})()"""
+import aha_browser_use as bu
 
-JS_SMALL = """(function(){var w=document.querySelector('wujie-app');var root=w.shadowRoot;
-function fire(e){['pointerdown','mousedown','pointerup','mouseup','click'].forEach(function(k){
- try{e.dispatchEvent(new PointerEvent(k,{bubbles:true,cancelable:true,composed:true,pointerType:'mouse',button:0}));}
- catch(x){e.dispatchEvent(new MouseEvent(k,{bubbles:true,cancelable:true,composed:true,button:0}));}});}
-var ins=root.querySelectorAll('input');var s=null;
-for(var i=0;i<ins.length;i++){if(/^\\d{2}:\\d{2}/.test(ins[i].value))s=ins[i];}
-if(!s)return 'no';s.focus();fire(s);return 'ok';})()"""
+J = lambda s: bu.js(s)
 
-JS_LI = """(function(){var w=document.querySelector('wujie-app');var root=w.shadowRoot;
-var ols=root.querySelectorAll('ol');var lis=ols[0].querySelectorAll('li');var t=lis[__H__];
-t.scrollIntoView({block:'center'});var rc=t.getBoundingClientRect();
-return JSON.stringify({x:rc.x+rc.width/2,y:rc.y+rc.height/2,w:window.innerWidth,h:window.innerHeight});})()"""
-
-JS_STATE = """(function(){var w=document.querySelector('wujie-app');var root=w.shadowRoot;
-var ins=root.querySelectorAll('input');var big='';
-for(var i=0;i<ins.length;i++){if((ins[i].value||'').indexOf('2026-')===0)big=ins[i].value;}
-var ols=root.querySelectorAll('ol');var sel=[];
-for(var i=0;i<ols.length;i++){var lis=ols[i].querySelectorAll('li');
- for(var j=0;j<lis.length;j++){if((lis[j].className||'').indexOf('selected')>=0){sel.push(lis.length+':'+j);break;}}}
-return 'big='+big+' sel='+sel.join(',');})()"""
-
-JS_AI_PICK = """(function(){var w=document.querySelector('wujie-app');var root=w.shadowRoot;
-var all=root.querySelectorAll('div,span,li');var best=null;var bk=999;
-for(var i=0;i<all.length;i++){var rc=all[i].getBoundingClientRect();if(rc.width<=0||rc.height<=0)continue;
- if((all[i].textContent||'').trim()!=='含AI生成内容')continue;
- var k=all[i].querySelectorAll('*').length;if(k<bk){bk=k;best=all[i];}}
-if(!best)return 'nofind';best.click();return 'ok';})()"""
-
-JS_SCHED = """(function(){var w=document.querySelector('wujie-app');var root=(w&&w.shadowRoot)||document;var all=root.querySelectorAll('div');var s=[];
-for(var i=0;i<all.length;i++){var t=(all[i].textContent||'').trim();
- if(t.indexOf('将于2026年11月')===0&&t.length<40){if(s.indexOf(t)<0)s.push(t);}}
-return s.slice(0,3).join(' | ');})()"""
+_HERE = r"D:\work\副业\ai_-car\新探索\05_脚本"
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+try:
+    import week_config as C
+    OUT = C.OUTDIR
+    PUBDIR = C.PUBDIR
+except Exception:
+    OUT = os.environ.get("OUT", "")
+    PUBDIR = os.path.join(OUT, "_发布版") if OUT else ""
 
 
-def _set_title(txt):
-    return J("(function(){var w=document.querySelector('wujie-app');var root=w.shadowRoot;var ins=root.querySelectorAll('input');var t=null;"
-             "for(var i=0;i<ins.length;i++){if((ins[i].placeholder||'').indexOf('短标题')>=0){t=ins[i];break;}}"
-             "if(!t)return 'no';"
-             "var st=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;st.call(t," + json.dumps(txt, ensure_ascii=False) + ");"
-             "t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}));return 'ok';})()")
+def _fire_js():
+    return """function fire(e){['pointerdown','mousedown','pointerup','mouseup','click'].forEach(function(k){
+try{e.dispatchEvent(new PointerEvent(k,{bubbles:true,cancelable:true,pointerType:'mouse',button:0}));}
+catch(x){e.dispatchEvent(new MouseEvent(k,{bubbles:true,cancelable:true}));}});}"""
 
 
 def _preflight_gate(rec):
-    """上传前闸门：读 <OUT>/_preflight.json，判红的条目一律不发。
-    没有预检结果文件也拒绝 —— 宁可漏发，不发灰缩略图。
-    """
+    """上传前闸门：读 <OUT>/_preflight.json，判红的条目一律不发。"""
     p = os.path.join(OUT, "_preflight.json")
     if not os.path.exists(p):
-        return "缺少 _preflight.json，先跑 05_脚本\\preflight.py"
+        return "缺少 _preflight.json，先跑 preflight.py"
     try:
         with open(p, encoding="utf-8") as f:
             data = json.load(f)
@@ -83,10 +62,17 @@ def _preflight_gate(rec):
     k = "%s_%s" % (rec["日期"], rec["时点"].replace(":", ""))
     it = (data.get("items") or {}).get(k)
     if it is None:
-        return "%s 不在预检清单里（台账与成片目录对不上）" % k
+        return "%s 不在预检清单里" % k
     if it.get("ok"):
         return ""
     return "%s 预检未过：%s" % (k, "；".join(it.get("fails") or ["未知原因"]))
+
+
+def _video_path(vname):
+    pub = os.path.join(PUBDIR, vname)
+    if os.path.exists(pub):
+        return pub
+    return os.path.join(OUT, vname)
 
 
 def do_one(rec):
@@ -95,26 +81,33 @@ def do_one(rec):
     if gate:
         return "FAIL(preflight) " + gate
     label = rec["日期"] + " " + rec["时点"]
-    day = int(rec["日期"][-2:]); hour = int(rec["时点"].split(":")[0])
+    y, mon, d = rec["日期"].split("-")
+    day = int(d)
+    hour = int(rec["时点"].split(":")[0])
     steps = []
     try:
         bu.resync()
         bu.navigate("https://channels.weixin.qq.com/platform/post/create")
         bu.wait_for_load(timeout=25)
         time.sleep(3.5)
-        for i in range(8):
-            s = J("(function(){var w=document.querySelector('wujie-app');if(!w||!w.shadowRoot)return 'no';return 'f='+w.shadowRoot.querySelectorAll('input[type=file]').length;})()")
-            if "f=1" in str(s):
+        for i in range(15):
+            s = J("(function(){var w=document.querySelector('wujie-app');var sf=(w&&w.shadowRoot)?w.shadowRoot.querySelectorAll('input[type=file]').length:0;"
+                  "var bf=document.querySelectorAll('input[type=file]').length;return 'f='+sf+'/'+bf;})()")
+            if "/0" not in str(s):
                 break
             time.sleep(3)
 
-        # 上传：把 shadow 里的 file input 挂到 body 再交给 bu
-        J("(function(){var w=document.querySelector('wujie-app');var root=w.shadowRoot;var inp=root.querySelector('input[type=file]');document.body.appendChild(inp);inp.id='jy-up';inp.style.cssText='position:fixed;left:0;top:0;width:10px;height:10px;opacity:0';return 'ok';})()")
-        bu.upload_file("#jy-up", os.path.join(OUT, rec["视频文件名"]))
+        # 上传：file input 挂到 body 再交给 bu（先清掉上一轮残留的同 id input；shadow 取不到则回退主文档）
+        J("(function(){var old=document.querySelectorAll('#jy-up');for(var k=0;k<old.length;k++)old[k].remove();"
+          "var w=document.querySelector('wujie-app');var inp=(w&&w.shadowRoot)?w.shadowRoot.querySelector('input[type=file]'):null;"
+          "if(!inp)inp=document.querySelector('input[type=file]');"
+          "document.body.appendChild(inp);inp.id='jy-up';inp.style.cssText='position:fixed;left:0;top:0;width:10px;height:10px;opacity:0';return 'ok';})()")
+        bu.upload_file("#jy-up", _video_path(rec["视频文件名"]))
         okv = False
         for i in range(14):
             time.sleep(7)
-            n = J("(function(){var w=document.querySelector('wujie-app');var root=(w&&w.shadowRoot)||document;return 'v='+root.querySelectorAll('video').length;})()")
+            n = J("(function(){var w=document.querySelector('wujie-app');var root=(w&&w.shadowRoot)||document;"
+                  "return 'v='+root.querySelectorAll('video').length;})()")
             if "v=0" not in str(n):
                 okv = True
                 break
@@ -122,10 +115,18 @@ def do_one(rec):
             raise RuntimeError("upload timeout")
         steps.append("upload")
 
-        if "ok" not in str(_set_title(rec["短标题"])):
+        # 标题
+        tr = J("(function(){var w=document.querySelector('wujie-app');var ins=w.shadowRoot.querySelectorAll('input');var t=null;"
+               "for(var i=0;i<ins.length;i++){if((ins[i].placeholder||'').indexOf('短标题')>=0){t=ins[i];break;}}"
+               "if(!t)return 'no';"
+               "var st=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;st.call(t,"
+               + json.dumps(rec["短标题"], ensure_ascii=False) + ");"
+               "t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}));return 'ok';})()")
+        if "ok" not in str(tr):
             raise RuntimeError("title set failed")
         steps.append("title")
 
+        # 描述
         snap = str(bu.snapshot(within="viewport", view="interactive", max_chars=2400))
         m = re.search(r'(n\d+)\s+box "添加描述" \[edit\]', snap)
         if not m:
@@ -136,54 +137,75 @@ def do_one(rec):
         time.sleep(0.8)
         steps.append("desc")
 
-        # 定时：大框(日历) -> 小框(时分两列) -> li(scrollIntoView 后取 rect) -> click_xy
-        J("(function(){var w=document.querySelector('wujie-app');var rs=w.shadowRoot.querySelectorAll('input[type=radio]');rs[1].click();return 'ok';})()")
+        # 定时：勾 radio → 点开时间框
+        J("""(function(){var w=document.querySelector('wujie-app');var rs=w.shadowRoot.querySelectorAll('input[type=radio]');rs[1].click();return 'ok';})()""")
         time.sleep(1.2)
-        d = json.loads(J("""(function(){var w=document.querySelector('wujie-app');var root=w.shadowRoot;var ins=root.querySelectorAll('input');var big=null;
+        dbox = json.loads(J("""(function(){var w=document.querySelector('wujie-app');var ins=w.shadowRoot.querySelectorAll('input');var big=null;
 for(var i=0;i<ins.length;i++){if((ins[i].value||'').indexOf('2026-')===0){big=ins[i];break;}}
 if(!big)return '{}';big.scrollIntoView({block:'center'});var rc=big.getBoundingClientRect();
 return JSON.stringify({x:rc.x+rc.width/2,y:rc.y+rc.height/2,w:window.innerWidth,h:window.innerHeight});})()"""))
-        bu.click_xy(round(d["x"] / d["w"] * 1000), round(d["y"] / d["h"] * 1000))
+        bu.click_xy(round(dbox["x"]/dbox["w"]*1000), round(dbox["y"]/dbox["h"]*1000))
+        time.sleep(1.4)
+
+        # 翻月：读到的当前月 < 目标月就点下月箭头（读不到默认按 11 月，最多翻 3 次）
+        for _ in range(3):
+            cur = J("""(function(){var w=document.querySelector('wujie-app');var all=w.shadowRoot.querySelectorAll('*');
+for(var j=0;j<all.length;j++){var t=(all[j].textContent||'').trim();var mm=t.match(/2026年\\s*(\\d{1,2})月/);if(mm&&t.length<12)return mm[1];}return '11';})()""")
+            cm = re.search(r'(\d+)', str(cur))
+            cur_n = int(cm.group(1)) if cm else 11
+            if int(mon) <= cur_n:
+                break
+            J("""(function(){""" + _fire_js() + """
+var hd=document.querySelector('wujie-app').shadowRoot.querySelector('.weui-desktop-picker__panel__hd');
+if(!hd)return 'no';var btns=hd.querySelectorAll('button');fire(btns[btns.length-1]);return 'ok';})()""")
+            time.sleep(1.3)
+
+        # 选日：文本=day 且当月未置灰
+        dr = J("""(function(){""" + _fire_js() + """
+var w=document.querySelector('wujie-app');var as=w.shadowRoot.querySelectorAll('table a');
+for(var i=0;i<as.length;i++){if((as[i].textContent||'').trim()!=='%d')continue;var td=as[i].closest('td');
+var c=(td?td.className:'')+' '+(as[i].className||'');if(/faded|disabled/.test(c))continue;fire(as[i]);return 'ok@'+i;}return 'no';})()""" % day)
+        if "ok" not in str(dr):
+            raise RuntimeError("calendar day pick failed: " + str(dr))
         time.sleep(1.3)
-        if "ok" not in str(J(JS_DATE.replace("__D__", str(7 + day)))):
-            raise RuntimeError("calendar click failed")
-        time.sleep(1.3)
-        if "ok" not in str(J(JS_SMALL)):
-            raise RuntimeError("hh:mm input missing")
+
+        # 点开时分框，选小时
+        J("""(function(){""" + _fire_js() + """
+var w=document.querySelector('wujie-app');var ins=w.shadowRoot.querySelectorAll('input');var s=null;
+for(var i=0;i<ins.length;i++){if(/^\\d{2}:\\d{2}/.test(ins[i].value||''))s=ins[i];}
+if(!s)return 'no';s.focus();fire(s);return 'ok';})()""")
+        time.sleep(1.6)
+        d2 = json.loads(J("""(function(){var w=document.querySelector('wujie-app');var ols=w.shadowRoot.querySelectorAll('ol');var t=ols[0].querySelectorAll('li')[%d];
+t.scrollIntoView({block:'center'});var rc=t.getBoundingClientRect();
+return JSON.stringify({x:rc.x+rc.width/2,y:rc.y+rc.height/2,w:window.innerWidth,h:window.innerHeight});})()""" % hour))
+        bu.click_xy(round(d2["x"]/d2["w"]*1000), round(d2["y"]/d2["h"]*1000))
         time.sleep(1.8)
-        d2 = json.loads(J(JS_LI.replace("__H__", str(hour))))
-        bu.click_xy(round(d2["x"] / d2["w"] * 1000), round(d2["y"] / d2["h"] * 1000))
-        time.sleep(1.8)
-        st = str(J(JS_STATE))
-        tgt = "2026-11-%02d %02d:00" % (day, hour)
+        st = str(J("""(function(){var w=document.querySelector('wujie-app');var ins=w.shadowRoot.querySelectorAll('input');
+for(var i=0;i<ins.length;i++){if((ins[i].value||'').indexOf('2026-')===0)return ins[i].value;}return '?';})()"""))
+        tgt = "%s-%s-%s %02d:00" % (y, mon, d, hour)
         if tgt not in st:
             raise RuntimeError("time mismatch: " + st)
         steps.append("time=" + tgt)
 
-        # 原创：勾选 -> 协议 -> (656,626) 声明原创
-        J("(function(){var w=document.querySelector('wujie-app');var cs=w.shadowRoot.querySelectorAll('input[type=checkbox]');cs[0].click();return 'ok';})()")
+        # 原创：主 checkbox → 协议同意 checkbox → 声明原创按钮
+        J("""(function(){var w=document.querySelector('wujie-app');var cs=w.shadowRoot.querySelectorAll('input[type=checkbox]');cs[0].click();return 'ok';})()""")
         time.sleep(2)
         J("""(function(){var w=document.querySelector('wujie-app');var cs=w.shadowRoot.querySelectorAll('input[type=checkbox]');
-for(var i=1;i<cs.length;i++){var rc=cs[i].getBoundingClientRect();if(rc.width>0&&rc.height>0){cs[i].click();return 'ok';}}
-return 'nodlg';})()""")
+for(var i=1;i<cs.length;i++){var rc=cs[i].getBoundingClientRect();if(rc.width>0&&rc.height>0){cs[i].click();return 'ok@'+i;}}return 'nodlg';})()""")
         time.sleep(1.4)
-        # 按钮坐标不硬编码：窗口宽度会变（1342/916），一律按当前 viewport 归一化现算
-        ob = json.loads(J("""(function(){var w=document.querySelector('wujie-app');var root=w.shadowRoot;
-var all=root.querySelectorAll('button,div,span');var bt=null;var by=-1;
+        ob = json.loads(J("""(function(){var w=document.querySelector('wujie-app');var all=w.shadowRoot.querySelectorAll('button,div,span');var bt=null;var by=-1;
 for(var i=0;i<all.length;i++){var e=all[i];var rc=e.getBoundingClientRect();
  if(rc.width<100||rc.height<30||rc.height>70||e.offsetParent===null)continue;
- if((e.textContent||'').trim()!=='声明原创')continue;
- if(rc.y>by){by=rc.y;bt=e;}}
+ if((e.textContent||'').trim()!=='声明原创')continue;if(rc.y>by){by=rc.y;bt=e;}}
 if(!bt)return '{}';var rc=bt.getBoundingClientRect();
 return JSON.stringify({x:rc.x+rc.width/2,y:rc.y+rc.height/2,w:window.innerWidth,h:window.innerHeight});})()"""))
         if "x" not in ob:
             raise RuntimeError("original dialog button missing")
-        bu.click_xy(round(ob["x"] / ob["w"] * 1000), round(ob["y"] / ob["h"] * 1000))
+        bu.click_xy(round(ob["x"]/ob["w"]*1000), round(ob["y"]/ob["h"]*1000))
         time.sleep(1.6)
-        org = str(J("""(function(){var w=document.querySelector('wujie-app');var root=w.shadowRoot;var cs=root.querySelectorAll('input[type=checkbox]');
-var dlg=false;var all=root.querySelectorAll('div,span');
-for(var i=0;i<all.length;i++){var rc=all[i].getBoundingClientRect();
- if(rc.width>0&&rc.height>0&&(all[i].textContent||'').trim()==='原创权益')dlg=true;}
+        org = str(J("""(function(){var w=document.querySelector('wujie-app');var cs=w.shadowRoot.querySelectorAll('input[type=checkbox]');
+var dlg=false;var all=w.shadowRoot.querySelectorAll('div,span');
+for(var i=0;i<all.length;i++){var rc=all[i].getBoundingClientRect();if(rc.width>0&&rc.height>0&&(all[i].textContent||'').trim()==='原创权益'&&all[i].offsetParent!==null)dlg=true;}
 return cs[0].checked+'|'+dlg;})()"""))
         if "true|false" not in org:
             raise RuntimeError("original failed: " + org)
@@ -195,12 +217,14 @@ return cs[0].checked+'|'+dlg;})()"""))
         if m2:
             bu.click(m2.group(1))
         time.sleep(1.6)
-        J(JS_AI_PICK)
-        time.sleep(1.3)
-        ai = str(J("""(function(){var w=document.querySelector('wujie-app');var root=w.shadowRoot;var all=root.querySelectorAll('div,span');var ai=false;
+        J("""(function(){var w=document.querySelector('wujie-app');var all=w.shadowRoot.querySelectorAll('div,span,li');var best=null;var bk=999;
 for(var i=0;i<all.length;i++){var rc=all[i].getBoundingClientRect();if(rc.width<=0||rc.height<=0)continue;
- if((all[i].textContent||'').trim()==='含AI生成内容'&&all[i].querySelectorAll('*').length===0)ai=true;}
-return ''+ai;})()"""))
+ if((all[i].textContent||'').trim()!=='含AI生成内容')continue;var k=all[i].querySelectorAll('*').length;if(k<bk){bk=k;best=all[i];}}
+if(best)best.click();})()""")
+        time.sleep(1.3)
+        ai = str(J("""(function(){var w=document.querySelector('wujie-app');var all=w.shadowRoot.querySelectorAll('div,span');var ai=false;
+for(var i=0;i<all.length;i++){var rc=all[i].getBoundingClientRect();if(rc.width<=0||rc.height<=0)continue;
+ if((all[i].textContent||'').trim()==='含AI生成内容'&&all[i].querySelectorAll('*').length===0)ai=true;}return ''+ai;})()"""))
         if "true" not in ai:
             raise RuntimeError("ai failed")
         steps.append("ai")
@@ -209,12 +233,10 @@ return ''+ai;})()"""))
         d3 = json.loads(J("""(function(){var w=document.querySelector('wujie-app');var bs=w.shadowRoot.querySelectorAll('button');
 for(var i=0;i<bs.length;i++){var rc=bs[i].getBoundingClientRect();
  if(rc.width>0&&(bs[i].textContent||'').trim()==='发表'&&bs[i].offsetParent!==null){
-  return JSON.stringify({x:rc.x+rc.width/2,y:rc.y+rc.height/2,w:window.innerWidth,h:window.innerHeight});}}
-return '{}';})()"""))
+  return JSON.stringify({x:rc.x+rc.width/2,y:rc.y+rc.height/2,w:window.innerWidth,h:window.innerHeight});}}return '{}';})()"""))
         if "x" not in d3:
             raise RuntimeError("publish button missing")
-        bu.click_xy(round(d3["x"] / d3["w"] * 1000), round(d3["y"] / d3["h"] * 1000))
-        # 发表后轮询跳转，避免固定 sleep 造成误判/卡死
+        bu.click_xy(round(d3["x"]/d3["w"]*1000), round(d3["y"]/d3["h"]*1000))
         jumped = False
         for i in range(10):
             time.sleep(3)
@@ -227,8 +249,10 @@ return '{}';})()"""))
         if not jumped:
             raise RuntimeError("publish did not jump to list (need manual list check before retry)")
         time.sleep(3)
-        lst = str(J(JS_SCHED))
-        tgt_cn = "将于2026年11月%02d日 %02d:00发表" % (day, hour)
+        lst = str(J("""(function(){var w=document.querySelector('wujie-app');var root=(w&&w.shadowRoot)||document;var all=root.querySelectorAll('div,span');var s=[];
+for(var i=0;i<all.length;i++){var t=(all[i].textContent||'').trim();
+ if(/将于2026年\\s*1[12]月/.test(t)&&t.length<40){if(s.indexOf(t)<0)s.push(t);}}return s.join(' | ');})()"""))
+        tgt_cn = "将于%s年%s月%02d日 %02d:00发表" % (y, int(mon), day, hour)
         if tgt_cn not in lst:
             raise RuntimeError("list verify failed: want " + tgt_cn + " got " + lst)
         steps.append("verified")
