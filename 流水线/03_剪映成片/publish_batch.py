@@ -73,8 +73,39 @@ QUEUE_W44 = [
      "desc": "预算10-15万的朋友们看过来，9月这个价位的燃油SUV销量榜我整理好了。\n冠军丰田RAV4荣放卖了1.7万台，闭眼入基本不踩坑。\n第2、第3名分别是吉利星越L（1.3万台）和大众途观L（1.3万台），预算卡得紧的建议重点看前5。\n燃油车尽量选销量高的，保值率和维修网点都更有保障。你在这个价位看中哪台？评论区聊聊。\n#燃油SUV #10到15万 #家用车 #购车指南 #汽车榜单 #丰田 #吉利 #大众"},
 ]
 
+QUEUE_W45 = [
+    {"file": "2026-11-03_0800_纯电轿车累计榜_9s配音.mov",            "date": "2026-11-03", "time": "08:00", "title": "2026年1到9月纯电轿车累计榜",
+     "desc": "2026年1到9月，纯电轿车累计销量榜来了，冠军吉利银河星愿卖了44.3万台，断层领跑。\n第2、第3名分别是小米SU7（18.1万台）和比亚迪海豚（16.7万台），想买纯电轿车建议重点看前5。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你的车排第几？评论区聊聊。\n#纯电轿车 #累计榜 #新能源 #购车指南 #汽车榜单 #吉利银河 #小米 #比亚迪 #星愿"},
+    {"file": "2026-11-03_1800_燃油SUV累计榜_9s配音.mov",            "date": "2026-11-03", "time": "18:00", "title": "2026年1到9月燃油SUV榜",
+     "desc": "2026年1到9月，燃油SUV累计销量榜来了，冠军吉利博越L卖了18.5万台。\n第2、第3名分别是丰田卡罗拉锐放（16.4万台）和丰田RAV4荣放（16.3万台），想买家用SUV建议重点看前5。\n燃油车尽量选销量高的，保值率和维修网点都更有保障。你在这个领域看中哪台？评论区聊聊。\n#燃油SUV #累计榜 #家用车 #购车指南 #汽车榜单 #吉利 #丰田 #博越L"},
+    {"file": "2026-11-04_0800_纯电轿车12万档累计榜_9s配音.mov",     "date": "2026-11-04", "time": "08:00", "title": "2026年1到9月纯电轿车12万",
+     "desc": "2026年1到9月，12万左右的纯电轿车累计榜来了，冠军小鹏MONA M03卖了10.3万台。\n第2、第3名分别是firefly萤火虫（6.9万台）和MG 07 EV（5.3万台），预算有限的建议重点看前5。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你在这个价位看中哪台？评论区聊聊。\n#纯电轿车 #12万档 #新能源 #购车指南 #汽车榜单 #小鹏 #firefly #MG"},
+    {"file": "2026-11-04_1800_插混轿车累计榜_9s配音.mov",           "date": "2026-11-04", "time": "18:00", "title": "2026年1到9月插混轿车累计榜",
+     "desc": "2026年1到9月，插混轿车累计销量榜来了，冠军比亚迪秦PLUS DM卖了9.7万台。\n第2、第3名分别是比亚迪海豹06DM（8.2万台）和海豹05DM（6.3万台），插混省油之选建议重点看前5。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你在这个领域看中哪台？评论区聊聊。\n#插混轿车 #累计榜 #新能源 #购车指南 #汽车榜单 #比亚迪 #秦PLUS"},
+    {"file": "2026-11-05_0800_燃油轿车累计榜_9s配音.mov",           "date": "2026-11-05", "time": "08:00", "title": "2026年1到9月燃油轿车累计榜",
+     "desc": "2026年1到9月，燃油轿车累计销量榜来了，冠军大众朗逸卖了18.5万台。\n第2、第3名分别是丰田凯美瑞（16.1万台）和大众速腾（14.9万台），家用轿车建议重点看前5。\n燃油车尽量选销量高的，保值率和维修网点都更有保障。你在这个领域看中哪台？评论区聊聊。\n#燃油轿车 #累计榜 #家用车 #购车指南 #汽车榜单 #大众 #丰田 #朗逸"},
+    {"file": "2026-11-05_1800_纯电SUV20-30万档累计榜_9s配音.mov",   "date": "2026-11-05", "time": "18:00", "title": "2026年1到9月纯电SUV榜",
+     "desc": "2026年1到9月，20到30万的纯电SUV累计榜来了，冠军特斯拉Model Y卖了42.8万台，断层领跑。\n第2、第3名分别是理想i6（18.2万台）和小米YU7（17.6万台），这个价位电车建议重点看前5。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你在这个价位看中哪台？评论区聊聊。\n#纯电SUV #20到30万 #累计榜 #新能源 #购车指南 #汽车榜单 #特斯拉 #理想 #小米"},
+    {"file": "2026-11-06_0800_插混SUV累计榜_9s配音.mov",            "date": "2026-11-06", "time": "08:00", "title": "2026年1到9月插混SUV榜",
+     "desc": "2026年1到9月，插混SUV累计销量榜来了，冠军方程豹钛7 PHEV卖了16.5万台。\n第2、第3名分别是比亚迪宋Pro DM（15.8万台）和极氪ZEEKR 9X（7.3万台），这个赛道竞争激烈，建议重点看前5。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你在这个领域看中哪台？评论区聊聊。\n#插混SUV #累计榜 #新能源 #购车指南 #汽车榜单 #方程豹 #比亚迪 #极氪"},
+    {"file": "2026-11-06_1800_增程SUV累计榜_9s配音.mov",            "date": "2026-11-06", "time": "18:00", "title": "2026年1到9月增程SUV榜",
+     "desc": "2026年1到9月，增程SUV累计销量榜来了，冠军理想L6卖了8.5万台。\n第2、第3名分别是北京越野BJ40增程（3.9万台）和理想L8（3.8万台），增程路线看长期数据更放心。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你在这个领域看中哪台？评论区聊聊。\n#增程SUV #累计榜 #新能源 #汽车榜单 #理想 #北京越野"},
+    {"file": "2026-11-07_0800_五菱累计战报_9s配音.mov",             "date": "2026-11-07", "time": "08:00", "title": "五菱2026年1到9月累计战报",
+     "desc": "五菱2026年1到9月累计战报来了，全系上榜车型共10款。\n扛把子的三款是：五菱宏光MINIEV（14.9万台）、缤果Pro（11.1万台）、缤果S（7.4万台）。\n想买五菱的朋友，优先看销量高的这几款，市场验证过的更稳。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你是五菱车主吗？评论区报个到。\n#五菱 #累计战报 #新能源 #汽车榜单 #宏光MINIEV #缤果"},
+    {"file": "2026-11-07_1800_纯电轿车10万档累计榜_9s配音.mov",     "date": "2026-11-07", "time": "18:00", "title": "2026年1到9月纯电轿车10万",
+     "desc": "2026年1到9月，10万左右的纯电轿车累计榜来了，冠军比亚迪海豚卖了16.7万台。\n第2、第3名分别是零跑B01（6.2万台）和极狐贝塔S3（5.6万台），预算十万左右建议重点看前5。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你在这个价位看中哪台？评论区聊聊。\n#纯电轿车 #10万档 #新能源 #购车指南 #汽车榜单 #比亚迪 #零跑 #极狐"},
+    {"file": "2026-11-08_0800_宝马累计战报_9s配音.mov",             "date": "2026-11-08", "time": "08:00", "title": "宝马2026年1到9月累计战报",
+     "desc": "宝马2026年1到9月累计战报来了，全系上榜车型共9款。\n扛把子的三款是：宝马3系（12.5万台）、宝马5系（8.8万台）、宝马X3（7.3万台）。\n想买宝马的朋友，优先看销量高的这几款，市场验证过的更稳。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你是宝马车主吗？评论区报个到。\n#宝马 #累计战报 #豪华车 #汽车榜单 #宝马3系"},
+    {"file": "2026-11-08_1800_本田累计战报_9s配音.mov",             "date": "2026-11-08", "time": "18:00", "title": "本田2026年1到9月累计战报",
+     "desc": "本田2026年1到9月累计战报来了，全系上榜车型共10款。\n扛把子的三款是：本田CR-V（12.0万台）、雅阁（7.6万台）、皓影（5.7万台）。\n想买本田的朋友，优先看销量高的这几款，市场验证过的更稳。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你是本田车主吗？评论区报个到。\n#本田 #累计战报 #合资车 #汽车榜单 #CR-V"},
+    {"file": "2026-11-09_0800_MPV累计榜_9s配音.mov",                "date": "2026-11-09", "time": "08:00", "title": "2026年1到9月MPV累计榜",
+     "desc": "2026年1到9月，MPV累计销量榜来了，冠军丰田赛那卖了7.9万台。\n第2、第3名分别是魏牌高山PHEV（5.9万台）和腾势D9 DM（4.8万台），家用商用MPV建议重点看前5。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你在这个领域看中哪台？评论区聊聊。\n#MPV #累计榜 #家用车 #汽车榜单 #丰田 #魏牌 #腾势"},
+    {"file": "2026-11-09_1800_10万以下轿车累计榜_9s配音.mov",       "date": "2026-11-09", "time": "18:00", "title": "2026年1到9月10万以内轿车",
+     "desc": "2026年1到9月，10万以内的轿车累计销量榜来了，冠军吉利银河星愿卖了44.3万台，断层领跑。\n第2、第3名分别是大众朗逸（18.5万台）和比亚迪海豚（16.7万台），预算紧张的朋友建议重点看前5。\n预算内优先看名次靠前、箭头向上的，闭眼跟大部队走最稳。你在这个价位看中哪台？评论区聊聊。\n#轿车 #10万以内 #累计榜 #家用车 #购车指南 #汽车榜单 #吉利银河 #大众 #比亚迪 #星愿"},
+]
+
 VIDEO_DIR = "/Users/peace/Desktop/money/AI评车/流水线/周交付物"
-ALBUM = "9月汽车销售榜单"
+ALBUM = "9月汽车销售榜单"  # 保留常量；2026-10-31 起铁律「不加合集」，publish_one 不再调用 select_album
 
 
 def _ensure_no_dialog():
@@ -181,18 +212,26 @@ def select_ai_mark():
 def select_original():
     """声明原创（必勾，2026-10-24 铁律）：
     发布页点「声明原创」开关 → 弹窗勾选协议复选框 → 确认。
-    注意：wujie shadow DOM 中 JS 派发事件对 Vue/antd 无效、getBoundingClientRect 常返回 0，
-    必须用真实坐标点击（截图 OCR 定位：协议复选框 ~(134,540)，确认按钮 ~(863,648)）。"""
+    wujie shadow DOM 中 JS 派发事件对 Vue/antd 无效，必须真实坐标点击；
+    弹窗元素用 elementFromPoint 动态校准（窗口尺寸自适应，不再用固定坐标）。"""
     # 1 发布页找「声明原创」可点元素（开关行）
     r = _js("const els = Array.from(doc.querySelectorAll('div,span,label,button,[class*=original],[class*=copyright]')).filter(x => (x.textContent||'').trim().indexOf('声明原创') >= 0 && (x.textContent||'').trim().length <= 12 && x.className && typeof x.className === 'string' && x.className.indexOf('declare-original-checkbox') < 0); if (!els.length) return 'no-switch'; const el = els[els.length-1]; el.scrollIntoView({block:'center'}); ['pointerdown','mousedown','mouseup','click'].forEach(ev => el.dispatchEvent(new MouseEvent(ev,{bubbles:true,cancelable:true,view:window}))); return 'clicked';")
     if r != 'clicked':
         return r
     time.sleep(1.5)
-    # 2 真实坐标勾选协议复选框（弹窗居中，checkbox 在弹窗左侧文字行首）
-    _safe_click_xy(134, 540)
+    # 2 弹窗内勾选协议：定位协议文字行/checkbox（真实坐标点击）
+    rc = _cal_coords("(() => { const dl = doc.querySelector('.intercept-original-dialog, [class*=original][class*=dialog], [class*=dialog][class*=original]'); if (!dl) return null; const cb = dl.querySelector('input[type=checkbox]'); if (cb) return cb; const t = Array.from(dl.querySelectorAll('label,div,span')).find(x => (x.textContent||'').indexOf('同意') >= 0 || (x.textContent||'').indexOf('协议') >= 0); return t || null; })()")
+    if isinstance(rc, dict):
+        _safe_click_xy(rc['x'], rc['y'])
+    else:
+        print('original-checkbox:', rc)
     time.sleep(1)
-    # 3 真实坐标点击「声明原创」确认按钮
-    _safe_click_xy(863, 648)
+    # 3 弹窗确认按钮（文本「声明原创」/「确认」，真实坐标点击）
+    rb = _cal_coords("(() => { const dl = doc.querySelector('.intercept-original-dialog, [class*=original][class*=dialog], [class*=dialog][class*=original]'); if (!dl) return null; return Array.from(dl.querySelectorAll('button')).find(x => (x.textContent||'').trim() === '声明原创' || (x.textContent||'').trim() === '确认'); })()")
+    if isinstance(rb, dict):
+        _safe_click_xy(rb['x'], rb['y'])
+    else:
+        print('original-confirm:', rb)
     time.sleep(1.5)
     # 4 验证弹窗是否关闭
     rv = _js("const dls = Array.from(doc.querySelectorAll('[class*=dialog]')).filter(x => x.offsetParent && x.getBoundingClientRect().height > 0 && (x.innerText||'').indexOf('原创') >= 0); return dls.length ? 'still-open' : 'closed';")
@@ -382,8 +421,15 @@ def publish_one(item, dry=False):
     date_str = item['date']
     time_str = item['time']
     rel = item['file']
-    wk = item.get('week', 'W44' if rel.startswith(('2026-W44', 'W44_')) else 'W43')
-    vid_dir = VIDEO_DIR + ("/2026-W43_汇总/3_视频/直接发布版" if wk == 'W43' else "/2026-W44_汇总/3_视频/直接发布版")
+    if rel.startswith(('W45_', '2026-W45', '2026-11-')):
+        wk = 'W45'
+    elif rel.startswith(('W44_', '2026-W44')):
+        wk = 'W44'
+    else:
+        wk = 'W43'
+    vid_dir = (VIDEO_DIR + "/2026-W45_汇总/3_视频/直接发布版" if wk == 'W45'
+               else VIDEO_DIR + "/2026-W43_汇总/3_视频/直接发布版" if wk == 'W43'
+               else VIDEO_DIR + "/2026-W44_汇总/3_视频/直接发布版")
     path = vid_dir + "/" + rel
     result = {"file": rel, "status": "start"}
     try:
@@ -414,10 +460,8 @@ def publish_one(item, dry=False):
         d = fill_desc(desc)
         print('STEP desc:', d)
         time.sleep(0.5)
-        # 4 合集
-        a = select_album(ALBUM)
-        print('STEP album:', a)
-        time.sleep(0.8)
+        # 4 合集（2026-10-31 铁律：不加合集，跳过 select_album）
+        a = 'skipped-no-album'
         # 5 标注
         m = select_ai_mark()
         print('STEP mark:', m)
