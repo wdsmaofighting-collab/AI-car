@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
-"""新形态样例：单车速览（一台车讲卖点，不做对垒）。探索样例，不接正式排期。临时探针，跑完删除。"""
+"""新形态样例：单车速览（一台车讲卖点，不做对垒）。探索样例，不接正式排期。
+
+信息只取总表实有字段，空值/「-」自动跳过；不上总表没有的配置列（铁律 58/60）。
+"""
 import os
 import sys
 
@@ -8,13 +11,41 @@ sys.path.insert(0, SC)
 import make_vs_modes as m  # noqa: E402
 
 m.load()
-r = m.pick("吉利银河星耀7")
-print("trim:", r.get("trim"), "| price:", r.get("price"), "| 级别:", r.get("级别"), "| 能源:", r.get("能源类型"))
-print("power:", m.power_str(r), "| hp:", m.hp(r))
-print("energy:", m.energy_cmp(r))
-print("dims:", m.dims_str(r), "| 轴距:", r.get("轴距(mm)"))
-print("screen:", m.screen(r))
+CAR = "吉利银河星耀7"
+r = m.pick(CAR)
 
+
+def g(k):
+    return m._cell(r, k)
+
+
+# ---- 取值（空值不入卡）----
+power = m.power_str(r)
+sys_pwr = ("%skW · %sN·m" % (g("最大功率(kW)"), g("最大扭矩(N·m)"))) if g("最大功率(kW)") else ""
+accel = (g("官方0-100km/h加速(s)") + "s") if g("官方0-100km/h加速(s)") else ""
+gear = g("变速箱")
+ev = m.ev_range(r)
+loss = g("最低荷电状态油耗(L/100km)WLTC") or g("最低荷电状态油耗(L/100km)CLTC") or g("最低荷电状态油耗(L/100km)NEDC")
+loss = (loss + "L/100km") if loss else ""
+kwh = (g("百公里耗电量(kWh/100km)") + "kWh/100km") if g("百公里耗电量(kWh/100km)") else ""
+bat = " ".join(x for x in (g("电池类型"), g("电池能量(kWh)") + "kWh" if g("电池能量(kWh)") else "") if x)
+dims = m.dims_str(r)
+wb = (g("轴距(mm)") + "mm") if g("轴距(mm)") else ""
+susp = m.susp_str(r)
+drv = m.drive_str(r)
+scr = m.screen(r)
+seat = m.seat_mat(r)
+spk = g("扬声器数量")
+body = g("车身结构")
+
+groups = [
+    ("动力", [("动力总成", power), ("系统综合", sys_pwr), ("零百加速", accel), ("变速箱", gear)]),
+    ("能耗", [("纯电续航", ev), ("亏电油耗", loss), ("百公里耗电", kwh), ("电池", bat)]),
+    ("空间底盘", [("车身尺寸", dims), ("轴距", wb), ("悬架", susp), ("驱动", drv)]),
+    ("座舱", [("中控屏", scr), ("座椅材质", seat), ("音响", spk), ("车身结构", body)]),
+]
+
+# ---- 画布 ----
 W, H = 1080, 1920
 BG = (244, 242, 237)
 INK = (15, 23, 32)
@@ -27,32 +58,38 @@ d = m.ImageDraw.Draw(im)
 
 ENERGY_SHORT = {"插电式混合动力": "插混", "纯电动": "纯电", "油电混动": "混动"}
 es = ENERGY_SHORT.get(r.get("能源类型", ""), r.get("能源类型", ""))
-# 标题 + 副标
-m.ctext(d, W / 2, 110, "吉利银河星耀7", m.fit(d, "吉利银河星耀7", 900, 50), INK)
-m.ctext(d, W / 2, 180, "%s · %s · %s" % (r.get("级别", ""), es, r.get("price", "")),
+m.ctext(d, W / 2, 96, CAR, m.fit(d, CAR, 900, 50), INK)
+m.ctext(d, W / 2, 164, "%s · %s · %s" % (r.get("级别", ""), es, r.get("price", "")),
         m.fit(d, "中型车 · 插混 · 10.88万", 860, 24, bold=False), SUB)
 
 # 单车图
 imgp = os.path.join(m.IMGS, "吉利银河星耀7_2026款_45.png")
 if os.path.exists(imgp):
     car = m.Image.open(imgp).convert("RGBA")
-    car.thumbnail((560, 340), m.Image.LANCZOS)
-    im.paste(car, (int(W / 2 - car.width / 2), 250 + (340 - car.height) // 2), car)
+    car.thumbnail((520, 300), m.Image.LANCZOS)
+    im.paste(car, (int(W / 2 - car.width / 2), 210 + (300 - car.height) // 2), car)
 
-# 三张卖点卡
-cards = [
-    ("动力系统", m.power_str(r)),
-    ("能耗口径", m.energy_cmp(r)),
-    ("车身空间", "%s · 轴距%smm" % (m.dims_str(r), r.get("轴距(mm)", ""))),
-]
-y = 640
-CH = 160
-for label, val in cards:
-    d.rounded_rectangle((60, y, 1020, y + CH), radius=26, fill=WHITE)
-    d.rounded_rectangle((60, y, 280, y + CH), radius=26, fill=TEAL)
-    m.ctext(d, 170, y + CH / 2 - 20, label, m.font(30), WHITE)
-    d.text((320, y + CH / 2 - 16), val, font=m.fit(d, val, 620, 28, True), fill=INK)
-    y += CH + 40
+
+def draw_group(y, title, items):
+    items = [(l, v) for l, v in items if v]
+    if not items:
+        return y
+    rows = (len(items) + 1) // 2
+    ch = 24 + 46 + rows * 58 + 20
+    d.rounded_rectangle((60, y, 1020, y + ch), radius=26, fill=WHITE)
+    d.rounded_rectangle((60, y, 260, y + 46), radius=26, fill=TEAL)
+    m.ctext(d, 160, y + 10, title, m.font(26), WHITE)
+    for i, (l, v) in enumerate(items):
+        cx = 110 if i % 2 == 0 else 560
+        cy = y + 70 + (i // 2) * 58
+        d.text((cx, cy), l, font=m.font(20, False), fill=SUB)
+        d.text((cx, cy + 26), v, font=m.fit(d, v, 420, 25, True), fill=INK)
+    return y + ch + 26
+
+
+y = 540
+for title, items in groups:
+    y = draw_group(y, title, items)
 
 # 结论 + CTA
 m.ctext(d, W / 2, 1480, "这台车适不适合你，看完卖点自己判断", m.font(28, False), SUB)
@@ -71,3 +108,5 @@ os.makedirs(OUT, exist_ok=True)
 out = os.path.join(OUT, "单车速览_吉利银河星耀7.png")
 im.save(out)
 print("saved:", out)
+for t, its in groups:
+    print(t, [(l, v) for l, v in its if v])
