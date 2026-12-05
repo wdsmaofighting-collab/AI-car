@@ -13,8 +13,9 @@ class Plugin(FormPlugin):
 
     def pick_week(self, ctx, used):
         week_idx = ctx.get("week_idx", 0)
-        month = ctx.get("month", "202609")
-        label, rows = selector.pick_rank(week_idx, month=month)
+        month = ctx.get("month", "500")
+        sub_idx = ctx.get("sub_idx", 0)
+        label, rows = selector.pick_rank(week_idx, month=month, sub_idx=sub_idx)
         return label, rows
 
     def compose_copy(self, rec, idx):

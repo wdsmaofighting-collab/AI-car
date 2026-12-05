@@ -15,20 +15,18 @@ API = "https://www.dongchedi.com/motor/pc/car/rank_data"
 ENERGY = {"all": None, "fuel": 0, "pure_ev": 1, "phev": 2, "erev": 3}
 LEVEL = {"suv": "10,11,12,13,14", "jc": "0,1,2,3,4,5", "mpv": "20,21,22"}
 
-# 四类维度按周序号轮转，周内不重复（铁律 70）
-DIMENSIONS = ["level", "energy", "price", "brand"]
+# 接口仅支持能源 / 级别两类过滤（价位段、品牌无对应参数，已下线避免标题与数据不符）
+# 一周一维度：周序号决定本周榜单维度，周内子项轮换，不跳维度（铁律 70）
+DIMENSIONS = ["level", "energy"]
 
-DIM_CN = {"level": "级别", "energy": "能源", "price": "价位段", "brand": "品牌"}
+DIM_CN = {"level": "级别", "energy": "能源"}
 ITEM_CN = {
     "suv": "SUV", "jc": "轿车", "mpv": "MPV",
     "pure_ev": "纯电", "phev": "插混", "erev": "增程", "fuel": "燃油",
 }
 
 # 各维度下的子项轮换
-_LEVEL_ITEMS = ["suv", "jc", "mpv"]
-_ENERGY_ITEMS = ["pure_ev", "phev", "erev", "fuel"]
-_PRICE_BANDS = ["10-15万", "15-20万", "20-30万"]
-_BRANDS = ["比亚迪", "吉利", "大众"]
+_ITEMS = {"level": ["suv", "jc", "mpv"], "energy": ["pure_ev", "phev", "erev", "fuel"]}
 
 
 def fetch(month, count, energy="all", level=""):
@@ -65,24 +63,23 @@ def extract(data):
 
 
 def dimension_for(week_idx):
-    """按周序号返回本周榜单维度。"""
+    """一周一维度：按周序号返回本周榜单维度。"""
     return DIMENSIONS[week_idx % len(DIMENSIONS)]
 
 
-def _item_for(dim, sub_idx):
-    if dim == "level":
-        return _LEVEL_ITEMS[sub_idx % len(_LEVEL_ITEMS)]
-    if dim == "energy":
-        return _ENERGY_ITEMS[sub_idx % len(_ENERGY_ITEMS)]
-    if dim == "price":
-        return _PRICE_BANDS[sub_idx % len(_PRICE_BANDS)]
-    return _BRANDS[sub_idx % len(_BRANDS)]
+def item_for(dim, sub_idx):
+    """当前维度下按子项序号轮换。"""
+    items = _ITEMS[dim]
+    return items[sub_idx % len(items)]
 
 
-def pick_rank(week_idx, month="202609", count=10):
-    """按周维度拉一条榜单，返回 (维度标签, 榜单行 list)。"""
+def pick_rank(week_idx, month="500", sub_idx=0, count=10):
+    """按周维度 + 子项拉一条榜单，返回 (维度标签, 榜单行 list)。
+
+    month: 202609 单月 / 500 近半年 / 1000 近一年；默认近半年，免单月时效与空榜。
+    """
     dim = dimension_for(week_idx)
-    item = _item_for(dim, week_idx)
+    item = item_for(dim, sub_idx)
     energy = item if dim == "energy" else "all"
     level = item if dim == "level" else ""
     data = fetch(month, count, energy=energy, level=level)

@@ -14,6 +14,17 @@ class Plugin(FormPlugin):
     label = "对比族"
     default_spec = {"duration": 8.0, "fps": 30, "cover_at": 6.0, "modes": ["A", "C", "G", "E"]}
 
+    def pick_week(self, ctx, used):
+        """对比选题：复用编排层传入的成熟台账行/池行（ctx["pairs"]）。
+
+        现役对比选题与文案仍由 gen_next_schedule 老链路生成，插件不重算。
+        """
+        return list(ctx.get("pairs") or [])
+
+    def compose_copy(self, rec, idx):
+        """对比文案沿用选题期已生成的标题/短标题/配音/描述，不覆盖。"""
+        return {}
+
     def render(self, rec, idx):
         mode = (rec.get("对比方式") or "").strip().upper()
         if mode == "D":

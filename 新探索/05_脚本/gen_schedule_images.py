@@ -18,6 +18,7 @@ BASE = C.BASE
 SC = os.path.join(BASE, "05_脚本")
 SCHED = C.SCHED
 OUTDIR = C.IMGDIR
+os.makedirs(OUTDIR, exist_ok=True)
 
 _spec = importlib.util.spec_from_file_location("m", os.path.join(SC, "make_vs_modes.py"))
 m = importlib.util.module_from_spec(_spec)

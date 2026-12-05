@@ -3,12 +3,19 @@
 
 卡面必须标注数据来源与月份（铁律 70）；只渲染总表/接口实有字段，不编数据。
 """
+import hashlib
 import os
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutTimeout
 
 from PIL import Image, ImageDraw, ImageFont
 
+# 车图下载线程池：CDN 单图可能极慢，主线程 6 秒超时即放弃，留空不阻塞整卡
+_IMG_EXEC = ThreadPoolExecutor(max_workers=4)
+_IMG_TIMEOUT = 6
+
 from core import config as C
+from forms.rank import snapshot
 
 W, H = 1080, 1920
 BG = (244, 242, 237)
@@ -32,18 +39,27 @@ def _font(size, bold=True):
         return ImageFont.load_default()
 
 
+def _download(url):
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0", "Referer": "https://www.dongchedi.com/",
+    })
+    with urllib.request.urlopen(req, timeout=_IMG_TIMEOUT) as r:
+        return r.read()
+
+
 def _car_image(url):
-    """下载/缓存榜单车图，返回 PIL 图；失败返回 None。"""
+    """下载/缓存榜单车图，返回 PIL 图；超时/失败返回 None（留空不阻塞整卡）。"""
     if not url:
         return None
-    fn = os.path.join(IMG_CACHE, str(abs(hash(url))) + ".png")
+    fn = os.path.join(IMG_CACHE, hashlib.md5(url.encode("utf-8")).hexdigest()[:12] + ".png")
     if not os.path.exists(fn):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=10) as r:
-                with open(fn, "wb") as f:
-                    f.write(r.read())
-        except Exception:
+            data = _IMG_EXEC.submit(_download, url).result(timeout=_IMG_TIMEOUT)
+            if not data:
+                return None
+            with open(fn, "wb") as f:
+                f.write(data)
+        except (FutTimeout, Exception):
             return None
     try:
         return Image.open(fn).convert("RGBA")
@@ -57,9 +73,10 @@ def _fmt_count(n):
 
 def render_card(rec, idx=0):
     """出一张榜单卡，返回成图绝对路径。"""
-    rows = rec.get("rows") or []
-    title = rec.get("标题") or "销量榜"
-    source = "数据来源：懂车帝 · %s" % (rec.get("数据月份") or "")
+    rows = snapshot.resolve_rows(rec)
+    label = rec.get("维度标签") or ""
+    title = rec.get("标题") or ("%s销量榜" % label if label else "销量榜")
+    source = "数据来源：%s · %s" % (rec.get("数据来源") or "懂车帝", rec.get("数据月份") or "")
 
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)

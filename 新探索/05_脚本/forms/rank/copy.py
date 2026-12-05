@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """销量榜文案：榜题 / 口播（只点冠亚军）/ 话题标签（铁律 70）。"""
+from forms.rank import snapshot
 
 
 def _cn(n):
@@ -16,8 +17,8 @@ def compose_copy(rec, idx):
 
     rec 需含：维度标签 label、榜单行 rows（前两名用于口播）。
     """
-    rows = rec.get("rows") or []
-    label = rec.get("维度标签") or "销量榜"
+    rows = snapshot.resolve_rows(rec)
+    label = rec.get("维度标签") or (rec.get("标题") or "销量榜").replace("销量榜", "").strip() or "销量榜"
     head = "%s销量榜" % label
 
     if len(rows) >= 2:
