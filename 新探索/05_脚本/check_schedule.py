@@ -10,7 +10,7 @@
   1 标题 ≤20 字、无标点
   2 短标题 6~16 字符、无标点
   3 配音稿 ≤30 字、无小数价格
-  4 描述 8~10 个话题
+  4 描述 2~3 个精准话题
   5 时点必须在 07:00 / 11:00 / 19:00
   6 成片/封面文件存在、命名匹配 日期_HHMM_方式_主题_8s
 退出码：0 全部通过；1 有问题（问题逐条打印）
@@ -78,8 +78,8 @@ def check_week(tag):
                 probs.append("%s 配音稿含小数价格" % key)
         if desc:
             n = len([t for t in desc.split("#")[1:] if t.strip()])
-            if not (8 <= n <= 10):
-                probs.append("%s 描述话题 %d 个，要求 8~10" % (key, n))
+            if not (2 <= n <= 3):
+                probs.append("%s 描述话题 %d 个，要求 2~3" % (key, n))
 
         vname = (r.get("视频文件名") or "").strip()
         if vname:

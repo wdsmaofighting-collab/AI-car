@@ -35,6 +35,25 @@ THEMES = {
                    chip="#E7EDF4", chiptx="#3F5568", gold="#2F6F8F", win="#C0392B",
                    bar="#D9E2EC", card="#FFFFFF", boxcard="#FFFFFF", halo=None),
 }
+# 深色科技风五套配色（两车 A/C/G 按序号轮换；三车 E 暂不启用深色）
+DEEP_THEMES = [
+    dict(top=(13, 42, 85), mid=(8, 26, 54), bot=(5, 18, 38), beam=(46, 102, 168),
+         gold=(245, 197, 66), panel=(18, 44, 82, 178), win=(62, 213, 152),
+         label=(191, 208, 230), sub=(150, 175, 205)),
+    dict(top=(30, 22, 56), mid=(17, 12, 33), bot=(11, 8, 25), beam=(104, 78, 150),
+         gold=(201, 167, 240), panel=(42, 32, 72, 178), win=(110, 231, 216),
+         label=(210, 196, 235), sub=(168, 152, 200)),
+    dict(top=(14, 46, 42), mid=(9, 30, 27), bot=(6, 23, 20), beam=(52, 116, 104),
+         gold=(232, 201, 122), panel=(21, 58, 52, 178), win=(123, 224, 163),
+         label=(196, 224, 210), sub=(150, 190, 176)),
+    dict(top=(51, 20, 24), mid=(30, 12, 14), bot=(22, 7, 9), beam=(150, 66, 66),
+         gold=(242, 166, 90), panel=(62, 30, 34, 178), win=(255, 122, 107),
+         label=(235, 196, 190), sub=(200, 150, 148)),
+    dict(top=(26, 21, 16), mid=(16, 13, 10), bot=(10, 8, 5), beam=(120, 96, 56),
+         gold=(240, 200, 96), panel=(42, 33, 21, 178), win=(255, 226, 150),
+         label=(228, 214, 180), sub=(190, 172, 138)),
+]
+
 THEME = "dark"
 
 BG = (255, 255, 255)
@@ -532,6 +551,97 @@ def draw_pair_v2(im, d, a, b, items, wa, wb, tie, title, sub):
     verdict(d, 1480, a["name"], b["name"], wa, wb, tie)
     return 1524
 
+
+
+def make_deep_bg(t):
+    """深色科技风背景：三段纵向渐变 + 斜向光束 + 顶部光晕。"""
+    im = Image.new("RGB", (W, H), t["bot"])
+    d = ImageDraw.Draw(im)
+    for y in range(H):
+        k = y / H
+        if k < 0.5:
+            p = k / 0.5
+            c = tuple(int(t["top"][i] + (t["mid"][i] - t["top"][i]) * p) for i in range(3))
+        else:
+            p = (k - 0.5) / 0.5
+            c = tuple(int(t["mid"][i] + (t["bot"][i] - t["mid"][i]) * p) for i in range(3))
+        d.line([(0, y), (W, y)], fill=c)
+    beam = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    bd = ImageDraw.Draw(beam)
+    for x0 in (-200, 180, 520, 860):
+        bd.polygon([(x0, 0), (x0 + 130, 0), (x0 - 260, H), (x0 - 390, H)],
+                   fill=t["beam"] + (26,))
+    im = Image.alpha_composite(im.convert("RGBA"), beam).convert("RGB")
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse((W / 2 - 420, -260, W / 2 + 420, 360),
+                                 fill=t["beam"] + (40,))
+    glow = glow.filter(ImageFilter.GaussianBlur(60))
+    return Image.alpha_composite(im.convert("RGBA"), glow).convert("RGB")
+
+
+def draw_pair_deep(im, d, a, b, items, wa, wb, tie, title, sub, theme):
+    """深色科技风双栏对比卡绘制层（与 draw_pair_v2 平级，只换画面排版）。
+
+    数据取数、缺值过滤、胜负重算由调用方完成；本函数只负责深色版式上色。
+    theme: DEEP_THEMES 中的一套配色。
+    """
+    INK = (255, 255, 255)
+    # 标题 + 副标题
+    ctext(d, W / 2, 108, title, fit(d, title, 950, 48), INK)
+    if sub:
+        ctext(d, W / 2, 182, sub, fit(d, sub, 900, 24, bold=False), theme["sub"])
+
+    # 车名 + 下划线
+    ctext(d, 270, 250, a["name"], fit(d, a["name"], 420, 36), theme["gold"])
+    ctext(d, 810, 250, b["name"], fit(d, b["name"], 420, 36), theme["gold"])
+    d.line([(96, 312), (444, 312)], fill=theme["beam"] + (255,), width=4)
+    d.line([(636, 312), (984, 312)], fill=theme["beam"] + (255,), width=4)
+
+    # 中部描边 VS
+    vs = font(52)
+    bb = d.textbbox((0, 0), "VS", font=vs)
+    vw, vh = bb[2] - bb[0], bb[3] - bb[1]
+    d.text((W / 2 - vw / 2 - bb[0], 268 - vh / 2 - bb[1]), "VS", font=vs,
+           fill=INK, stroke_width=2, stroke_fill=theme["beam"])
+
+    # 悬浮车图
+    for item, cx in ((a, 270), (b, 810)):
+        p = os.path.join(IMGS, item.get("file") or "")
+        if os.path.exists(p):
+            car = Image.open(p).convert("RGBA")
+            car.thumbnail((430, 250), Image.LANCZOS)
+            im.paste(car, (int(cx - car.width / 2), 360 + (250 - car.height) // 2), car)
+        ctext(d, cx, 330, item["cfg"], fit(d, item["cfg"], 430, 20, bold=False), theme["sub"])
+        ctext(d, cx, 628, item["price"], font(26), theme["gold"])
+
+    # 半透明参数面板
+    panel_top, panel_bot = 700, 1490
+    d.rounded_rectangle((24, panel_top, 516, panel_bot), radius=26, fill=theme["panel"])
+    d.rounded_rectangle((564, panel_top, 1056, panel_bot), radius=26, fill=theme["panel"])
+
+    n = len(items)
+    rh = int((panel_bot - panel_top - 40) / max(n, 1))
+    y = panel_top + 20
+    for label, va, vb, win in items:
+        vy = y + (rh - 40) / 2
+        rtext(d, 428, vy, va, fit(d, va, 300, 27, True), theme["win"] if win < 0 else INK)
+        d.text((652, vy - 2), vb, font=fit(d, vb, 300, 27, True),
+               fill=theme["win"] if win > 0 else INK)
+        lf = fit(d, label, 170, 21, True)
+        lb = d.textbbox((0, 0), label, font=lf)
+        lw = lb[2] - lb[0]
+        d.rounded_rectangle((W / 2 - lw / 2 - 16, vy - 2, W / 2 + lw / 2 + 16, vy + 44),
+                            radius=22, fill=(10, 30, 58, 220), outline=theme["beam"], width=1)
+        d.text((W / 2 - lw / 2 - lb[0], vy + (44 - (lb[3] - lb[1])) / 2 - lb[1]),
+               label, font=lf, fill=theme["label"])
+        y += rh
+        if y < panel_bot:
+            d.line([(120, y - 14), (960, y - 14)], fill=theme["beam"], width=1)
+
+    ctext(d, W / 2, 1530, "%s胜 %d · %s胜 %d · 持平 %d" % (
+        a["name"], wa, b["name"], wb, tie), font(26), INK)
+    ctext(d, W / 2, 1600, "评论区说说你选哪台", font(26, False), theme["sub"])
+    return 1524
 
 
 def boot_note(d, y):

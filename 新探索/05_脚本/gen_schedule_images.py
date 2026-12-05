@@ -264,8 +264,15 @@ def draw_pair(rec, mode, idx):
     wb = sum(1 for it in items if it[3] > 0)
     tie = sum(1 for it in items if it[3] == 0)
 
-    im, d = m.new_canvas()
-    y2 = m.draw_pair_v2(im, d, a, b, items, wa, wb, tie, title, sub)
+    deep = mode in ("A", "C", "G") and (idx % 3 == 2)
+    if deep:
+        theme = m.DEEP_THEMES[idx % len(m.DEEP_THEMES)]
+        im = m.make_deep_bg(theme)
+        d = m.ImageDraw.Draw(im)
+        y2 = m.draw_pair_deep(im, d, a, b, items, wa, wb, tie, title, sub, theme)
+    else:
+        im, d = m.new_canvas()
+        y2 = m.draw_pair_v2(im, d, a, b, items, wa, wb, tie, title, sub)
     has_boot = any(it[0] == "后备厢" for it in items)
     if mode == "G":
         lib_hint = "纯电按 15kWh/100km×0.6 元；插混与油车按表内 WLTC 亏电油耗×7.5 元/升；年行驶 2 万公里"
@@ -275,7 +282,8 @@ def draw_pair(rec, mode, idx):
             m.boot_note(d, y2)
     elif has_boot:
         m.boot_note(d, y2)
-    m.ctext(d, m.W / 2, 1586, "评论区说说你的选择", m.font(26, False), m.SUB)
+    if not deep:
+        m.ctext(d, m.W / 2, 1586, "评论区说说你的选择", m.font(26, False), m.SUB)
 
     name = "%s_%s_%s_%svs%s.png" % (rec["日期"][5:], rec["时点"].replace(":", ""),
                                     mode, rec["车A"], rec["车B"])

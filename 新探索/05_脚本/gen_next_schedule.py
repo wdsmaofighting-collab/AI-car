@@ -35,7 +35,7 @@ HIGH_BGM = "无人扶我青云志"
 # ---- 文案套池（同质化整改：句式按周内序号轮换，不再每条同一模板）----
 # 占位符：seg 价位段 / lv1 单级别 / an bn cn 去点车名 / gap 同价或差X千X万 / ba bb bc 品牌
 COPY_A = [
-    {"title": "{seg} 一台{an}一台{bn}", "short": "{seg}级{lv1}怎么选",
+    {"title": "{seg}级{lv1}怎么选", "short": "{seg}级{lv1}怎么选",
      "voice": "{an}和{bn} {gap} 你选哪个",
      "desc": "{an} 和 {bn} 摆一起，{seg}，{gap}。这个价位最能打的就它俩，你选谁？"},
     {"title": "{seg} {an}对比{bn}", "short": "{seg}两台怎么挑",
@@ -48,11 +48,23 @@ COPY_A = [
      "voice": "{an}和{bn} 摆一起 {gap} 你站谁",
      "desc": "{an} 和 {bn} 同档 {gap}，{seg} 价位。空间动力能耗逐项摆开，你更看好哪台？"},
     {"title": "{seg}级{lv1}两台怎么选", "short": "{seg} {lv1}挑哪台",
-     "voice": "{an}和{bn} {gap} 差别在哪",
-     "desc": "{seg} 预算，{an} 和 {bn} 同档 {gap}。空间动力能耗逐项摆开，你更看好哪台？"},
-    {"title": "{seg} {lv1}二选一", "short": "{seg}级{lv1}怎么选",
-     "voice": "预算{seg} {an}和{bn} 谁更值",
-     "desc": "{an} {bn} 这两台 {lv1}，{seg} 价位 {gap}。核心参数放一起比，选哪台心里有数。"},
+     "voice": "{an}和{bn} {gap} 谁更值得买",
+     "desc": "{seg} 预算，{an} 和 {bn} 同档 {gap}。核心参数放一起比，选哪台心里有数。"},
+    {"title": "{seg} {lv1}二选一", "short": "{an}对{bn}怎么选",
+     "voice": "{an} {bn} 同档 {gap} 看完对比再说",
+     "desc": "{an} {bn} 这两台 {lv1}，{seg} 价位 {gap}。值不值，看参数表就明白。"},
+    {"title": "预算{seg} {lv1}选谁", "short": "{seg}买谁更合适",
+     "voice": "{an} {bn} 这两台{lv1} 参数放一起看",
+     "desc": "把 {an} 和 {bn} 放在 {seg} 价位比，{gap}。优缺点都列在图上，自己判断。"},
+    {"title": "{an}和{bn} {gap}谁更值", "short": "{an}和{bn}谁值",
+     "voice": "同样{seg} {an}和{bn} 你认哪台",
+     "desc": "同样花 {seg}，{an} 和 {bn} 怎么选？{gap}，重点看你更在意哪项。"},
+    {"title": "{seg}左右 {lv1}怎么挑", "short": "{lv1}选车参考",
+     "voice": "{an}对上{bn} {gap} 三项摆开比",
+     "desc": "{an} 对上 {bn}，{seg}，{gap}。空间、动力、能耗逐项对比，不吹不黑。"},
+    {"title": "{lv1} {an}对上{bn}", "short": "{seg}两车对比",
+     "voice": "{seg}预算 {an}和{bn} 选哪台不后悔",
+     "desc": "{seg} 买 {lv1}，{an} 和 {bn} 二选一。{gap}，这条对比给你做参考。"},
 ]
 COPY_E = [
     {"title": "{seg} 三台{lv1}怎么选", "short": "{seg}三台{lv1}怎么选",
@@ -61,9 +73,18 @@ COPY_E = [
     {"title": "{seg}三台{lv1}谁更值", "short": "{seg}三台{lv1}挑哪台",
      "voice": "{seg} 这三台{lv1} 谁更值得买",
      "desc": "{seg} 预算三台 {lv1}：{an}、{bn}、{cn}，参数逐项摆开，谁更值一眼看清。"},
-    {"title": "{seg} {an}{bn}{cn}同台比", "short": "三台{lv1}谁更值",
+    {"title": "{an}{bn}{cn}同台比", "short": "三台{lv1}谁更值",
      "voice": "{seg}预算 三台{lv1} 挑哪台不后悔",
      "desc": "{an} {bn} {cn} 三台 {lv1} 同台，{seg} 价位。把核心参数放一起比，选哪台心里有数。"},
+    {"title": "{seg} 三台{lv1}怎么挑", "short": "{seg}三台谁更值得买",
+     "voice": "{an} {bn} {cn} 同台 {seg} 你认哪台",
+     "desc": "{an}、{bn}、{cn} 三台 {lv1}，{seg} 价位。逐项参数拉平，哪台更对你需求？"},
+    {"title": "{seg}级{lv1}三车对比", "short": "三台{lv1}怎么挑",
+     "voice": "三台{lv1} {seg} 差别在哪",
+     "desc": "同样 {seg}，{an} {bn} {cn} 三台放一起比，核心参数都在图上。"},
+    {"title": "{seg}买哪台{lv1}", "short": "{seg}三车谁更值",
+     "voice": "{seg} 这三台 谁的性价比更高",
+     "desc": "{an} {bn} {cn} 都是 {seg} 级 {lv1}，三车对比看完，再决定提哪台。"},
 ]
 COPY_G = [
     {"title": "{seg} {an}对{bn}", "short": "{seg}级{lv1}怎么选",
@@ -81,12 +102,7 @@ COPY_C = [
      "voice": "越级对比 {an}对{bn} 怎么挑",
      "desc": "{an} 越级对上 {bn}，{seg} {gap}，级别差一档。跨级买车到底值不值，看完对比再说。"},
 ]
-# 描述尾部大词轮换（A/E 用，避免每条结尾三个大词完全相同）
-TAG_GROUPS = [
-    ["车型对比", "买车怎么选", "汽车知识"],
-    ["选车攻略", "购车建议", "家用车"],
-    ["买车参考", "汽车对比", "用车知识"],
-]
+# 话题标签已按同质化整改精简为 2~3 个精准标签（车型/级别/高端），不再堆砌泛大词。
 
 # 默认下周 7 天（2026-11-16 ~ 11-22）；要排别的周用 --start 指定周一
 DATES = ["2026-11-%02d" % d for d in range(16, 23)]
@@ -447,16 +463,16 @@ def compose_copy(mode, idx, ctx):
     if len(voice) > 30:
         voice = "{an}和{bn} 你选哪个".format(**ctx) if mode != "E" else "三台{lv1} 你选哪台".format(**ctx)
 
-    g = TAG_GROUPS[idx % len(TAG_GROUPS)]
-    ba, bb, bc = clean_tag(ctx["ba"]), clean_tag(ctx["bb"]), clean_tag(ctx.get("bc", ""))
+    an, bn, cn = ctx["an"], ctx["bn"], ctx.get("cn", "")
     if mode == "E":
-        tags = [ba, bb, bc, ctx["a"], ctx["b"], ctx["c"], lv1, ctx["seg"]] + g[:2]
+        tags = [an, bn, cn]
     elif mode == "G":
-        tags = [ba, bb, ctx["a"], ctx["b"], lv1, ctx["seg"], "高端车", "豪车"]
+        tags = [an, bn, "高端车"]
     elif mode == "C":
-        tags = [ba, bb, ctx["a"], ctx["b"], lv1, ctx["seg"], "差一级", "买车怎么选", "汽车知识"]
+        tags = [an, bn, lv1]
     else:
-        tags = [ba, bb, ctx["a"], ctx["b"], lv1, ctx["seg"]] + g
+        tags = [an, bn, lv1]
+    tags = [clean_tag(t) for t in tags]
     tags = [t for t in tags if t]
     desc = f("desc") + "\n\n" + " ".join("#" + t for t in tags)
     return {"标题": title, "短标题": short, "配音": voice, "描述": desc}
@@ -730,8 +746,8 @@ def validate(rows):
         if re.search(r"\d+\.\d+\s*万", r["配音"]):
             probs.append("%s 配音含小数价格: %s" % (k, r["配音"]))
         n = len([t for t in r["描述"].split("#")[1:] if t.strip()])
-        if not (8 <= n <= 10):
-            probs.append("%s 描述话题%d个(要求8~10)" % (k, n))
+        if not (2 <= n <= 3):
+            probs.append("%s 描述话题%d个(要求2~3)" % (k, n))
     return probs
 
 
