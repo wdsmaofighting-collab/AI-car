@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
-"""对图能力：出一张对比图。
+"""对图能力：出一张形态图。
 
     from api import render, render_by_key
     path = render(rec)                       # 用台账行
     path = render_by_key("2026-11-15_0700")  # 用 key
+
+形态分发：台账行 `形态` 字段决定走哪个插件；缺省按 compare（旧行为不变，铁律 68）。
 """
 import csv
 import os
@@ -14,9 +16,7 @@ if _PARENT not in sys.path:
     sys.path.insert(0, _PARENT)
 
 import week_config as C  # noqa: E402
-import gen_schedule_images as G  # noqa: E402
-
-_DRAW = {"A": G.draw_pair, "C": G.draw_pair, "G": G.draw_pair, "D": None, "E": None}
+import forms  # noqa: E402
 
 
 def _settle(path, out_name):
@@ -37,26 +37,21 @@ def _index_of(rec):
     return 0
 
 
-def render(rec, mode=None, out_name=None, idx=None):
-    """出一条对比图，返回绝对路径。
+def _form_of(rec):
+    return forms.get_form((rec.get("形态") or "compare").strip().lower())
 
-    rec      : 台账行 dict，至少含 日期/时点/对比方式/车A/车B
-    mode     : "A"/"C"/"D"/"E"/"G"，默认取 rec["对比方式"]
-    out_name : 指定落盘文件名（如台账「成图」列），默认按脚本规则命名
-    idx      : 变体序号（主题/色条/指标集轮换用）；不给则按台账行序号定位
+
+def render(rec, mode=None, out_name=None, idx=None):
+    """出一条形态图，返回绝对路径。
+
+    rec      : 台账行 dict
+    mode     : 旧口径对比方式（A/C/D/E/G），由 compare 插件内部使用
+    out_name : 指定落盘文件名（台账「成图」列），默认按脚本规则命名
+    idx      : 变体序号；不给则按台账行序号定位
     """
-    mode = (mode or rec.get("对比方式") or "").strip().upper()
     if idx is None:
         idx = _index_of(rec)
-    if mode == "D":
-        res = G.draw_D(rec)
-    elif mode == "E":
-        res = G.draw_E(rec, idx)
-    elif mode in ("A", "C", "G"):
-        res = G.draw_pair(rec, mode, idx)
-    else:
-        raise ValueError("未知对比方式：%r" % mode)
-    path = res[0] if isinstance(res, (tuple, list)) else res
+    path = _form_of(rec).render(rec, idx)
     return _settle(path, out_name or rec.get("成图"))
 
 

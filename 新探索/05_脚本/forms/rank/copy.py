@@ -1,0 +1,38 @@
+# -*- coding: utf-8 -*-
+"""销量榜文案：榜题 / 口播（只点冠亚军）/ 话题标签（铁律 70）。"""
+
+
+def _cn(n):
+    """销量口语化：12345 → 1万2千3。"""
+    n = int(n or 0)
+    if n >= 10000:
+        w, k = n // 10000, (n % 10000) // 1000
+        return "%d万%d千" % (w, k) if k else "%d万" % w
+    return str(n)
+
+
+def compose_copy(rec, idx):
+    """返回 标题 / 短标题 / 配音 / 描述。
+
+    rec 需含：维度标签 label、榜单行 rows（前两名用于口播）。
+    """
+    rows = rec.get("rows") or []
+    label = rec.get("维度标签") or "销量榜"
+    head = "%s销量榜" % label
+
+    if len(rows) >= 2:
+        a, b = rows[0]["series_name"], rows[1]["series_name"]
+        voice = "%s榜，%s卖了%s台第一，%s第二。" % (label, a, _cn(rows[0]["count"]), b)
+    elif rows:
+        a = rows[0]["series_name"]
+        voice = "%s榜，%s卖了%s台第一。" % (label, a, _cn(rows[0]["count"]))
+    else:
+        voice = "%s榜，本期上榜车型见画面。" % label
+
+    title = head
+    short = label[:16]
+    tags = [label, rows[0]["series_name"]] if rows else [label]
+    tags = [t for t in tags if t]
+    desc = "%s，数据来源懂车帝，%s。" % (head, rec.get("数据月份") or "")
+    desc = desc + "\n\n" + " ".join("#" + t for t in tags)
+    return {"标题": title, "短标题": short, "配音": voice, "描述": desc}
