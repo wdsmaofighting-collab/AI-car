@@ -256,8 +256,13 @@ def check_one(rec, outdir, prof, do_frame=True):
     if not (DESC_MIN <= ntag <= DESC_MAX):
         fails.append("描述话题 %d 个，要求 %d~%d" % (ntag, DESC_MIN, DESC_MAX))
     # 10 禁用题材（命中就不再做能耗检查：题材本身已否，再报两条缺车系只是噪音）
+    # 铁律 56 边界：rank 榜单形态标题/短标题/文件名里的「销量榜」属放行词，其余禁用词仍全拦
+    form = (rec.get("形态") or "compare").strip().lower()
+    banned_allow = {"销量榜"} if form == "rank" else set()
     banned_hit = False
     for word in BANNED:
+        if word in banned_allow:
+            continue
         if word.lower() in (title + short + vname).lower():
             fails.append("题材禁用词：%s（铁律 56）" % word)
             banned_hit = True
