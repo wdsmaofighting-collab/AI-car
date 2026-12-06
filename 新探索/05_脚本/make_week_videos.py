@@ -10,6 +10,7 @@ BGM：用户自备目录，每条随机一首，从 0s 取开头高潮段
 import os
 import csv
 import sys
+import json
 import random
 import itertools
 import subprocess
@@ -55,6 +56,12 @@ TAILS = [
     "评论区说说你选哪台。",
     "你选哪个，评论区见。",
     "换成你，你买哪台？",
+    "看重哪项配置，留言聊聊。",
+    "这个价位你更站谁？",
+    "家用通勤，你会挑哪台？",
+    "有不同看法，评论区补充。",
+    "预算卡在这，你怎么取舍？",
+    "看完参数，心里有答案了吗？",
 ]
 
 
@@ -98,8 +105,20 @@ def tts(text, out, speaker=None):
     return None, None
 
 
+def _rows_meta(path):
+    """读渲染期落盘的参数行带坐标 sidecar（<成图>.rows.json），读不到返回空。"""
+    j = os.path.splitext(path)[0] + ".rows.json"
+    if os.path.exists(j):
+        try:
+            with open(j, encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return {}
+    return {}
+
+
 def gen_frames(path, mode, is_e):
-    """逐帧生成画面。mode: wipe 逐行揭幕 / drop 依次弹入"""
+    """逐帧生成画面。mode: wipe 逐行揭幕 / drop 依次弹入 / rows 参数行逐条弹出"""
     img = Image.open(path).convert("RGB")
     W, H = img.size
     bg = img.getpixel((6, 6))          # 每张图自己的底色
@@ -116,6 +135,31 @@ def gen_frames(path, mode, is_e):
             y = int(H * min(1.0, (n / FPS) / sec))
             if y < H:
                 ImageDraw.Draw(im).rectangle((0, y, W, H), fill=bg)
+            yield im
+        return
+
+    if mode == "rows":
+        meta = _rows_meta(path)
+        rows = meta.get("rows") or []
+        if not rows:
+            # 回退：面板区 700~1490 等分 8 行
+            rows = [[700 + i * (790 // 8), 700 + (i + 1) * (790 // 8)] for i in range(8)]
+        top0, bot1 = rows[0][0], rows[-1][1]
+        delay, slide = int(0.16 * FPS), int(0.35 * FPS)
+        for n in range(NFRAME):
+            im = Image.new("RGB", (W, H), bg)
+            if top0 > 0:
+                im.paste(img.crop((0, 0, W, top0)), (0, 0))
+            if bot1 < H:
+                im.paste(img.crop((0, bot1, W, H)), (0, bot1))
+            for i, (y0, y1) in enumerate(rows):
+                t = n - i * delay
+                if t < 0:
+                    continue
+                ease = 1 - (1 - min(1.0, t / slide)) ** 3
+                off = int(40 * (1 - ease))
+                sp = img.crop((0, y0, W, y1))
+                im.paste(sp, (0, y0 + off))
             yield im
         return
 
@@ -240,8 +284,8 @@ def compose_one(rec, index, bgm, *, force=False, mode=None):
 
     is_e = (rec.get("对比方式") or "").strip().upper() == "E"
     if mode is None:
-        # 按序号确定性交替 wipe/drop，相邻条动效不重复；三车也不再固定 drop（铁律 64）
-        mode = ("drop", "wipe")[index % 2]
+        # 有渲染期落盘的参数行 sidecar → 走 rows 逐行弹出；否则按序号交替 wipe/drop
+        mode = "rows" if _rows_meta(img).get("rows") else ("drop", "wipe")[index % 2]
 
     base = "%s_%s" % (rec["日期"], rec["时点"].replace(":", ""))
     theme = (rec.get("短标题") or rec.get("标题") or "").replace(" ", "")
@@ -255,6 +299,9 @@ def compose_one(rec, index, bgm, *, force=False, mode=None):
 
     tail = TAILS[index % len(TAILS)]
     txt = (rec.get("配音") or "").strip().rstrip("。") + "。" + tail
+    os.makedirs(AUDDIR, exist_ok=True)
+    os.makedirs(OUTDIR, exist_ok=True)
+    os.makedirs(COVDIR, exist_ok=True)
     voice = os.path.join(AUDDIR, base + ".mp3")
     vp, backend = tts(txt, voice, C.speaker_for(index))
     if not vp:
@@ -316,7 +363,8 @@ def main():
             ok += 1
             continue
         is_e = (rec.get("对比方式") or "").strip().upper() == "E"
-        tag = {"wipe": "逐行揭幕", "drop": ("三车弹入" if is_e else "横带落位")}[r["mode"]]
+        tag = {"wipe": "逐行揭幕", "drop": ("三车弹入" if is_e else "横带落位"),
+               "rows": "逐行弹出"}[r["mode"]]
         print("  OK %s %s | %s | 配音 %.2fs(%s) %d字 | %.0fKB | BGM %s" % (
             rec["日期"], rec["时点"], tag, r["voice_dur"], r["backend"], r["chars"],
             r["size"] / 1024, os.path.basename(r["bgm"])))

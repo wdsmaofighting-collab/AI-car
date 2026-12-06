@@ -5,6 +5,7 @@ import os
 import sys
 import csv
 import re
+import json
 import importlib.util
 
 from PIL import Image, ImageDraw, ImageFont
@@ -42,6 +43,25 @@ def apply_variant(idx):
 
 BANDS = [("10万内", 0, 10), ("10至15万", 10, 15), ("15至20万", 15, 20),
          ("20至30万", 20, 30), ("30万以上", 30, 99)]
+
+EN_SHORT = {"纯电动": "纯电", "插电式混合动力": "插混", "油电混动": "混动", "增程式": "增程"}
+
+
+def _es_short(raw):
+    e = (raw.get("能源类型") or "").strip()
+    return EN_SHORT.get(e, "燃油")
+
+
+def _ecat(raw):
+    """能源归四类，跨类的动力/续航行不互比打分。"""
+    e = (raw.get("能源类型") or "")
+    if "纯电" in e and "插" not in e and "增程" not in e:
+        return "BEV"
+    if "插" in e:
+        return "PHEV"
+    if "增程" in e:
+        return "REEV"
+    return "ICE"
 
 # ---- 水印：每张成品图右下角固定「AI评车」，位置压在视频号底部 UI 遮挡线(1640)之上 ----
 WM_FONT = r"C:\Windows\Fonts\msyh.ttc"
@@ -258,16 +278,21 @@ def draw_pair(rec, mode, idx):
     items = [it for it in items
              if str(it[1]).strip() not in ("", "-", "—", "暂无")
              and str(it[2]).strip() not in ("", "-", "—", "暂无")]
+    # 能源敏感行：两车不同类时只并列展示，动力/能耗/续航不跨类打分标红（与三车同口径）
+    same_energy = _ecat(ra) == _ecat(rb)
+    SENS_PAIR = {"动力", "能耗", "续航/油耗", "纯电续航"}
     # 显示出来一模一样的两个值判平，否则观众看不出凭什么分胜负
-    items = [(lb, va, vb, 0 if str(va).strip() == str(vb).strip() else win)
+    items = [(lb, va, vb,
+              0 if (str(va).strip() == str(vb).strip()
+                    or (not same_energy and lb in SENS_PAIR)) else win)
              for lb, va, vb, win in items]
     wa = sum(1 for it in items if it[3] < 0)
     wb = sum(1 for it in items if it[3] > 0)
     tie = sum(1 for it in items if it[3] == 0)
 
-    deep = mode in ("A", "C", "G") and (idx % 3 == 2)
+    deep = mode in ("A", "C", "G")
     if deep:
-        theme = m.DEEP_THEMES[idx % len(m.DEEP_THEMES)]
+        theme = m.DEEP_THEMES[idx % 3]
         im = m.make_deep_bg(theme)
         d = m.ImageDraw.Draw(im)
         y2 = m.draw_pair_deep(im, d, a, b, items, wa, wb, tie, title, sub, theme)
@@ -289,7 +314,19 @@ def draw_pair(rec, mode, idx):
     name = "%s_%s_%s_%svs%s.png" % (rec["日期"][5:], rec["时点"].replace(":", ""),
                                     mode, rec["车A"], rec["车B"])
     path = os.path.join(OUTDIR, name)
-    stamp(im).save(path)
+    wm_color = (220, 230, 235) if deep else (45, 45, 45)
+    stamp(im, color=wm_color).save(path)
+
+    # 落盘参数行带坐标，供视频「逐行弹出」动画对齐（仅深色两车面板）
+    if deep:
+        panel_top, panel_bot = 700, 1490
+        n = max(len(items), 1)
+        rh = int((panel_bot - panel_top - 40) / n)
+        ry = panel_top + 20
+        rows = [[ry + i * rh, ry + (i + 1) * rh] for i in range(len(items))]
+        meta = os.path.splitext(path)[0] + ".rows.json"
+        with open(meta, "w", encoding="utf-8") as f:
+            json.dump({"rows": rows}, f, ensure_ascii=False)
     return path, len(items), wa, wb, tie
 
 
@@ -430,7 +467,10 @@ def draw_E(rec, idx):
     trio = [item_of(c, t) for c, t in zip(cars, trims)]
     e_spec = E_SPEC_ALT if idx % 2 else E_SPEC
 
-    im, d = m.new_canvas()
+    theme = m.DEEP_THEMES[idx % 3]
+    INK = (255, 255, 255)
+    im = m.make_deep_bg(theme)
+    d = ImageDraw.Draw(im)
     ps = [m.num(t["raw"].get("price")) for t in trio if m.num(t["raw"].get("price"))]
     if ps and max(ps) - min(ps) <= 0.5:
         sub_e = "三台同价 %g 万档，摆一起只比参数" % round(min(ps), 2)
@@ -438,26 +478,30 @@ def draw_E(rec, idx):
         sub_e = "%g~%g 万，价位挨着，摆一起比参数" % (round(min(ps), 2), round(max(ps), 2))
     else:
         sub_e = "三台同价位，摆一起只比参数"
-    yh = m.head(d, "", rec["标题"], sub_e)
+    m.ctext(d, m.W / 2, 108, rec["标题"], m.fit(d, rec["标题"], 950, 46), INK)
+    m.ctext(d, m.W / 2, 182, sub_e, m.fit(d, sub_e, 900, 22, bold=False), theme["sub"])
     cta = (rec.get("配音") or "").strip() or "三选一 你买哪台"
-    m.cta_top(d, yh + 12, cta)
+    m.ctext(d, m.W / 2, 232, cta, m.font(24, False), theme["label"])
 
-    xs = [350, 588, 836]
-    if m.PANEL_FILL:
-        # 三车挤在一起，不切三块面板，垫一条通栏底带
-        d.rounded_rectangle((24, 318, 1056, 660), radius=26, fill=m._rgb(m.PANEL_FILL))
+    xs = [270, 540, 810]
+    # 三车通栏面板
+    d.rounded_rectangle((24, 278, 1056, 650), radius=26, fill=theme["panel"])
     for item, x in zip(trio, xs):
         p = os.path.join(m.IMGS, item.get("file") or "")
         if os.path.exists(p):
             car = Image.open(p).convert("RGBA")
-            car.thumbnail((238, 182), Image.LANCZOS)
-            im.paste(car, (int(x - car.width / 2), int(344 + (182 - car.height) / 2)), car)
-        m.ctext(d, x, 534, item["name"], m.fit(d, item["name"], 236, 26), m.INK)
-        m.ctext2(d, x, 574, item["cfg"], 238, 14)
-        m.ctext(d, x, 622, item["price"], m.font(28), m.GOLD)
+            car.thumbnail((238, 176), Image.LANCZOS)
+            im.paste(car, (int(x - car.width / 2), int(300 + (176 - car.height) // 2)), car)
+        m.ctext(d, x, 516, item["name"], m.fit(d, item["name"], 236, 26), INK)
+        cfg_es = "%s · %s" % (item["cfg"], _es_short(item["raw"])) if item["cfg"] else _es_short(item["raw"])
+        m.ctext2(d, x, 556, cfg_es, 238, 14)
+        m.ctext(d, x, 604, item["price"], m.font(28), theme["gold"])
 
-    d.line([(100, 672), (960, 672)], fill=m.LINE, width=2)
-    m.ctext(d, m.W / 2, 686, "红色加粗 = 该项占优", m.font(19, False), m.SUB)
+    ecats = [_ecat(item["raw"]) for item in trio]
+    same_energy = len(set(ecats)) == 1
+    d.line([(100, 670), (960, 670)], fill=theme["beam"], width=2)
+    legend = "不同能源仅并列展示，动力续航不跨类打分" if not same_energy else "红色对号 = 该项占优"
+    m.ctext(d, m.W / 2, 686, legend, m.font(19, False), theme["sub"])
 
     rows = []
     for label, fn, score, mode in e_spec:
@@ -466,42 +510,56 @@ def draw_E(rec, idx):
     rows = [r for r in rows
             if sum(1 for v in r[1] if str(v).strip() not in ("", "-", "—", "暂无")) >= 2]
 
+    # 能源敏感行（动力/续航油耗）：三车能源不同类时只并列展示，不跨类打分标红
+    SENS = {"动力", "续航/油耗"}
+
     wins = [0, 0, 0]
+    row_rects = []
     y, rh = 730, 100
     for label, vals, sc, mode in rows:
+        row_rects.append([y, y + rh])
+        comparable = label not in SENS or same_energy
         best = None
-        if mode and all(s is not None for s in sc):
+        if comparable and mode and all(s is not None for s in sc):
             if len({round(s, 2) for s in sc}) > 1:
                 best = max(sc) if mode == "max" else min(sc)
-        m.rtext(d, 232, y + 8, label, m.fit(d, label, 118, 20, bold=False), m.SUB)
+        m.rtext(d, 150, y + 8, label, m.fit(d, label, 118, 20, bold=False), theme["sub"])
         for i, (x, v, s) in enumerate(zip(xs, vals, sc)):
             miss = str(v).strip() in ("", "-", "—", "暂无")
             disp = "未公布" if miss else v
             win = (not miss) and best is not None and s is not None and abs(s - best) < 1e-9
             if win:
                 wins[i] += 1
-            m.ctext(d, x, y + 4, disp, m.fit(d, disp, 226, 24, bold=win, floor=14),
-                    m.WIN if win else (m.SUB if miss else m.INK))
+            ft = m.fit(d, disp, 226, 24, bold=win, floor=14)
+            m.ctext(d, x, y + 4, disp, ft,
+                    m.ADV_RED if win else (theme["sub"] if miss else INK))
+            if win:
+                bb = d.textbbox((0, 0), disp, font=ft)
+                m.check_mark(d, x - (bb[2] - bb[0]) / 2 - 18, y + 16, m.ADV_RED)
         y += rh
-        d.line([(100, y - 18), (960, y - 18)], fill=m.LINE, width=1)
+        d.line([(100, y - 18), (960, y - 18)], fill=theme["beam"], width=1)
 
     y += 8
     box_h = 3 * 58 + 20
-    d.rounded_rectangle((100, y, 960, y + box_h), radius=18, fill=m.CARD)
+    d.rounded_rectangle((100, y, 960, y + box_h), radius=18, fill=theme["panel"])
     yy = y + 10
     for i, item in enumerate(trio):
         line = "胜 %d 项 · %s" % (wins[i], item["cfg"])
-        d.text((124, yy), item["name"], font=m.font(20), fill=m.INK)
-        d.text((304, yy + 2), line, font=m.fit(d, line, 632, 18, bold=False), fill=m.SUB)
+        d.text((124, yy), item["name"], font=m.fit(d, item["name"], 180, 20), fill=INK)
+        d.text((330, yy + 2), line, font=m.fit(d, line, 600, 18, bold=False), fill=theme["sub"])
         yy += 58
 
     m.ctext(d, m.W / 2, y + box_h + 24, "评论区打 1 / 2 / 3 说说你的理由",
-            m.font(24, False), m.SUB)
+            m.font(24, False), theme["sub"])
 
     name = "%s_%s_E_%svs%svs%s.png" % (rec["日期"][5:], rec["时点"].replace(":", ""),
                                       rec["车A"], rec["车B"], rec["车C"])
     path = os.path.join(OUTDIR, name)
-    stamp(im).save(path)
+    stamp(im, color=(220, 230, 235)).save(path)
+    # 落参数行坐标 sidecar，供视频「逐行弹出」动画对齐
+    meta = os.path.splitext(path)[0] + ".rows.json"
+    with open(meta, "w", encoding="utf-8") as f:
+        json.dump({"rows": row_rects}, f, ensure_ascii=False)
     return path, len(rows), wins[0], wins[1], wins[2]
 
 

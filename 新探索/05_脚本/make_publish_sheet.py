@@ -62,8 +62,14 @@ def main():
             "文件存在": "是" if ok else "否",
         })
 
+    wk = C.WEEK
+    if "至" in wk:
+        _a, _b = wk.split("至")
+        title_date = "%s ~ %s" % (_a, _b)
+    else:
+        title_date = wk
     out = []
-    out.append("# 发布清单 · 2026-11-13 ~ 11-15\n")
+    out.append("# 发布清单 · %s\n" % title_date)
     out.append("> 共 %d 条，每天 3 条，发布时点固定 **07:00 / 11:00 / 19:00**。" % len(items))
     out.append("> 每条都必须勾「原创声明」和「含 AI 生成」标注；**永久不加合集**；描述话题 2~3 个精准标签。")
     out.append("> 视频全路径可直接喂给自动上传脚本；文件名已含发布日期、时点、对比方式与内容主题。\n")

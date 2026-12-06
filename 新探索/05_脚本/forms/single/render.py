@@ -1,22 +1,62 @@
 # -*- coding: utf-8 -*-
-"""单车速览信息卡渲染：四组 16 项要点（动力/能耗/空间底盘/座舱）。
+"""单车速览信息卡渲染：深蓝科技风，六组要点；三套深色皮肤按序号轮换。
 
 信息只取总表实有字段，空值/「-」自动跳过；不上总表没有的配置列（铁律 58/60）。
+头部写清年款档位与上市时间，近 60 天上市打「新车」徽标。
 """
+import datetime
+import json
+import math
 import os
+import re
 
 import make_vs_modes as m
 from core import config as C
 
 ENERGY_SHORT = {"插电式混合动力": "插混", "纯电动": "纯电", "油电混动": "混动"}
 
+# 三套深色皮肤轮换（DEEP_THEMES 前 3 套：深蓝 / 深紫 / 深绿）
+SKINS = m.DEEP_THEMES[:3]
+INK = (255, 255, 255)
+FRESH_DAYS = 60
+
 
 def _g(r, k):
     return m._cell(r, k)
 
 
+def _clean(v):
+    """去掉选装包/括号备注，规范斜杠两侧空格与短横。"""
+    if not v:
+        return ""
+    v = re.split(r"[（(]", str(v))[0].strip()
+    v = re.sub(r"\s*/-\s*", "/", v)
+    v = re.sub(r"-\s*/\s*", "/", v)
+    v = re.sub(r"\s*/\s*", "/", v)
+    return v
+
+
+def _first(v):
+    """多档配置被空格/顿号拼成一串时取首段；斜杠组合（前/后）保留；巡航优先自适应段。"""
+    v = _clean(v)
+    parts = [p.strip() for p in re.split(r"[\s、]", v) if p.strip()]
+    if not parts:
+        return ""
+    adp = [p for p in parts if "自适应" in p]
+    return adp[0] if adp else parts[0]
+
+
+def _is_new(s):
+    """上市时间距今 ≤ FRESH_DAYS 天视为新车。"""
+    try:
+        d = datetime.date.fromisoformat((s or "").strip())
+        return (datetime.date.today() - d).days <= FRESH_DAYS
+    except Exception:
+        return False
+
+
 def _collect(r):
-    """16 项要点分组；空值项在画卡时过滤。"""
+    """六组要点；空值项在画卡时过滤。"""
     power = m.power_str(r)
     sys_pwr = ("%skW · %sN·m" % (_g(r, "最大功率(kW)"), _g(r, "最大扭矩(N·m)"))) if _g(r, "最大功率(kW)") else ""
     accel = (_g(r, "官方0-100km/h加速(s)") + "s") if _g(r, "官方0-100km/h加速(s)") else ""
@@ -29,17 +69,26 @@ def _collect(r):
     dims = m.dims_str(r)
     wb = (_g(r, "轴距(mm)") + "mm") if _g(r, "轴距(mm)") else ""
     susp = m.susp_str(r)
-    drv = m.drive_str(r)
+    trunk = (_clean(_g(r, "后备厢容积(L)")) + "L") if _g(r, "后备厢容积(L)") else ""
     scr = m.screen(r)
     seat = m.seat_mat(r)
-    spk = _g(r, "扬声器数量")
-    body = _g(r, "车身结构")
+    spk = _first(_g(r, "扬声器数量"))
+    sunroof = _clean(_g(r, "天窗类型"))
+    cruise = _first(_g(r, "巡航系统"))
+    camera = _first(_g(r, "驾驶辅助影像"))
+    radar = _clean(_g(r, "前/后驻车雷达"))
+    tire = _clean(_g(r, "前轮胎规格"))
+    airbag = _clean(_g(r, "主/副驾驶座安全气囊"))
+    airbag = ("%s驾" % airbag) if airbag else ""
+    amb = _clean(_g(r, "车内环境氛围灯"))
 
     return [
         ("动力", [("动力总成", power), ("系统综合", sys_pwr), ("零百加速", accel), ("变速箱", gear)]),
         ("能耗", [("纯电续航", ev), ("亏电油耗", loss), ("百公里耗电", kwh), ("电池", bat)]),
-        ("空间底盘", [("车身尺寸", dims), ("轴距", wb), ("悬架", susp), ("驱动", drv)]),
-        ("座舱", [("中控屏", scr), ("座椅材质", seat), ("音响", spk), ("车身结构", body)]),
+        ("空间底盘", [("车身尺寸", dims), ("轴距", wb), ("悬架", susp), ("后备厢", trunk)]),
+        ("座舱", [("中控屏", scr), ("座椅材质", seat), ("音响", spk), ("天窗", sunroof)]),
+        ("舒适安全", [("巡航", cruise), ("驾驶影像", camera), ("驻车雷达", radar),
+                 ("轮胎", tire), ("安全气囊", airbag), ("氛围灯", amb)]),
     ]
 
 
@@ -48,56 +97,126 @@ def render_card(rec, idx=0):
     car = (rec.get("车A") or rec.get("车系") or "").strip()
     m.load()
     r = m.pick(car)
+    theme = SKINS[idx % len(SKINS)]
 
     W, H = 1080, 1920
-    BG, INK, SUB, TEAL, WHITE = (244, 242, 237), (15, 23, 32), (92, 103, 117), (47, 107, 99), (255, 255, 255)
-    im = m.Image.new("RGB", (W, H), BG)
+    im = m.make_deep_bg(theme)
     d = m.ImageDraw.Draw(im)
 
     es = ENERGY_SHORT.get(r.get("能源类型", ""), r.get("能源类型", ""))
-    m.ctext(d, W / 2, 96, car, m.fit(d, car, 900, 50), INK)
-    sub = "%s · %s · %s" % (r.get("级别", ""), es, r.get("price", ""))
-    m.ctext(d, W / 2, 164, sub, m.fit(d, sub, 860, 24, bold=False), SUB)
+    lv = r.get("级别", "")
+    price = r.get("price", "")
+    year = (r.get("year") or "").strip()
+    trim = (r.get("trim") or "").strip()
+    list_date = (rec.get("上市时间") or r.get("上市时间") or "").strip()
+    spec_txt = " ".join(x for x in (year, trim) if x)
+    new_car = _is_new(list_date)
 
-    # 单车图：素材库匹配 file 外键，落到车图目录
+    # kicker
+    k1, k2 = "AI评车", "单车速览"
+    kf1, kf2 = m.font(24, True), m.font(20, False)
+    w1 = d.textlength(k1, font=kf1)
+    w2 = d.textlength(k2, font=kf2)
+    gap = 18
+    kx = W / 2 - (w1 + gap + w2) / 2
+    d.text((kx, 92), k1, font=kf1, fill=theme["gold"])
+    d.text((kx + w1 + gap, 96), k2, font=kf2, fill=theme["sub"])
+
+    # 车名
+    m.ctext(d, W / 2, 142, car, m.fit(d, car, 900, 44), INK)
+    # 年款档位（具体款型）
+    if spec_txt:
+        m.ctext(d, W / 2, 198, spec_txt, m.fit(d, spec_txt, 880, 22, False), theme["label"])
+    # 上市时间
+    if list_date:
+        m.ctext(d, W / 2, 230, "%s 上市" % list_date[:7], m.font(18, False), theme["sub"])
+
+    # 级别·能源 胶囊
+    tag = " · ".join(x for x in (lv, es) if x)
+    if tag:
+        tf = m.font(22, False)
+        tw = d.textlength(tag, font=tf)
+        bx = W / 2 - tw / 2 - 22
+        d.rounded_rectangle((bx, 272, bx + tw + 44, 314), radius=21,
+                            fill=theme["panel"], outline=theme["beam"], width=1)
+        d.text((W / 2 - tw / 2, 280), tag, font=tf, fill=theme["label"])
+
+    # 右上角大卖场式红色爆炸星贴：中间「新车」
+    if new_car:
+        cx, cy, ro, ri, n = W - 118, 120, 92, 40, 12
+
+        def _star():
+            pts = []
+            for i in range(n * 2):
+                ang = math.pi * i / n - math.pi / 2
+                rr = ro if i % 2 == 0 else ri
+                pts.append((cx + rr * math.cos(ang), cy + rr * math.sin(ang)))
+            return pts
+
+        d.polygon(_star(), fill=(221, 104, 92),
+                  outline=(255, 246, 242), width=3)
+        d.text((cx, cy - 12), "新车", font=m.font(27, True),
+               fill=(255, 255, 255), anchor="mm")
+        d.text((cx, cy + 20), "NEW", font=m.font(13, True),
+               fill=(255, 238, 232), anchor="mm")
+
+    # 价格金色大字
+    if price:
+        m.ctext(d, W / 2, 352, price, m.font(30, True), theme["gold"])
+
+    # 单车图
     file_name = (r.get("file") or "").strip()
     imgp = os.path.join(m.IMGS, file_name) if file_name else ""
     if imgp and os.path.exists(imgp):
         car_img = m.Image.open(imgp).convert("RGBA")
-        car_img.thumbnail((520, 300), m.Image.LANCZOS)
-        im.paste(car_img, (int(W / 2 - car_img.width / 2), 210 + (300 - car_img.height) // 2), car_img)
+        car_img.thumbnail((500, 230), m.Image.LANCZOS)
+        im.paste(car_img, (int(W / 2 - car_img.width / 2), 392 + (230 - car_img.height) // 2), car_img)
 
-    def draw_group(y, title, items):
-        items = [(l, v) for l, v in items if v]
-        if not items:
-            return y
+    RH = 60
+    groups = [(t, [(l, v) for l, v in items if v])
+              for t, items in _collect(r)]
+    groups = [(t, it) for t, it in groups if it]
+
+    def draw_group(y, title, items, card_h):
         rows = (len(items) + 1) // 2
-        ch = 24 + 46 + rows * 58 + 20
-        d.rounded_rectangle((60, y, 1020, y + ch), radius=26, fill=WHITE)
-        d.rounded_rectangle((60, y, 260, y + 46), radius=26, fill=TEAL)
-        m.ctext(d, 160, y + 10, title, m.font(26), WHITE)
+        d.rounded_rectangle((60, y, 1020, y + card_h), radius=26, fill=theme["panel"])
+        d.rounded_rectangle((60, y, 260, y + 40), radius=26, fill=theme["beam"])
+        m.ctext(d, 160, y + 8, title, m.font(26), INK)
+        body_h = rows * RH
+        top = y + 40 + max(14, (card_h - 40 - 18 - body_h) // 2)
         for i, (l, v) in enumerate(items):
             cx = 110 if i % 2 == 0 else 560
-            cy = y + 70 + (i // 2) * 58
-            d.text((cx, cy), l, font=m.font(20, False), fill=SUB)
-            d.text((cx, cy + 26), v, font=m.fit(d, v, 420, 25, True), fill=INK)
-        return y + ch + 26
+            cy = top + (i // 2) * RH
+            d.text((cx, cy), l, font=m.font(20, False), fill=theme["sub"])
+            d.text((cx, cy + 30), v, font=m.fit(d, v, 420, 25, True), fill=INK)
 
-    y = 540
-    for title, items in _collect(r):
-        y = draw_group(y, title, items)
+    TOP, BOTTOM, GAP = 630, 1700, 22
+    base = [18 + 40 + ((len(it) + 1) // 2) * RH + 18 for _, it in groups]
+    total_base = sum(base) + GAP * max(0, len(groups) - 1)
+    extra = max(0, (BOTTOM - TOP) - total_base) // max(1, len(groups))
+    y = TOP
+    group_rects = []
+    for i, (title, items) in enumerate(groups):
+        ch = base[i] + extra
+        group_rects.append([y, y + ch])
+        draw_group(y, title, items, ch)
+        y += ch + GAP
 
-    m.ctext(d, W / 2, 1480, "这台车适不适合你，看完卖点自己判断", m.font(28, False), SUB)
-    m.ctext(d, W / 2, 1560, "想看哪台车的速览，评论区点名", m.font(26, False), SUB)
+    m.ctext(d, W / 2, 1760, "这台车适不适合你，看完卖点自己判断", m.font(28, False), theme["sub"])
+    m.ctext(d, W / 2, 1828, "想看哪台车的速览，评论区点名", m.font(26, False), theme["sub"])
 
     lay = m.Image.new("RGBA", im.size, (0, 0, 0, 0))
     ld = m.ImageDraw.Draw(lay)
     lf = m.ImageFont.truetype(r"C:\Windows\Fonts\msyh.ttc", 28)
     tw = ld.textlength("AI评车", font=lf)
-    ld.text((W - 44 - int(tw), 1554), "AI评车", font=lf, fill=(45, 45, 45, 128))
+    ld.text((W - 44 - int(tw), 1822), "AI评车", font=lf, fill=(220, 230, 235, 128))
     im = m.Image.alpha_composite(im.convert("RGBA"), lay).convert("RGB")
 
     os.makedirs(C.IMGDIR, exist_ok=True)
     out = os.path.join(C.IMGDIR, rec.get("成图") or ("单车速览_%s.png" % car))
     im.save(out)
+    # 落分组卡片坐标 sidecar，供视频「逐行弹出」动画对齐
+    meta = os.path.splitext(out)[0] + ".rows.json"
+    with open(meta, "w", encoding="utf-8") as f:
+        json.dump({"rows": group_rects}, f, ensure_ascii=False)
     return out

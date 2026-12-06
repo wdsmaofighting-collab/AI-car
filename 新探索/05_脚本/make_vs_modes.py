@@ -64,6 +64,7 @@ CHIP = (244, 246, 248)
 CHIPTX = (100, 116, 139)
 GOLD = (155, 122, 74)
 WIN = (176, 58, 46)
+ADV_RED = (232, 84, 72)   # 深色卡里占优项统一标红 + 对号
 BAR = (226, 232, 240)
 CARD = (249, 250, 252)
 BOXCARD = (250, 251, 252)
@@ -150,7 +151,9 @@ def dims_str(r):
 
 
 def hp(r):
-    return num(r.get("最大马力(Ps)")) or num(r.get("系统综合马力(Ps)"))
+    # 列序必须与排期侧 _hp 完全一致（铁律：文案占优结论与卡片标红同源同列）
+    return (num(r.get("最大马力(Ps)")) or num(r.get("系统综合马力(Ps)"))
+            or num(r.get("电动机总马力(Ps)")))
 
 
 def power_str(r):
@@ -307,6 +310,14 @@ def fit(d, s, maxw, size, bold=True, floor=12):
     return font(floor, bold)
 
 
+def check_mark(d, cx, cy, color, size=11, width=4):
+    """手绘对号折线，绕开中文字体缺 ✓ 字形导致的方框问题。
+    cx, cy 为对号中心点。"""
+    d.line([(cx - size, cy - 1), (cx - size * 0.2, cy + size * 0.8),
+            (cx + size, cy - size * 0.9)],
+           fill=color, width=width, joint="curve")
+
+
 def ctext(d, cx, y, s, ft, fill):
     bb = d.textbbox((0, 0), s, font=ft)
     d.text((cx - (bb[2] - bb[0]) / 2 - bb[0], y), s, font=ft, fill=fill)
@@ -440,9 +451,14 @@ def table(d, items, y, rh=None, chip_w=168, legend=True):
         vy = y + (rh - 40) / 2
         fa = fit(d, va, 298, 30, bold=True)
         rtext(d, 428, vy, va, fa, WIN if win < 0 else INK)
-
+        if win < 0:
+            bb = d.textbbox((0, 0), va, font=fa)
+            check_mark(d, 428 - (bb[2] - bb[0]) - 20, vy + 16, WIN)
         fb = fit(d, vb, 304, 30, bold=True)
         d.text((652, vy - 2), vb, font=fb, fill=WIN if win > 0 else INK)
+        if win > 0:
+            bb = d.textbbox((0, 0), vb, font=fb)
+            check_mark(d, 652 + (bb[2] - bb[0]) + 20, vy + 16, WIN)
 
         cx = 540
         cy = y + (rh - 46) / 2
@@ -533,8 +549,14 @@ def draw_pair_v2(im, d, a, b, items, wa, wb, tie, title, sub):
         vy = y + (rh - 40) / 2
         fa = fit(d, va, 298, 29, bold=True)
         rtext(d, 428, vy, va, fa, WIN if win < 0 else INK)
+        if win < 0:
+            bb = d.textbbox((0, 0), va, font=fa)
+            check_mark(d, 428 - (bb[2] - bb[0]) - 20, vy + 16, WIN)
         fb = fit(d, vb, 304, 29, bold=True)
         d.text((652, vy - 2), vb, font=fb, fill=WIN if win > 0 else INK)
+        if win > 0:
+            bb = d.textbbox((0, 0), vb, font=fb)
+            check_mark(d, 652 + (bb[2] - bb[0]) + 20, vy + 16, WIN)
 
         cx = 540
         cy = y + (rh - 46) / 2
@@ -624,9 +646,16 @@ def draw_pair_deep(im, d, a, b, items, wa, wb, tie, title, sub, theme):
     y = panel_top + 20
     for label, va, vb, win in items:
         vy = y + (rh - 40) / 2
-        rtext(d, 428, vy, va, fit(d, va, 300, 27, True), theme["win"] if win < 0 else INK)
-        d.text((652, vy - 2), vb, font=fit(d, vb, 300, 27, True),
-               fill=theme["win"] if win > 0 else INK)
+        fa = fit(d, va, 300, 27, True)
+        rtext(d, 428, vy, va, fa, ADV_RED if win < 0 else INK)
+        if win < 0:
+            bb = d.textbbox((0, 0), va, font=fa)
+            check_mark(d, 428 - (bb[2] - bb[0]) - 20, vy + 15, ADV_RED)
+        fb = fit(d, vb, 300, 27, True)
+        d.text((652, vy - 2), vb, font=fb, fill=ADV_RED if win > 0 else INK)
+        if win > 0:
+            bb = d.textbbox((0, 0), vb, font=fb)
+            check_mark(d, 652 + (bb[2] - bb[0]) + 20, vy + 15, ADV_RED)
         lf = fit(d, label, 170, 21, True)
         lb = d.textbbox((0, 0), label, font=lf)
         lw = lb[2] - lb[0]

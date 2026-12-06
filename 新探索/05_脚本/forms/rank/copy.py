@@ -23,7 +23,13 @@ def compose_copy(rec, idx):
 
     if len(rows) >= 2:
         a, b = rows[0]["series_name"], rows[1]["series_name"]
-        voice = "%s榜，%s卖了%s台第一，%s第二。" % (label, a, _cn(rows[0]["count"]), b)
+        cnt = _cn(rows[0]["count"])
+        vo = [
+            "%s榜，%s卖了%s台第一，%s第二。" % (label, a, cnt, b),
+            "%s销量前两名：%s领跑，%s紧随其后。" % (label, a, b),
+            "看%s榜，%s拿了头名，%s排第二。" % (label, a, b),
+        ]
+        voice = vo[idx % len(vo)]
     elif rows:
         a = rows[0]["series_name"]
         voice = "%s榜，%s卖了%s台第一。" % (label, a, _cn(rows[0]["count"]))

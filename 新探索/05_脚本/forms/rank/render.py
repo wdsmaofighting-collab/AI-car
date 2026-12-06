@@ -1,35 +1,42 @@
 # -*- coding: utf-8 -*-
-"""销量榜卡片渲染：5~10 行榜单（排名 + 车图 + 车名/品牌 + 销量 + 份额/环比）。
+"""销量榜卡片渲染：深墨绿科技风，5~10 行榜单（排名分级 + 车图 + 车名品牌 + 销量 + 占比）。
 
 卡面必须标注数据来源与月份（铁律 70）；只渲染总表/接口实有字段，不编数据。
+占比 = 该车销量 / 本期前 N 名合计销量（本地算，不依赖接口 share 字段）。
 """
 import hashlib
+import json
 import os
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutTimeout
 
 from PIL import Image, ImageDraw, ImageFont
 
-# 车图下载线程池：CDN 单图可能极慢，主线程 6 秒超时即放弃，留空不阻塞整卡
-_IMG_EXEC = ThreadPoolExecutor(max_workers=4)
-_IMG_TIMEOUT = 6
-
 from core import config as C
 from forms.rank import snapshot
 
 W, H = 1080, 1920
-BG = (244, 242, 237)
-INK = (15, 23, 32)
-SUB = (92, 103, 117)
-TEAL = (47, 107, 99)
-WHITE = (255, 255, 255)
-RANK_BG = (47, 107, 99)
+# 深墨绿主题
+BG_TOP = (20, 58, 50)
+BG_BOT = (8, 28, 25)
+INK = (255, 255, 255)
+SUB = (168, 196, 186)
+GOLD = (245, 197, 66)
+PANEL = (30, 72, 64, 205)
+LINE = (64, 110, 100)
 
 IMG_CACHE = os.path.join(C.BASE, "01_素材库", "rank_images")
 os.makedirs(IMG_CACHE, exist_ok=True)
 
+_IMG_EXEC = ThreadPoolExecutor(max_workers=4)
+_IMG_TIMEOUT = 6
+
 FB = r"C:\Windows\Fonts\msyhbd.ttc"
 FR = r"C:\Windows\Fonts\msyh.ttc"
+
+# 排名分级配色：1 金 / 2 银 / 3 橙 / 4~10 蓝紫
+RANK_COLORS = {1: (245, 197, 66), 2: (176, 184, 196), 3: (232, 140, 66)}
+RANK_OTHER = (96, 120, 160)
 
 
 def _font(size, bold=True):
@@ -71,62 +78,97 @@ def _fmt_count(n):
     return "{:,}".format(int(n or 0))
 
 
+def _rank_color(rank):
+    return RANK_COLORS.get(rank, RANK_OTHER)
+
+
 def render_card(rec, idx=0):
     """出一张榜单卡，返回成图绝对路径。"""
     rows = snapshot.resolve_rows(rec)
     label = rec.get("维度标签") or ""
     title = rec.get("标题") or ("%s销量榜" % label if label else "销量榜")
-    source = "数据来源：%s · %s" % (rec.get("数据来源") or "懂车帝", rec.get("数据月份") or "")
+    month = rec.get("数据月份") or ""
+    source = rec.get("数据来源") or "懂车帝"
 
-    im = Image.new("RGB", (W, H), BG)
+    im = Image.new("RGB", (W, H), BG_BOT)
     d = ImageDraw.Draw(im)
+    # 纵向渐变背景
+    for y in range(H):
+        k = y / H
+        c = tuple(int(BG_TOP[i] + (BG_BOT[i] - BG_TOP[i]) * k) for i in range(3))
+        d.line([(0, y), (W, y)], fill=c)
 
-    # 标题区
-    d.text((60, 70), title, font=_font(46, True), fill=INK)
-    d.text((60, 140), source, font=_font(22, False), fill=SUB)
+    # 顶部：kicker（两段整体居中）+ 大标题 + 副标 + 口径行
+    k1, k2 = "AI评车", "看懂车，不踩坑"
+    kf1, kf2 = _font(24, True), _font(20, False)
+    w1 = d.textlength(k1, font=kf1)
+    w2 = d.textlength(k2, font=kf2)
+    gap = 18
+    kx = W / 2 - (w1 + gap + w2) / 2
+    d.text((kx, 148), k1, font=kf1, fill=GOLD)
+    d.text((kx + w1 + gap, 152), k2, font=kf2, fill=SUB)
 
-    # 行区
-    top = 230
-    n = len(rows)
-    row_h = 128 if n >= 8 else 140
+    d.text((W / 2, 214), title, font=_font(46, True), fill=INK, anchor="mm")
+    sub = "%s · 全国零售量" % month if month else "全国零售量"
+    d.text((W / 2, 286), sub, font=_font(22, False), fill=SUB, anchor="mm")
+    d.text((W / 2, 326), "占比 = 该车型占前 %d 名合计销量的比例" % len(rows),
+           font=_font(18, False), fill=SUB, anchor="mm")
+
+    # 合计销量（算占比）
+    total = sum(int(r.get("count") or 0) for r in rows) or 1
+
+    # 表头
+    hy = 384
+    d.text((90, hy), "排名", font=_font(20, False), fill=SUB)
+    d.text((300, hy), "车型 / 品牌", font=_font(20, False), fill=SUB)
+    d.text((800, hy), "销量(辆)", font=_font(20, False), fill=SUB, anchor="ra")
+    d.text((1000, hy), "占比", font=_font(20, False), fill=SUB, anchor="ra")
+    d.line([(60, hy + 34), (1020, hy + 34)], fill=LINE, width=1)
+
+    top = 440
+    row_h = 128 if len(rows) >= 8 else 140
+    row_rects = []
     for i, row in enumerate(rows):
         y = top + i * row_h
-        # 排名圆标
-        d.ellipse((70, y + 34, 126, y + 90), fill=RANK_BG)
-        d.text((98, y + 62), str(i + 1), font=_font(26, True), fill=WHITE, anchor="mm")
-        # 车图
+        row_rects.append([y, y + row_h - 16])
+        rank = int(row.get("rank") or i + 1)
+        # 行卡片
+        d.rounded_rectangle((40, y, 1040, y + row_h - 16), radius=22, fill=PANEL)
+        # 排名方块
+        rc = _rank_color(rank)
+        d.rounded_rectangle((74, y + 30, 134, y + 90), radius=14, fill=rc)
+        d.text((104, y + 60), str(rank), font=_font(26, True), fill=(10, 30, 26), anchor="mm")
+        # 车图缩略
         car = _car_image(row.get("image"))
         if car is not None:
-            car.thumbnail((120, 80), Image.LANCZOS)
-            im.paste(car, (170, y + (row_h - car.height) // 2), car)
+            car.thumbnail((110, 70), Image.LANCZOS)
+            im.paste(car, (170, y + (row_h - 16 - car.height) // 2), car)
         # 车名 + 品牌
-        d.text((320, y + 34), row.get("series_name", ""), font=_font(28, True), fill=INK)
-        d.text((320, y + 74), row.get("brand_name", ""), font=_font(20, False), fill=SUB)
-        # 销量 + 份额
-        d.text((1010, y + 34), _fmt_count(row.get("count")), font=_font(28, True), fill=INK, anchor="ra")
-        share = row.get("share")
-        if share:
-            d.text((1010, y + 74), "份额 %s%%" % share, font=_font(20, False), fill=SUB, anchor="ra")
-        # 环比
-        last = row.get("last_rank") or 0
-        cur = row.get("rank", i + 1)
-        try:
-            if int(last) > 0 and int(cur) < int(last):
-                d.text((320, y + 100), "排名上升 %d 位" % (int(last) - int(cur)), font=_font(18, False), fill=TEAL)
-            elif int(last) > 0 and int(cur) > int(last):
-                d.text((320, y + 100), "排名下降 %d 位" % (int(cur) - int(last)), font=_font(18, False), fill=SUB)
-        except (TypeError, ValueError):
-            pass
+        d.text((300, y + 34), row.get("series_name", ""), font=_font(28, True), fill=INK)
+        d.text((300, y + 76), row.get("brand_name", ""), font=_font(19, False), fill=SUB)
+        # 销量（金）
+        d.text((800, y + 40), _fmt_count(row.get("count")), font=_font(28, True),
+               fill=GOLD, anchor="ra")
+        # 占比（本地算）
+        share = int(row.get("count") or 0) / total * 100
+        d.text((1000, y + 42), "%.1f%%" % share, font=_font(20, False), fill=SUB, anchor="ra")
 
-    # 水印
+    # 底部来源
+    d.text((W / 2, 1780), "数据来源：%s公开销量数据（零售量）· AI评车出品" % source,
+           font=_font(19, False), fill=SUB, anchor="mm")
+
     lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
     ld = ImageDraw.Draw(lay)
     lf = _font(28, False)
     tw = ld.textlength("AI评车", font=lf)
-    ld.text((W - 44 - int(tw), 1854), "AI评车", font=lf, fill=(45, 45, 45, 128))
+    ld.text((W - 44 - int(tw), 1854), "AI评车", font=lf, fill=(220, 235, 230, 128))
     im = Image.alpha_composite(im.convert("RGBA"), lay).convert("RGB")
 
     os.makedirs(C.IMGDIR, exist_ok=True)
     out = os.path.join(C.IMGDIR, rec.get("成图") or ("榜单_%s.png" % idx))
     im.save(out)
+    # 落榜单行坐标 sidecar，供视频「逐行弹出」动画对齐
+    meta = os.path.splitext(out)[0] + ".rows.json"
+    with open(meta, "w", encoding="utf-8") as f:
+        json.dump({"rows": row_rects}, f, ensure_ascii=False)
     return out

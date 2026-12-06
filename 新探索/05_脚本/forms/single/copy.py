@@ -6,13 +6,19 @@ from gen_next_schedule import clean_name, clean_tag
 COPY_S = [
     {"title": "{car} 新车速览", "short": "{car}速览",
      "voice": "{car} 刚上市 卖点一次看清楚",
-     "desc": "{car} {lv} {es}，近期上市新车，核心卖点一次摆开，看完你再判断适不适合。"},
+     "desc": "{car} {lv} {es}，近期上市新车，核心卖点都在卡片上，看完再判断适不适合。"},
     {"title": "近期上市 {car}", "short": "{car}新车",
      "voice": "近期上市的 {car} 卖点都在这",
-     "desc": "预算 {price} 看 {car}，{lv} {es}，这台车值不值得等，参数卖点自己判断。"},
+     "desc": "预算 {price} 看 {car}，{lv} {es}，值不值得等，参数卖点自己判断。"},
     {"title": "{car} 这台车怎么样", "short": "{car}怎么样",
      "voice": "{car} 刚上 配置空间一次说清",
-     "desc": "{car} {es} {lv}，新车速览把动力能耗空间座舱逐项列出来，不吹不黑。"},
+     "desc": "{car} {es} {lv}，动力能耗空间座舱都列在速览里，自己对照。"},
+    {"title": "{price} 买 {car} 值不值", "short": "{car}值不值",
+     "voice": "{price} 这台 {car} 先看卖点再决定",
+     "desc": "{lv} {es} 取向的 {car}，预算 {price}，优缺点都摆在速览卡片上。"},
+    {"title": "{car} 家用还是代步", "short": "{car}定位",
+     "voice": "{car} 适合家用还是通勤 一看便知",
+     "desc": "{car} {lv} {es}，按你用车场景对参数，速览里给你列清楚。"},
 ]
 
 
