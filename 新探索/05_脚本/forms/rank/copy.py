@@ -36,6 +36,10 @@ def compose_copy(rec, idx):
     else:
         voice = "%s榜，本期上榜车型见画面。" % label
 
+    # 配音超 30 字上限时缩成只点冠军的短句，避免 8 秒念不完
+    if len(voice) > 30:
+        voice = "%s榜，%s领跑。" % (label, rows[0]["series_name"]) if rows else "%s榜，本期上榜见画面。" % label
+
     title = head
     short = label[:16]
     tags = [label, rows[0]["series_name"]] if rows else [label]

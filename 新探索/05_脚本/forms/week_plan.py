@@ -45,7 +45,11 @@ def allocate(start, month="500"):
 
 
 def _month_label(month):
-    return {"500": "近半年", "1000": "近一年"}.get(month, month)
+    if month in ("500", "1000"):
+        return {"500": "近半年", "1000": "近一年"}[month]
+    if len(month) == 6 and month.isdigit():
+        return "%s年%s月" % (month[:4], int(month[4:6]))
+    return month
 
 
 def _base_row(slot, no):
@@ -100,12 +104,13 @@ def _fill_single(rows, slots, used):
 
 
 def _fill_rank(rows, slots, month, week_idx):
-    """销量榜：按周维度 + 子项轮换拉榜 → rows 落快照 → 文案回填。"""
+    """销量榜：按价位段×能源规格取 Top5 → rows 落快照 → 文案回填。"""
     form = get_form("rank")
+    used = set()
     for i, slot in enumerate(slots):
         rec = _base_row(slot, i + 1)
         label, rrows = form.pick_week(
-            {"week_idx": week_idx, "month": month, "sub_idx": i}, used=set())
+            {"month": month, "sub_idx": i}, used=used)
         rec.update({
             "维度标签": label, "rows": rrows,
             "数据月份": _month_label(month), "数据来源": "懂车帝",

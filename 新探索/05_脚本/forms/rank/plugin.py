@@ -12,10 +12,9 @@ class Plugin(FormPlugin):
     default_spec = {"duration": 8.0, "fps": 30, "cover_at": 6.0, "rows": "5~10"}
 
     def pick_week(self, ctx, used):
-        week_idx = ctx.get("week_idx", 0)
-        month = ctx.get("month", "500")
-        sub_idx = ctx.get("sub_idx", 0)
-        label, rows = selector.pick_rank(week_idx, month=month, sub_idx=sub_idx)
+        month = ctx.get("month", "202610")
+        band_idx = ctx.get("sub_idx", 0)
+        label, rows, _added = selector.pick_band(band_idx, month=month, count=5, used=used)
         return label, rows
 
     def compose_copy(self, rec, idx):

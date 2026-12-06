@@ -23,18 +23,22 @@ COPY_S = [
 
 
 def _strip_punct(s):
-    return "".join(ch for ch in s if ("一" <= ch <= "鿿" or ch.isdigit() or ch.isalpha() or ch == " "))
+    return "".join(ch for ch in s if ("一" <= ch <= "鿿" or ch.isdigit() or ch.isalpha() or ch in " ."))
 
 
 def compose_copy(rec, idx):
     """返回 标题 / 短标题 / 配音 / 描述（描述含话题串）。"""
+    price = rec.get("price") or ""
+    if price in ("", "-"):
+        price = ""
     ctx = {
         "car": clean_name(rec.get("车A") or rec.get("车系") or ""),
         "lv": (rec.get("级别") or "").split(" / ")[0],
         "es": rec.get("能源简称") or rec.get("能源类型") or "",
-        "price": rec.get("price") or "",
+        "price": price,
     }
-    tpl = COPY_S[idx % len(COPY_S)]
+    # 含价格占位的句式，缺价车不取用，避免标题出现空占位与多余空格
+    tpl = next((t for t in COPY_S if "{price}" not in t["title"] or ctx["price"]), COPY_S[0])
 
     title = _strip_punct(tpl["title"].format(**ctx))
     short = _strip_punct(tpl["short"].format(**ctx))

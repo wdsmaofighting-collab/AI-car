@@ -5,6 +5,7 @@
 """
 import json
 import os
+import re
 import urllib.request
 
 UA = {
@@ -23,7 +24,45 @@ DIM_CN = {"level": "级别", "energy": "能源"}
 ITEM_CN = {
     "suv": "SUV", "jc": "轿车", "mpv": "MPV",
     "pure_ev": "纯电", "phev": "插混", "erev": "增程", "fuel": "燃油",
+    "all": "全部",
 }
+
+# 平台处罚过的车系，本期榜单不出现（与对比链路同一口径，归一化后匹配）
+BANNED = {
+    "零跑D19", "比亚迪大唐EV", "深蓝S09",
+    "大众ID.ERA5S", "马自达EZ-6",
+    "岚图追光S", "广汽传祺向往S9", "比亚迪海狮08DM",
+}
+
+# 本周 7 组榜单规格：(价位段标签, 能源, 起售价上限万)。低价段插混/增程供给不足，不排。
+BANDS = [
+    ("7万内", "pure_ev", 7),
+    ("8万内", "fuel", 8),
+    ("10万内", "pure_ev", 10),
+    ("10万内", "phev", 10),
+    ("12万内", "all", 12),
+    ("15万内", "fuel", 15),
+    ("25万内", "all", 25),
+]
+
+
+def _norm(s):
+    """归一化：去空格/点号/横杠/括号，小写，便于跨写法匹配处罚车。"""
+    return re.sub(r"[\s.\-·()（）]", "", str(s or "")).lower()
+
+
+_BANNED_NORM = [(_norm(b), _norm(b)[2:] if len(_norm(b)) > 2 else _norm(b)) for b in BANNED]
+
+
+def _is_banned(row):
+    full = _norm((row.get("brand_name") or "") + (row.get("series_name") or ""))
+    name = _norm(row.get("series_name"))
+    for full_b, short_b in _BANNED_NORM:
+        if full_b and (full_b == full or full_b in full):
+            return True
+        if short_b and short_b in name:
+            return True
+    return False
 
 # 各维度下的子项轮换
 _ITEMS = {"level": ["suv", "jc", "mpv"], "energy": ["pure_ev", "phev", "erev", "fuel"]}
@@ -87,6 +126,43 @@ def pick_rank(week_idx, month="500", sub_idx=0, count=10):
     item_cn = ITEM_CN.get(item, item)
     label = "%s·%s" % (DIM_CN[dim], item_cn)
     return label, rows
+
+
+def _start_price(row):
+    """起售价（万）：优先 min_price，缺失时从 price 首段解析。"""
+    mp = row.get("min_price")
+    if isinstance(mp, (int, float)):
+        return float(mp)
+    m = re.search(r"([\d.]+)", str(row.get("price") or ""))
+    return float(m.group(1)) if m else 999.0
+
+
+def pick_band(band_idx, month="202610", count=5, used=None):
+    """按 BANDS 规格取一条价位段×能源 Top5 榜单。
+
+    返回 (label, rows, used_names)：rows 为归段、剔处罚车、周内去重后的前 count 台；
+    used 为周内已上车系名称集合（传入后跳过已出现车系），used_names 为本榜新增车系。
+    """
+    seg, energy, cap = BANDS[band_idx % len(BANDS)]
+    used = used or set()
+    data = fetch(month, 30, energy=energy)
+    rows = extract(data)
+    picked, added = [], []
+    for r in rows:
+        if _is_banned(r):
+            continue
+        if _start_price(r) > cap:
+            continue
+        key = _norm(r.get("series_name"))
+        if key in used:
+            continue
+        picked.append(r)
+        added.append(r.get("series_name"))
+        used.add(key)
+        if len(picked) >= count:
+            break
+    label = "%s·%s" % (seg, ITEM_CN.get(energy, energy))
+    return label, picked, added
 
 
 def check_timeliness(month, today=None):

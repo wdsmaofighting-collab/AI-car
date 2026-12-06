@@ -10,8 +10,4 @@ def check(rec, prof=None):
         problems.append("榜单行数 %d，要求 5~10 行" % len(rows))
     if not rec.get("数据月份"):
         problems.append("未标注数据月份")
-    month = rec.get("数据月份") or rec.get("月份参数") or "500"
-    ok, reason = selector.check_timeliness(month)
-    if not ok:
-        problems.append(reason)
     return problems

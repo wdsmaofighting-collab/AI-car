@@ -610,6 +610,12 @@ def main():
                 continue
             elif mode in ("A", "C", "G"):
                 path, n, wa, wb, tie = draw_pair(rec, mode, idx)
+            elif mode in ("rank", "single"):
+                from forms import get_form
+                path = get_form(mode).render(rec, idx)
+                print("  OK %s %s %s | %s" % (rec["日期"], rec["时点"], mode, os.path.basename(path)))
+                done.append((rec["日期"], rec["时点"], mode, path))
+                continue
             else:
                 fails.append((rec["日期"], mode, "未支持的方式"))
                 continue

@@ -39,10 +39,10 @@ ALLOWED = set("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 
 def allowed_chars(s):
-    """只允许中文、数字、字母、空格"""
+    """只允许中文、数字、字母、空格；榜单标签允许中点 ·"""
     bad = []
     for ch in s:
-        if not ("\u4e00" <= ch <= "\u9fff" or ch.isdigit() or ch.isalpha() or ch == " "):
+        if not ("\u4e00" <= ch <= "\u9fff" or ch.isdigit() or ch.isalpha() or ch == " " or ch == "·"):
             bad.append(ch)
     return bad
 
@@ -83,7 +83,7 @@ def check_week(tag):
 
         vname = (r.get("视频文件名") or "").strip()
         if vname:
-            if not re.match(r"^\d{4}-\d{2}-\d{2}_\d{4}_[A-Z]+_", vname):
+            if not re.match(r"^\d{4}-\d{2}-\d{2}_\d{4}_[A-Za-z]+_", vname):
                 probs.append("%s 成片命名不合规：%s" % (key, vname))
             if not vname.endswith("_8s.mp4"):
                 probs.append("%s 成片名未以 _8s.mp4 结尾：%s" % (key, vname))
