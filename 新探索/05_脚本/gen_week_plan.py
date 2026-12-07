@@ -32,7 +32,7 @@ FIELDS = [
     "成图", "视频文件名", "状态", "高端", "BGM",
 ]
 # 形态专属附加列（下游兼容空值，不影响 27 列主口径）
-EXTRA_FIELDS = ["形态", "维度标签", "rows_ref", "数据月份", "数据来源",
+EXTRA_FIELDS = ["形态", "维度标签", "切面", "rows_ref", "数据月份", "数据批次", "数据来源",
                  "上市时间", "能源类型", "price", "file"]
 
 
@@ -146,6 +146,8 @@ def _normalize(rows):
             rec["对比方式"] = "rank"
         elif mode == "single":
             rec["对比方式"] = "single"
+        elif mode == "review_rank":
+            rec["对比方式"] = "review"
         img, video = _filenames(rec)
         rec["成图"] = img
         rec["视频文件名"] = video
@@ -162,7 +164,8 @@ def _validate_compare(rows):
     compare = [r for r in rows if r["对比方式"] in ("A", "C", "G", "E")]
     probs += G.validate(compare)
     for r in rows:
-        form_id = {"rank": "rank", "single": "single"}.get(r["对比方式"])
+        form_id = r.get("形态") or {"rank": "rank", "single": "single",
+                                   "review": "review_rank"}.get(r["对比方式"])
         if form_id:
             try:
                 probs += get_form(form_id).check(r, None)
