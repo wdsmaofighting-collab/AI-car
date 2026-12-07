@@ -68,13 +68,18 @@ def _is_banned(row):
 _ITEMS = {"level": ["suv", "jc", "mpv"], "energy": ["pure_ev", "phev", "erev", "fuel"]}
 
 
-def fetch(month, count, energy="all", level=""):
-    """直连接口返回原始 JSON。month: 202609 单月 / 500 近半年 / 1000 近一年。"""
+def fetch(month, count, energy="all", level="", brand_id=None):
+    """直连接口返回原始 JSON。month: 202609 单月 / 500 近半年 / 1000 近一年。
+
+    brand_id 给定后按品牌过滤（品牌榜专用）。
+    """
     params = ["month=%s" % month, "count=%d" % count, "rank_data_type=11"]
     if ENERGY.get(energy) is not None:
         params.append("new_energy_type=%d" % ENERGY[energy])
     if level:
         params.append("outter_detail_type=%s" % LEVEL[level])
+    if brand_id:
+        params.append("brand_id=%s" % brand_id)
     url = API + "?" + "&".join(params)
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=15) as r:
@@ -162,6 +167,46 @@ def pick_band(band_idx, month="202610", count=5, used=None):
         if len(picked) >= count:
             break
     label = "%s·%s" % (seg, ITEM_CN.get(energy, energy))
+    return label, picked, added
+
+
+# 品牌榜轮换清单：(品牌显示名, brand_id)。均为热门国产、10 月在售车型 ≥5 款。
+BRANDS = [
+    ("比亚迪", 16),
+    ("吉利银河", 858),
+    ("长安启源", 870),
+    ("零跑汽车", 207),
+    ("哈弗", 17),
+    ("五菱汽车", 39),
+    ("理想汽车", 202),
+    ("小鹏汽车", 195),
+    ("埃安", 242),
+    ("深蓝汽车", 515),
+]
+
+
+def pick_brand(brand_idx, month="202610", count=5, used=None):
+    """按品牌取该品牌旗下 10 月车型销量 Top5。
+
+    返回 (label, rows, added_names)：rows 已剔处罚车、周内车系去重。
+    """
+    name, bid = BRANDS[brand_idx % len(BRANDS)]
+    used = used or set()
+    data = fetch(month, 50, energy="all", brand_id=bid)
+    rows = extract(data)
+    picked, added = [], []
+    for r in rows:
+        if _is_banned(r):
+            continue
+        key = _norm(r.get("series_name"))
+        if key in used:
+            continue
+        picked.append(r)
+        added.append(r.get("series_name"))
+        used.add(key)
+        if len(picked) >= count:
+            break
+    label = "%s品牌" % name
     return label, picked, added
 
 

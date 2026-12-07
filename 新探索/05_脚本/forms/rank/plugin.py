@@ -13,8 +13,12 @@ class Plugin(FormPlugin):
 
     def pick_week(self, ctx, used):
         month = ctx.get("month", "202610")
-        band_idx = ctx.get("sub_idx", 0)
-        label, rows, _added = selector.pick_band(band_idx, month=month, count=5, used=used)
+        idx = ctx.get("sub_idx", 0)
+        mode = ctx.get("mode", "band")
+        if mode == "brand":
+            label, rows, _added = selector.pick_brand(idx, month=month, count=5, used=used)
+        else:
+            label, rows, _added = selector.pick_band(idx, month=month, count=5, used=used)
         return label, rows
 
     def compose_copy(self, rec, idx):

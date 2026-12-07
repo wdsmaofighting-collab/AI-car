@@ -13,6 +13,7 @@ import argparse
 import collections
 import csv
 import os
+import re
 import subprocess
 import sys
 
@@ -35,16 +36,30 @@ EXTRA_FIELDS = ["形态", "维度标签", "rows_ref", "数据月份", "数据来
                  "上市时间", "能源类型", "price", "file"]
 
 
-def _pick_compare_pool(old_rows, n=7):
-    """从老链路选题里挑 n 条对比：三车 E 优先，再补两车 A/C/G；周内车系不撞。"""
+def _norm_car(x):
+    return re.sub(r"[\s.\-·()（）]", "", str(x or "")).lower()
+
+
+def _pick_compare_pool(old_rows, n=7, excluded_norm=None):
+    """从老链路选题里挑 n 条对比：三车 E 优先，再补两车 A/C/G；周内车系不撞。
+
+    excluded_norm：上一周已用车系（归一化），本周对比避让，避免跨周同车重复。
+    """
+    excluded_norm = excluded_norm or set()
     e = [r for r in old_rows if r["对比方式"] == "E"]
     ag = [r for r in old_rows if r["对比方式"] in ("A", "C", "G")]
     pool, used = [], set()
+
+    def _hit(rs):
+        cs = [c for c in (rs.get("车A"), rs.get("车B"), rs.get("车C")) if c]
+        return any(_norm_car(c) in excluded_norm for c in cs)
 
     def _take(rs):
         for r in rs:
             cs = [c for c in (r.get("车A"), r.get("车B"), r.get("车C")) if c]
             if any(c in used for c in cs):
+                continue
+            if _hit(r):
                 continue
             pool.append(r)
             used.update(cs)
@@ -59,10 +74,55 @@ def _pick_compare_pool(old_rows, n=7):
     return pool
 
 
+def _week_used(hist_raw, pool):
+    """本周选题避让集合：上周已用车系 + 本周对比已用车系，供单车速览排除。"""
+    used = set(hist_raw)
+    for r in pool:
+        for k in ("车A", "车B", "车C"):
+            v = (r.get(k) or "").strip()
+            if v:
+                used.add(v)
+    return used
+
+
+def _load_history_used(next_path):
+    """读最近一周正式台账，返回 (原始车名集合, 归一化车名集合)，供跨周避让。"""
+    d = os.path.join(G.C.BASE, "02_参数库")
+    raw, norm = set(), set()
+    if not os.path.isdir(d):
+        return raw, norm
+    cands = []
+    for fn in os.listdir(d):
+        if not fn.startswith("排期台账_") or not fn.endswith(".csv"):
+            continue
+        if "_旧_" in fn or fn == os.path.basename(next_path):
+            continue
+        cands.append(os.path.join(d, fn))
+    def _file_date(p):
+        m = re.match(r"排期台账_(\d{4}-\d{2}-\d{2})", os.path.basename(p))
+        return m.group(1) if m else ""
+
+    cands.sort(key=_file_date)  # 无日期别名文件排最后，日期台账按时间升序
+    for p in cands[-1:]:  # 只避让最近一周，避免候选被历史抽干
+        try:
+            for r in csv.DictReader(open(p, encoding="utf-8-sig")):
+                for k in ("车A", "车B", "车C"):
+                    v = (r.get(k) or "").strip()
+                    if v:
+                        raw.add(v)
+                        norm.add(_norm_car(v))
+        except Exception:  # noqa: BLE001
+            continue
+    return raw, norm
+
+
 def _filenames(rec):
-    """按新槽位日期时点重算成图与成片文件名；rank/single 成图沿用编排层结果。"""
+    """按新槽位日期时点重算成图与成片文件名；rank/single 成图沿用编排层结果。
+
+    成图前缀口径与绘制层一致：MM-DD 带横杠（12-07_...），不要去掉横杠。
+    """
     mode = rec["对比方式"]
-    day = rec["日期"][5:].replace("-", "")
+    day = rec["日期"][5:]
     hhmm = rec["时点"].replace(":", "")
     if mode == "E":
         img = "%s_%s_E_%svs%svs%s.png" % (day, hhmm, rec["车A"], rec["车B"], rec["车C"])
@@ -131,13 +191,15 @@ def main():
     cars = G.load_master()
     pairs, trios, highs, mids = G.load_pool()
     old_rows = G.build(pairs, trios, highs, mids, cars)
-    pool = _pick_compare_pool(old_rows, a.pool_n)
-    print("对比池 %d 条（E %d｜A/C/G %d）" % (
+    hist_raw, hist_norm = _load_history_used(G.SCHED_NEXT)
+    pool = _pick_compare_pool(old_rows, a.pool_n, excluded_norm=hist_norm)
+    print("对比池 %d 条（E %d｜A/C/G %d）；跨周避让已用车系 %d 台" % (
         len(pool),
         sum(1 for r in pool if r["对比方式"] == "E"),
-        sum(1 for r in pool if r["对比方式"] in ("A", "C", "G"))))
+        sum(1 for r in pool if r["对比方式"] in ("A", "C", "G")),
+        len(hist_norm)))
 
-    rows = build_week(a.start, month=a.month, compare_pool=pool)
+    rows = build_week(a.start, month=a.month, used=_week_used(hist_raw, pool), compare_pool=pool)
     rows = _normalize(rows)
 
     probs = _validate_compare(rows)

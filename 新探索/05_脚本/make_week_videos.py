@@ -303,7 +303,11 @@ def compose_one(rec, index, bgm, *, force=False, mode=None):
     os.makedirs(OUTDIR, exist_ok=True)
     os.makedirs(COVDIR, exist_ok=True)
     voice = os.path.join(AUDDIR, base + ".mp3")
-    vp, backend = tts(txt, voice, C.speaker_for(index))
+    if os.path.exists(voice) and os.path.getsize(voice) > 1000:
+        # 文案未变：复用已有配音，重建视频不重复消耗 TTS 额度
+        vp, backend = voice, "cached"
+    else:
+        vp, backend = tts(txt, voice, C.speaker_for(index))
     if not vp:
         return {"ok": False, "reason": "TTS失败", "text": txt, "rec": rec}
 

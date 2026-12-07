@@ -1,5 +1,10 @@
 # -*- coding: utf-8 -*-
-"""整周排期编排：一天三槽，三形态轮转，周内各 7 条（铁律 68）。
+"""整周排期编排：一天三槽，双榜单 + 对比/单车隔天轮换（铁律 68）。
+
+每日骨架：
+  07:00 价位段×能源销量榜（rank_band）
+  11:00 热门国产车企品牌榜（rank_brand，该品牌旗下 Top5）
+  19:00 对比 / 单车速览隔天轮换（4 对比 + 3 单车）
 
 链路：allocate 分槽 → 各插件 pick_week 选题 → 编排层映射台账字段 →
 各插件 compose_copy 回填文案；榜单 rows 落 json 快照，台账只存 rows_ref。
@@ -8,7 +13,7 @@
 """
 import datetime
 
-from forms import ROTATION, get_form
+from forms import get_form
 from forms.rank import snapshot
 
 SLOTS = ["07:00", "11:00", "19:00"]
@@ -31,16 +36,27 @@ def week_dates(start):
 
 
 def allocate(start, month="500"):
-    """返回 21 个槽位的形态分配骨架列表（未填选题/文案）。"""
+    """返回 21 个槽位的形态分配骨架列表（未填选题/文案）。
+
+    07:00 价位能源榜 / 11:00 品牌榜 / 19:00 对比·单车隔天。
+    内部键 rank_band、rank_brand 落台账时统一归为形态 rank。
+    """
     dates = week_dates(start)
     plan = []
     for di, date in enumerate(dates):
-        for si, tm in enumerate(SLOTS):
-            s = di * 3 + si
-            plan.append({
-                "槽位": s, "日期": date, "星期": WEEKDAY[di],
-                "时点": tm, "形态": ROTATION[s % len(ROTATION)],
-            })
+        compare = di % 2 == 0  # 偶数天对比：周一/三/五/日 共 4 条；其余 3 条单车
+        plan.append({
+            "槽位": di * 3, "日期": date, "星期": WEEKDAY[di],
+            "时点": "07:00", "形态": "rank_band",
+        })
+        plan.append({
+            "槽位": di * 3 + 1, "日期": date, "星期": WEEKDAY[di],
+            "时点": "11:00", "形态": "rank_brand",
+        })
+        plan.append({
+            "槽位": di * 3 + 2, "日期": date, "星期": WEEKDAY[di],
+            "时点": "19:00", "形态": "compare" if compare else "single",
+        })
     return plan
 
 
@@ -103,14 +119,15 @@ def _fill_single(rows, slots, used):
     return missing
 
 
-def _fill_rank(rows, slots, month, week_idx):
-    """销量榜：按价位段×能源规格取 Top5 → rows 落快照 → 文案回填。"""
+def _fill_rank(rows, slots, month, mode):
+    """销量榜：band=价位段×能源，brand=国产品牌旗下 Top5；rows 落快照 → 文案回填。"""
     form = get_form("rank")
     used = set()
     for i, slot in enumerate(slots):
         rec = _base_row(slot, i + 1)
+        rec["形态"] = "rank"
         label, rrows = form.pick_week(
-            {"month": month, "sub_idx": i}, used=used)
+            {"month": month, "sub_idx": i, "mode": mode}, used=used)
         rec.update({
             "维度标签": label, "rows": rrows,
             "数据月份": _month_label(month), "数据来源": "懂车帝",
@@ -129,8 +146,15 @@ def build_week(start, month="500", used=None, compare_pool=None, week_idx=0):
     groups = _by_form(plan)
     rows = []
     _fill_compare(rows, groups.get("compare", []), compare_pool)
+    # 本周对比已用车系纳入避让，单车速览不再跨形态撞同车系
+    for r in rows:
+        for k in ("车A", "车B", "车C"):
+            v = (r.get(k) or "").strip()
+            if v:
+                used.add(v)
     _fill_single(rows, groups.get("single", []), used)
-    _fill_rank(rows, groups.get("rank", []), month, week_idx)
+    _fill_rank(rows, groups.get("rank_band", []), month, "band")
+    _fill_rank(rows, groups.get("rank_brand", []), month, "brand")
     rows.sort(key=lambda r: r["槽位"])
     return rows
 

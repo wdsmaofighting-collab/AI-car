@@ -41,9 +41,10 @@ def compose_copy(rec, idx):
         voice = "%s榜，%s领跑。" % (label, rows[0]["series_name"]) if rows else "%s榜，本期上榜见画面。" % label
 
     title = head
-    short = label[:16]
+    # 平台短标题/话题不支持间隔号等特殊字符，发布前清洗
+    short = label[:16].replace("·", "")
     tags = [label, rows[0]["series_name"]] if rows else [label]
-    tags = [t for t in tags if t]
-    desc = "%s，数据来源懂车帝，%s。" % (head, rec.get("数据月份") or "")
+    tags = [t.replace("·", "") for t in tags if t]
+    desc = "%s。" % head
     desc = desc + "\n\n" + " ".join("#" + t for t in tags)
     return {"标题": title, "短标题": short, "配音": voice, "描述": desc}

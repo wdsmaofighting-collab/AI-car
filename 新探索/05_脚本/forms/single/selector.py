@@ -53,16 +53,31 @@ def fresh_cars(today=None):
     return fresh
 
 
+def _root(s):
+    """剥离能源/版本后缀，取车系主体，用于同车系跨版本避让。"""
+    s = _norm(s)
+    for suf in ("em-i", "emi", "dm-i", "dmi", "hi4-t", "phev", "reev",
+                "ev", "dm", "pro", "plus", "max", "ultra", "增程", "插混", "纯电"):
+        if s.endswith(suf):
+            s = s[:-len(suf)]
+            break
+    return s
+
+
 def candidates(used=None, today=None):
     """分两类返回：(可用候选 list[总表行], 缺料清单 list[dict])。
 
     缺料 = 有参数但素材库匹配不到车图；这类不进排期，转人工补料。
+    避让按剥离后缀后的车系根名匹配：同车系不同能源版本（星舰7 EV / 星舰7 EM-i）也判重复。
     """
     used = used or set()
+    used_roots = [_root(x) for x in used]
     fresh = fresh_cars(today)
     ok, missing = [], []
     for car, r in fresh.items():
-        if car in used:
+        cr = _root(car)
+        clash = any(cr == u or (len(u) >= 4 and (u in cr or cr in u)) for u in used_roots)
+        if clash:
             continue
         if _is_banned(car):
             continue

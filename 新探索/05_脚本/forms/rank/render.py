@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 """销量榜卡片渲染：深墨绿科技风，5~10 行榜单（排名分级 + 车图 + 车名品牌 + 销量 + 占比）。
 
-卡面必须标注数据来源与月份（铁律 70）；只渲染总表/接口实有字段，不编数据。
+卡面标注数据月份；不标注外部数据来源；只渲染总表/接口实有字段，不编数据。
 占比 = 该车销量 / 本期前 N 名合计销量（本地算，不依赖接口 share 字段）。
 """
 import hashlib
+import io
 import json
 import os
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutTimeout
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -28,8 +28,8 @@ LINE = (64, 110, 100)
 IMG_CACHE = os.path.join(C.BASE, "01_素材库", "rank_images")
 os.makedirs(IMG_CACHE, exist_ok=True)
 
-_IMG_EXEC = ThreadPoolExecutor(max_workers=4)
-_IMG_TIMEOUT = 6
+_IMG_TIMEOUT = 20
+_IMG_RETRY = 3
 
 FB = r"C:\Windows\Fonts\msyhbd.ttc"
 FR = r"C:\Windows\Fonts\msyh.ttc"
@@ -48,29 +48,45 @@ def _font(size, bold=True):
 
 def _download(url):
     req = urllib.request.Request(url, headers={
-        "User-Agent": "Mozilla/5.0", "Referer": "https://www.dongchedi.com/",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36",
+        "Referer": "https://www.dongchedi.com/",
     })
     with urllib.request.urlopen(req, timeout=_IMG_TIMEOUT) as r:
         return r.read()
 
 
 def _car_image(url):
-    """下载/缓存榜单车图，返回 PIL 图；超时/失败返回 None（留空不阻塞整卡）。"""
+    """下载/缓存榜单车图，返回 PIL 图；超时/失败返回 None（留空不阻塞整卡）。
+
+    串行下载避免 Windows SSL 握手排队超时；缓存先校验可被 PIL 打开，损坏即清除重下。
+    """
     if not url:
         return None
     fn = os.path.join(IMG_CACHE, hashlib.md5(url.encode("utf-8")).hexdigest()[:12] + ".png")
-    if not os.path.exists(fn):
+    if os.path.exists(fn):
         try:
-            data = _IMG_EXEC.submit(_download, url).result(timeout=_IMG_TIMEOUT)
-            if not data:
-                return None
-            with open(fn, "wb") as f:
-                f.write(data)
-        except (FutTimeout, Exception):
-            return None
+            return Image.open(fn).convert("RGBA")
+        except Exception:
+            try:
+                os.remove(fn)
+            except OSError:
+                pass
+    data = None
+    for _ in range(_IMG_RETRY):
+        try:
+            data = _download(url)
+            if data:
+                break
+        except Exception:  # noqa: BLE001
+            data = None
+    if not data:
+        return None
     try:
-        return Image.open(fn).convert("RGBA")
-    except Exception:
+        im = Image.open(io.BytesIO(data)).convert("RGBA")
+        with open(fn, "wb") as f:
+            f.write(data)
+        return im
+    except Exception:  # noqa: BLE001
         return None
 
 
@@ -88,7 +104,6 @@ def render_card(rec, idx=0):
     label = rec.get("维度标签") or ""
     title = rec.get("标题") or ("%s销量榜" % label if label else "销量榜")
     month = rec.get("数据月份") or ""
-    source = rec.get("数据来源") or "懂车帝"
 
     im = Image.new("RGB", (W, H), BG_BOT)
     d = ImageDraw.Draw(im)
@@ -131,7 +146,7 @@ def render_card(rec, idx=0):
     for i, row in enumerate(rows):
         y = top + i * row_h
         row_rects.append([y, y + row_h - 16])
-        rank = int(row.get("rank") or i + 1)
+        rank = i + 1  # 展示序号按榜单顺序重排，不沿用接口原始排名（剔车后会跳号）
         # 行卡片
         d.rounded_rectangle((40, y, 1040, y + row_h - 16), radius=22, fill=PANEL)
         # 排名方块
@@ -152,10 +167,6 @@ def render_card(rec, idx=0):
         # 占比（本地算）
         share = int(row.get("count") or 0) / total * 100
         d.text((1000, y + 42), "%.1f%%" % share, font=_font(20, False), fill=SUB, anchor="ra")
-
-    # 底部来源
-    d.text((W / 2, 1780), "数据来源：%s公开销量数据（零售量）· AI评车出品" % source,
-           font=_font(19, False), fill=SUB, anchor="mm")
 
     lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
     ld = ImageDraw.Draw(lay)

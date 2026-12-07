@@ -56,39 +56,74 @@ def _is_new(s):
 
 
 def _collect(r):
-    """六组要点；空值项在画卡时过滤。"""
+    """五组要点；空值项在画卡时过滤。燃油车给油耗/油箱/标号，新能源给续航/耗电/电池。"""
     power = m.power_str(r)
     sys_pwr = ("%skW · %sN·m" % (_g(r, "最大功率(kW)"), _g(r, "最大扭矩(N·m)"))) if _g(r, "最大功率(kW)") else ""
     accel = (_g(r, "官方0-100km/h加速(s)") + "s") if _g(r, "官方0-100km/h加速(s)") else ""
+    top = (_g(r, "最高车速(km/h)") + "km/h") if _g(r, "最高车速(km/h)") else ""
     gear = _g(r, "变速箱")
+
     ev = m.ev_range(r)
-    loss = _g(r, "最低荷电状态油耗(L/100km)WLTC") or _g(r, "最低荷电状态油耗(L/100km)CLTC") or _g(r, "最低荷电状态油耗(L/100km)NEDC")
+    loss = (_g(r, "最低荷电状态油耗(L/100km)WLTC") or _g(r, "最低荷电状态油耗(L/100km)CLTC")
+            or _g(r, "最低荷电状态油耗(L/100km)NEDC"))
     loss = (loss + "L/100km") if loss else ""
     kwh = (_g(r, "百公里耗电量(kWh/100km)") + "kWh/100km") if _g(r, "百公里耗电量(kWh/100km)") else ""
-    bat = " ".join(x for x in (_g(r, "电池类型"), _g(r, "电池能量(kWh)") + "kWh" if _g(r, "电池能量(kWh)") else "") if x)
+    bat = " ".join(x for x in (_g(r, "电池类型"),
+                               _g(r, "电池能量(kWh)") + "kWh" if _g(r, "电池能量(kWh)") else "") if x)
+    fuel_use = m.fuel(r)
+    tank = (_g(r, "油箱容积(L)") + "L") if _g(r, "油箱容积(L)") else ""
+    fuel_no = _clean(_g(r, "燃油标号"))
+
     dims = m.dims_str(r)
     wb = (_g(r, "轴距(mm)") + "mm") if _g(r, "轴距(mm)") else ""
     susp = m.susp_str(r)
     trunk = (_clean(_g(r, "后备厢容积(L)")) + "L") if _g(r, "后备厢容积(L)") else ""
+    mass = m.mass_str(r)
+    drive = m.drive_str(r)
+
     scr = m.screen(r)
     seat = m.seat_mat(r)
     spk = _first(_g(r, "扬声器数量"))
     sunroof = _clean(_g(r, "天窗类型"))
+
     cruise = _first(_g(r, "巡航系统"))
     camera = _first(_g(r, "驾驶辅助影像"))
     radar = _clean(_g(r, "前/后驻车雷达"))
     tire = _clean(_g(r, "前轮胎规格"))
     airbag = _clean(_g(r, "主/副驾驶座安全气囊"))
     airbag = ("%s驾" % airbag) if airbag else ""
-    amb = _clean(_g(r, "车内环境氛围灯"))
+    tpms = _clean(_g(r, "胎压监测功能"))
+    war = m.warranty(r)
+
+    et = r.get("能源类型", "")
+    # 能耗组按能源分支，避免燃油车整组空掉
+    if m.is_bev(r):
+        energy = [("纯电续航", ev), ("百公里耗电", kwh), ("电池", bat)]
+    elif "插" in et or "增程" in et:
+        energy = [("纯电续航", ev), ("亏电油耗", loss), ("电池", bat)]
+    else:
+        energy = [("综合油耗", fuel_use), ("油箱容积", tank), ("燃油标号", fuel_no)]
+
+    power_items = [("动力总成", power), ("系统综合", sys_pwr), ("变速箱", gear)]
+    if accel:
+        power_items.append(("零百加速", accel))
+    elif top:
+        power_items.append(("最高车速", top))
+
+    space_items = [("车身尺寸", dims), ("轴距", wb), ("悬架", susp)]
+    space_items.append(("整备质量", mass) if mass else ("后备厢", trunk))
+
+    comfort = [("巡航", cruise), ("驾驶影像", camera),
+               ("轮胎", tire), ("安全气囊", airbag), ("整车质保", war)]
+    if tpms:
+        comfort.insert(3, ("胎压监测", tpms))
 
     return [
-        ("动力", [("动力总成", power), ("系统综合", sys_pwr), ("零百加速", accel), ("变速箱", gear)]),
-        ("能耗", [("纯电续航", ev), ("亏电油耗", loss), ("百公里耗电", kwh), ("电池", bat)]),
-        ("空间底盘", [("车身尺寸", dims), ("轴距", wb), ("悬架", susp), ("后备厢", trunk)]),
+        ("动力", power_items),
+        ("能耗", energy),
+        ("空间底盘", space_items),
         ("座舱", [("中控屏", scr), ("座椅材质", seat), ("音响", spk), ("天窗", sunroof)]),
-        ("舒适安全", [("巡航", cruise), ("驾驶影像", camera), ("驻车雷达", radar),
-                 ("轮胎", tire), ("安全气囊", airbag), ("氛围灯", amb)]),
+        ("舒适安全", comfort),
     ]
 
 
@@ -169,10 +204,10 @@ def render_card(rec, idx=0):
     imgp = os.path.join(m.IMGS, file_name) if file_name else ""
     if imgp and os.path.exists(imgp):
         car_img = m.Image.open(imgp).convert("RGBA")
-        car_img.thumbnail((500, 230), m.Image.LANCZOS)
-        im.paste(car_img, (int(W / 2 - car_img.width / 2), 392 + (230 - car_img.height) // 2), car_img)
+        car_img.thumbnail((520, 220), m.Image.LANCZOS)
+        im.paste(car_img, (int(W / 2 - car_img.width / 2), 390 + (220 - car_img.height) // 2), car_img)
 
-    RH = 60
+    RH = 58
     groups = [(t, [(l, v) for l, v in items if v])
               for t, items in _collect(r)]
     groups = [(t, it) for t, it in groups if it]
@@ -183,24 +218,25 @@ def render_card(rec, idx=0):
         d.rounded_rectangle((60, y, 260, y + 40), radius=26, fill=theme["beam"])
         m.ctext(d, 160, y + 8, title, m.font(26), INK)
         body_h = rows * RH
-        top = y + 40 + max(14, (card_h - 40 - 18 - body_h) // 2)
+        top = y + 40 + max(12, (card_h - 40 - 16 - body_h) // 2)
         for i, (l, v) in enumerate(items):
             cx = 110 if i % 2 == 0 else 560
             cy = top + (i // 2) * RH
             d.text((cx, cy), l, font=m.font(20, False), fill=theme["sub"])
-            d.text((cx, cy + 30), v, font=m.fit(d, v, 420, 25, True), fill=INK)
+            d.text((cx, cy + 28), v, font=m.fit(d, v, 420, 25, True), fill=INK)
 
-    TOP, BOTTOM, GAP = 630, 1700, 22
-    base = [18 + 40 + ((len(it) + 1) // 2) * RH + 18 for _, it in groups]
+    TOP, BOTTOM, GAP = 624, 1700, 16
+    base = [16 + 40 + ((len(it) + 1) // 2) * RH + 16 for _, it in groups]
     total_base = sum(base) + GAP * max(0, len(groups) - 1)
-    extra = max(0, (BOTTOM - TOP) - total_base) // max(1, len(groups))
+    # 多余空间均摊到组间间距，卡片本身按内容紧凑，不再被拉高撑白
+    gap = GAP + (max(0, (BOTTOM - TOP) - total_base) // max(1, len(groups) - 1)) if len(groups) > 1 else GAP
     y = TOP
     group_rects = []
     for i, (title, items) in enumerate(groups):
-        ch = base[i] + extra
+        ch = base[i]
         group_rects.append([y, y + ch])
         draw_group(y, title, items, ch)
-        y += ch + GAP
+        y += ch + gap
 
     m.ctext(d, W / 2, 1760, "这台车适不适合你，看完卖点自己判断", m.font(28, False), theme["sub"])
     m.ctext(d, W / 2, 1828, "想看哪台车的速览，评论区点名", m.font(26, False), theme["sub"])
