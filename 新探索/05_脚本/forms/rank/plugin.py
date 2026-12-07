@@ -4,6 +4,7 @@ from forms.base import FormPlugin
 from forms.rank import selector, copy, check as check_mod
 from forms.rank import render as render_mod
 from forms.rank import video as video_mod
+from forms.rank import plan as plan_mod
 
 
 class Plugin(FormPlugin):
@@ -32,3 +33,6 @@ class Plugin(FormPlugin):
 
     def check(self, rec, prof=None):
         return check_mod.check(rec, prof)
+
+    def fill_rows(self, rows, slots, ctx, used):
+        return plan_mod.fill_rows(rows, slots, ctx, used)

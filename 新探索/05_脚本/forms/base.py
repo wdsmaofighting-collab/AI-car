@@ -38,3 +38,12 @@ class FormPlugin:
     def check(self, rec, prof):
         """形态专属自检，返回问题列表；通用项由 core.gate 统一跑。"""
         return []
+
+    # ---- 编排钩子（可选覆盖）----
+    def fill_rows(self, rows, slots, ctx, used):
+        """排期编排：把本形态的槽位填成台账行并追加进 `rows`。
+
+        ctx 携带 month / compare_pool / week_idx / mode 等编排上下文；
+        used 为跨形态避让车系集合（可写回）。默认空实现，插件按需覆盖。
+        """
+        return []
