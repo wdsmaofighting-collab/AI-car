@@ -19,6 +19,8 @@ SLOTS = ["07:00", "11:00", "19:00"]
 WEEKDAY = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
 # 测评榜（review_rank）每周固定 1 条，放在周三 11:00 顶替品牌榜；存量扩充后可调
 REVIEW_DAY = 2
+# 集团品牌榜（corp_rank）每周固定 1 条，放在周二 11:00；切面按周轮换
+CORP_DAY = 1
 
 
 def week_dates(start):
@@ -39,7 +41,12 @@ def allocate(start, month="500"):
     plan = []
     for di, date in enumerate(dates):
         compare = di % 2 == 0  # 偶数天对比：周一/三/五/日 共 4 条；其余 3 条单车
-        noon_form = "review_rank" if di == REVIEW_DAY else "rank_brand"
+        if di == REVIEW_DAY:
+            noon_form = "review_rank"
+        elif di == CORP_DAY:
+            noon_form = "corp_rank"
+        else:
+            noon_form = "rank_brand"
         plan.append({
             "槽位": di * 3, "日期": date, "星期": WEEKDAY[di],
             "时点": "07:00", "形态": "rank_band",

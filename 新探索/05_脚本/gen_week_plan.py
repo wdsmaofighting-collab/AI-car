@@ -148,6 +148,8 @@ def _normalize(rows):
             rec["对比方式"] = "single"
         elif mode == "review_rank":
             rec["对比方式"] = "review"
+        elif mode == "corp_rank":
+            rec["对比方式"] = "corp"
         img, video = _filenames(rec)
         rec["成图"] = img
         rec["视频文件名"] = video
@@ -173,6 +175,9 @@ def _validate_compare(rows):
                 probs.append("%s %s 自检异常：%r" % (r["日期"], r["时点"], e))
     # 标题/配音扎堆、套话、标签重复只在对比池内统计；跨形态撞名不算同质化
     probs += G.similarity_check(compare)
+    # 集团榜内部多条（总览/分层/车型卡）同形态扎堆自检
+    corp = [r for r in rows if r.get("形态") == "corp_rank"]
+    probs += G.similarity_check(corp)
     return probs
 
 

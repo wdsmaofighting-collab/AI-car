@@ -9,7 +9,7 @@ _REGISTRY = {}
 _LOADED = False
 
 # 周内形态轮转顺序（可配置）；新增形态在此登记即可，不改 core
-ROTATION = ["compare", "single", "rank", "review_rank"]
+ROTATION = ["compare", "single", "rank", "review_rank", "corp_rank"]
 
 
 def register(plugin):
@@ -57,3 +57,8 @@ def _ensure_loaded():
         register(_rrp.Plugin())
     except Exception as e:  # noqa: BLE001
         print("[forms] review_rank 插件加载失败：%s" % e)
+    try:
+        from forms.corp_rank import plugin as _cp
+        register(_cp.Plugin())
+    except Exception as e:  # noqa: BLE001
+        print("[forms] corp_rank 插件加载失败：%s" % e)
