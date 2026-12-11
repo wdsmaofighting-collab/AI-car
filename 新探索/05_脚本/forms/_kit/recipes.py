@@ -10,6 +10,7 @@ from core import config as C
 
 from . import draw, theme
 from . import check as check_mod
+from . import voice
 
 
 def _save(im, rec):
@@ -69,94 +70,24 @@ def render(form_id, rec, idx=0):
     return _save(im, rec)
 
 
-def _wan(s):
-    """数值转口播口径：196,494 → 19.6万；不足一万原样念。"""
-    try:
-        n = float(str(s).replace(",", "").replace("，", ""))
-    except (TypeError, ValueError):
-        return str(s or "")
-    if n >= 10000:
-        return "%.1f万" % (n / 10000.0)
-    return ("%d" % n) if n == int(n) else ("%.1f" % n)
+def _voice(rec, form_id=""):
+    """口播：交给 voice 模块按形态出钩子（见 voice.py）。
+
+    这里只做兼容——没有 form_id 的旧调用按版式兜底，不再念"第1第2第3"。
+    """
+    return voice.speak(form_id, rec)
 
 
-def _voice(rec):
-    kind = rec.get("版式")
-    head = "%s。%s。" % (rec["标题"], rec.get("副标") or "")
-    if kind == "rank":
-        lines = []
-        for r in rec.get("rows", [])[:3]:
-            name = (r.get("title") or "").replace("/", " ").split(" ")[0].strip()
-            vals = "，".join(_wan(v) for v in r.get("vals", [])[:2] if v)
-            lines.append("第%d，%s，%s" % (r.get("rank", 0), name, vals))
-        return head + "。".join(lines) + "。完整榜单见图。"
-    if kind == "rank2":
-        # 大行卡：title 里常带一长串车系名（"斯巴鲁 森林人/力狮/傲虎…"），
-        # 只念第一段（品牌或细分），再把主数值转成"万"，否则一条能念到 30 秒
-        lines = []
-        for r in rec.get("rows", [])[:3]:
-            name = (r.get("title") or "").replace("/", " ").split(" ")[0].strip()
-            v = (r.get("vals") or [""])[0]
-            lines.append("第%d，%s，%s" % (r.get("rank", 0), name, _wan(v)))
-        return head + "。".join(lines) + "。完整榜单见图。"
-    if kind == "bar":
-        top = rec.get("rows", [])[:3]
-
-        def _bt(x):
-            if isinstance(x, dict):
-                return (x.get("name") or x.get("title") or "",
-                        "{:,.0f}".format(x.get("value") or 0))
-            return x[0], (x[2] if len(x) > 2 else "")
-
-        return head + "。".join("%s，%s 亿" % _bt(t) for t in top) + "。"
-    if kind == "vs":
-        return head + "左侧%s，右侧%s，逐项对比见图。" % (
-            (rec.get("left") or {}).get("head", ""), (rec.get("right") or {}).get("head", ""))
-    if kind == "series":
-        return head + "整体走势逐月抬升，2 月受春节影响为低点。"
-
-    def _kv(d, key):
-        for row in d.get("rows") or []:
-            if row and row[0] == key:
-                return row[1]
-        return ""
-
-    if kind == "epair":
-        L, R = rec.get("left") or {}, rec.get("right") or {}
-        return head + "%s 指导价 %s、%s；%s 指导价 %s、%s。逐项对比见图。" % (
-            L.get("car", ""), _kv(L, "指导价"), _kv(L, "百公里电耗"),
-            R.get("car", ""), _kv(R, "指导价"), _kv(R, "百公里电耗"))
-    if kind == "gpair":
-        L, R = rec.get("left") or {}, rec.get("right") or {}
-        return head + "%s 在售 %s 款、%s 个品牌；%s 在售 %s 款、%s 个品牌。明细见图。" % (
-            L.get("group", ""), L.get("total", ""), L.get("nbrand", ""),
-            R.get("group", ""), R.get("total", ""), R.get("nbrand", ""))
-    if kind == "gtree":
-        return head + "%s 旗下 %d 个品牌的产品树，行高按在售车系数排。" % (
-            rec.get("集团", ""), len(rec.get("品牌们") or []))
-    if kind == "brief":
-        ts = [(r.get("title") or "") for r in (rec.get("rows") or [])[:3]]
-        ts = [t for t in ts if t]
-        return head + ("%s。一共六条，都在这张图里。" % "、".join(ts) if ts else "")
-    # 兜底：有结论句就念结论，没有就只说标题+副标，别硬凑，也别留两个句号
-    tail = (rec.get("footer") or rec.get("tip") or "").strip(" 。；;，,")
-    if tail and len(tail) > 6:
-        return head + tail + "。"
-    return head.rstrip("。") + "。"
-
-
-def _desc(rec):
-    tag = rec.get("标签") or "车市"
-    return ("%s｜%s\n%s\n#AI评车 #%s #汽车数据" %
-            (rec["标题"], rec.get("副标") or "", _voice(rec)[:120], tag.replace(" ", "")))
+def _desc(rec, form_id=""):
+    return voice.describe(form_id, rec)
 
 
 def copy(form_id, rec, idx=0):
     return {
         "标题": "%s｜%s" % (rec["标题"], rec.get("副标") or ""),
         "短标题": rec["标题"],
-        "配音": _voice(rec),
-        "描述": _desc(rec),
+        "配音": voice.speak(form_id, rec),
+        "描述": voice.describe(form_id, rec),
     }
 
 
@@ -174,6 +105,7 @@ def video(form_id, rec, idx=0, force=False, bgm=None, mode=None):
     try:
         from . import video_kit
         img = render(form_id, rec, idx)
-        return video_kit.compose(img, copy(form_id, rec, idx), bgm=bgm, mode=mode, force=force)
+        return video_kit.compose(img, copy(form_id, rec, idx), bgm=bgm, mode=mode,
+                                 force=force, form_id=form_id, idx=idx)
     except Exception as e:  # pragma: no cover
         return {"ok": False, "reason": str(e), "form": form_id}

@@ -27,6 +27,8 @@ Set-Location 'D:\work\副业\ai_-car\新探索\05_脚本'
 & $py 'tools\inventory.py'                   # 数据存量盘点，看还能出几期
 & $py 'tools\video_all.py'                   # 12 形态全出片（13 条，约 2 分钟）
 & $py 'tools\video_all.py' --only=brand --force   # 只重做品牌榜
+& $py 'tools\homogeneity_check.py'            # 同质化自检，退出码 0 才算过
+& $py 'tools\grab_frame.py x.mp4 27 out.png'  # 精确抽第 N 帧（-ss 会落到关键帧，这个不会）
 
 Set-Location fetchers
 & $py '刷新台账.py'                          # 刷台账 + 报新鲜度
@@ -89,15 +91,38 @@ tip footer left right 集团 品牌们 brand head xs series 成图
 
 ## 成片链路（已接通）
 
-`forms/_kit/video_kit.py` 包了 short-video-kit 的 svk：成图 + 口播 → 竖屏 mp4 + 封面。
+`forms/_kit/video_kit.py` 负责成图 + 口播 → 竖屏 mp4 + 封面；配音仍用 svk 的 SAMI，
+合成这一段自己接管（ffmpeg filter 结构与 `svk.compose` 一致）。
 
-- **时长跟着配音走，不加速**。svk 默认 total=8s / max_vo=7.3s，会把 18 秒的榜单口播 atempo 压成 7 秒（听着像快进）；这里先出配音、量出真实时长，再造临时 cfg 传下去。实测 13 条落在 10.2~20.8 秒。
-- **揭幕占全片 45%**（上限 9 秒），短片段不揭太快、长片段不揭完干等。
+三条硬约束：
+
+1. **片长 ≤ 10 秒**（`HARD_MAX = 9.8`）。先出配音、量真实时长，再 `total = min(9.8, max(8.4, dur+2.6))`，
+   配音念完后留 2.6 秒看完整图；只有口播顶到上限时才微加速（最多 1.35 倍）。
+   口播硬顶 40 字（`voice.HOOK_MAX`），实测 8.4~9.8 秒。
+2. **五种动效轮换**，按 `form_id` 分派（`MODES_BY_FORM`），同一批不重复揭幕方式：
+   | 动效 | 做法 | 常用形态 |
+   |---|---|---|
+   | `wipe` | 上→下揭，吃满总长 72%，跟着口播念 | A1 召回、B3 出口、D3 国别 |
+   | `rise` | 下→上揭 | C1 快讯、D1 营收 |
+   | `flush` | 左→右擦 | B2 细分、B6 保值率 |
+   | `cascade` | 标题先落 + 内容右→左 | B1 品牌榜、B4 集团 |
+   | `focus` | 从 1.18 倍推镜回落 | A2 能耗、B5 积分、D2 走势 |
+
+   原语只有"整图 copy + 背景色矩形遮罩"和"crop+resize"，不用 paste 位移（paste 在长序列里出过残帧）。
+   遮罩边界只落在标题区下沿的空白带（`hs = 0.20H`）或整幅边，不切文字行。
+3. **BGM 按形态分派**（`BGM_BY_FORM`，12 首轮换，同一首最多用 2 条）。
+   想回到原来的固定曲《无人扶我青云志》，设环境变量 `AI_CAR_BGM_FIXED=1` 即可。
+
+文案层在 `forms/_kit/voice.py`：一个形态注册一个钩子（`@hook("form_id")`），
+开头第一句必须是这个形态独有的叙事角度——反差 / 算钱 / 提问 / 解密 / 损失感，
+不再出现"第1，X。第2，Y。完整榜单见图"这种骨架。发布描述第一行也是人话钩子，
+标签按形态从池子里取（`voice.TAGS`），不再固定三个 hashtag。
+
+`tools/homogeneity_check.py` 把 13 条放在一起量相似度、开头撞车、动效/BGM 分布、标签重复，
+超阈值退出码 1。改完文案或动效先跑它。
+
 - 输出：`04_成片/<期次>/新形态/`，配音在 `audio/`，封面在 `_cover/`。
-- 口播文案由 `recipes._voice` 按版式分派：rank/rank2 念前三名（长车型名只念品牌段，数值转"万"），brief 念前三条标题，epair/gpair 念两边关键指标，其余用 footer/tip 当结论。
 - 插件不覆盖 `compose_video` 就自动用这套；某个形态要换动效或音色，覆盖该方法即可。
-
-已知限制：svk 只提供 wipe 揭幕和 drop 弹入两种动效，没有推镜/逐行出现；静止段偏长时观感靠配音撑住。
 
 ## 已废弃 / 勿用
 
@@ -105,4 +130,3 @@ tip footer left right 集团 品牌们 brand head xs series 成图
   - `_可合入骨架/` 是早期骨架，主干已实现，**不要再合入**（重复 108 个文件）。
   - `patch_*.py` 是当时的临时补丁，已全部落到主干，**不要重跑**。
   - 唯一有价值的 `smoke_forms.py` / `regress_forms.py` / `inventory.py` 已迁到 `tools/`，原型目录那份可当备份。
-- `forms/_kit/video_kit.py` 始终没建，`recipes.video()` 走 try/except 返回 `{"ok": False}`，成片链路未接通。
