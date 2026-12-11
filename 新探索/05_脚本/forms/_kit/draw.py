@@ -479,7 +479,7 @@ def series_bar(im, d, xs, series, y0=470, y1=1660, legend=True, brand=None,
         paste_asset(d, im, (X0 + 4, y0 - 10, X0 + 88, y0 + 54), brand, brand, kind="logo")
     span = base - plot_top
     group_w = (X1 - X0 - 60) / n
-    bar_w = min(38, group_w * 0.40)
+    bar_w = min(38, max(10, (group_w * 0.78 - 6 * (len(series) - 1)) / len(series)))
     if legend:
         lx = X0 + 108 if brand else X0 + 20
         for label, _, col in series:

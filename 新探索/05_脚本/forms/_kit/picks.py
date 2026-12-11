@@ -43,6 +43,17 @@ def _name(form_id, suffix):
     return "%s_%s.png" % (form_id, suffix)
 
 
+def _num(x):
+    """把台账里的空串 / 字符串数字安全转成 float；转不了返回 None。"""
+    if isinstance(x, (int, float)):
+        return float(x)
+    try:
+        s = str(x).strip().replace(",", "").replace("%", "")
+        return float(s) if s else None
+    except (TypeError, ValueError):
+        return None
+
+
 def _foot(*extra):
     base = [(x, GREY) for x in extra]
     return base + [("样例待核验，禁止正式发布", GREY)]
@@ -60,7 +71,8 @@ def pick_recall(ctx=None):
         out.append({
             "rank": i + 1,
             "title": "%s %s" % (r["品牌"], r["车型"]),
-            "sub": [_short_reason(r["缺陷原因"], 22)],
+            "sub": [_short_reason(r["缺陷原因"], 24),
+                    "修：" + _short_reason(r.get("召回措施") or "—", 20)],
             "asset_brand": r["品牌"],
             "vals": ["{:,.0f}".format(r["数量"]),
                      _corp_short(r["企业"]),
@@ -72,7 +84,7 @@ def pick_recall(ctx=None):
     return {
         "标签": "召回避坑榜", "标题": "谁在召回，为什么",
         "副标": "2026 年公告 · 按单次涉及台数排序",
-        "版式": "rank", "cols": cols, "rows": out, "sub_size": 18,
+        "版式": "rank", "cols": cols, "rows": out, "sub_size": 16,
         "notes": _foot("数据源：市场监管总局缺陷产品召回公告", "同一编号多车型合并计数；台数少不等于风险小，仅反映批次规模"),
         "成图": _name("recall_rank", "召回避坑榜"),
     }
@@ -189,6 +201,21 @@ def pick_group(ctx=None):
 
 
 # ---------------- B5 双积分 ----------------
+def _off_line_raw(actual, target):
+    """实际油耗相对达标线的偏离比例；正数＝超标（要扣分），负数＝低于达标线。"""
+    try:
+        return (float(actual) - float(target)) / float(target)
+    except (TypeError, ZeroDivisionError, ValueError):
+        return 0.0
+
+
+def _off_line(actual, target):
+    d = _off_line_raw(actual, target)
+    if not d:
+        return "—"
+    return ("超 %.0f%%" % (d * 100)) if d > 0 else ("低 %.0f%%" % (-d * 100))
+
+
 def pick_credit(ctx=None):
     rows = load("台账_双积分_2025年度.csv",
                 required=["企业名称", "产量", "油耗积分", "新能源积分", "可交易积分"],
@@ -217,7 +244,9 @@ def pick_credit(ctx=None):
                       "bad" if (r["可交易积分"] or 0) < 0 else False),
                      ("年产量", "%.1f 万辆" % ((r["产量"] or 0) / 1e4), False),
                      ("其中新能源占比", "%.0f%%" % share, False),
-                     ("油耗实测/达标", "%.2f / %.2f L" % (r["油耗实际值"] or 0, r["油耗达标值"] or 0), False)],
+                     ("油耗实测/达标", "%.2f / %.2f L" % (r["油耗实际值"] or 0, r["油耗达标值"] or 0), False),
+                     ("离达标线", _off_line(r["油耗实际值"], r["油耗达标值"]),
+                      "bad" if _off_line_raw(r["油耗实际值"], r["油耗达标值"]) > 0 else False)],
         }
 
     return {
@@ -291,22 +320,26 @@ def pick_corp_revenue(ctx=None):
     out = []
     for r in rows:
         p, y = r["归母净利亿元"], r["净利同比%"]
+        rv = _num(r.get("营收同比%"))
         out.append({
             "name": r["集团"], "value": r["营收亿元"], "brand": r["集团"],
             "sub": "净利率 %.1f%%" % (p / r["营收亿元"] * 100) if p is not None else "",
             "color": (245, 197, 66) if (p or 0) > 0 else (232, 120, 110),
             "vals": [("%+.1f" % p) if p is not None else "—",
-                     ("%+.0f%%" % y) if y is not None else ("转亏" if (p or 0) < 0 else "—")],
+                     ("%+.0f%%" % y) if y is not None else ("转亏" if (p or 0) < 0 else "—"),
+                     ("%+.0f%%" % rv) if rv is not None else "—"],
             "vcolors": {0: (110, 200, 160) if (p or 0) > 0 else (232, 120, 110),
-                        1: (110, 200, 160) if (y or 0) > 0 else (232, 120, 110)},
+                        1: (110, 200, 160) if (y or 0) > 0 else (232, 120, 110),
+                        2: (110, 200, 160) if (rv or 0) > 0 else (232, 120, 110)},
         })
     return {
         "标签": "集团营收", "标题": "前三季度谁赚得多、谁在亏",
         "副标": "2026 三季报 · 营收亿元 / 归母净利亿元",
-        "版式": "bar", "asset": "logo", "max_bar": 300,
+        "版式": "bar", "asset": "logo", "max_bar": 250,
         "val_fmt": ["{:,.0f}"], "名称列": "集团", "营收列名": "营收（亿元）",
-        "cols": [{"w": 122, "label": "净利", "size": 23},
-                 {"w": 100, "label": "同比", "size": 20}],
+        "cols": [{"w": 104, "label": "净利", "size": 21},
+                 {"w": 104, "label": "净利同比", "size": 17},
+                 {"w": 104, "label": "营收同比", "size": 17}],
         "rows": out,
         "notes": _foot("数据源：各集团 2026 年三季报 / 中国经济网汇总",
                        "营收为营业总收入（含合资与出口），净利为归母净利润；单位：亿元"),
@@ -320,14 +353,16 @@ def pick_group_series(ctx=None):
     rows.sort(key=lambda r: r["月份"])
     xs = ["%d月" % int(r["月份"].split("-")[1]) for r in rows]
     series = [("批发（含出口）", [r["批发"] or 0 for r in rows], (245, 197, 66)),
-              ("其中出口", [r["出口"] or 0 for r in rows], (110, 200, 160))]
+              ("国内零售", [r["零售"] or 0 for r in rows], (110, 200, 160)),
+              ("其中出口", [r["出口"] or 0 for r in rows], (130, 170, 235))]
     return {
         "标签": "月度走势", "标题": "比亚迪今年每月卖了多少车",
-        "副标": "1-11 月批发与出口 · 单位：辆",
+        "副标": "1-11 月 批发 / 零售 / 出口 · 单位：辆",
         "版式": "series", "xs": xs, "series": series,
         "brand": "比亚迪", "head": "",
         "rows": rows,
-        "notes": _foot("数据源：比亚迪产销快报 + 易车品牌销量页（批发/出口双口径）",
+        "notes": _foot("数据源：比亚迪产销快报（批发/出口）+ 第三方零售口径（零售列）",
+                       "零售列与集团公告的月度总量口径不同，只反映趋势，不代表国内交付总量",
                        "2 月受春节影响为全年低点；出口占比由年初 53% 回落至 11 月 35%"),
         "成图": _name("group_series", "月度走势"),
     }
