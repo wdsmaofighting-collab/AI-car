@@ -14,6 +14,28 @@ import make_vs_modes as m
 from core import config as C
 
 # 浅色分色 + 白面板；变体在 apply_variant 内按序号轮换
+
+# 图底互动句：日更 21 条如果都印同一句，平台侧等同于同一张模板
+CTA_POOL = [
+    "评论区说说你的选择",
+    "这两台，你更认哪台？",
+    "钱一样，你会怎么选？",
+    "留言告诉我你选谁",
+    "换你，你买哪一台？",
+    "评论区打 1 或 2，说说理由",
+]
+CTA3_POOL = [
+    "三台摆一起，你挑哪台？",
+    "评论区打 1/2/3 说说理由",
+    "同样的钱，你先看哪台？",
+    "三选一，你买哪台？",
+]
+
+
+def _cta(idx, pool=None):
+    pool = pool or CTA_POOL
+    return pool[int(idx or 0) % len(pool)]
+
 os.makedirs(C.IMGDIR, exist_ok=True)
 m.set_theme("light")
 m.PANEL_FILL = "#FFFFFF"
@@ -300,7 +322,7 @@ def draw_pair(rec, mode, idx):
     elif has_boot:
         m.boot_note(d, y2)
     if not deep:
-        m.ctext(d, m.W / 2, 1586, "评论区说说你的选择", m.font(26, False), m.SUB)
+        m.ctext(d, m.W / 2, 1586, _cta(idx), m.font(26, False), m.SUB)
 
     name = "%s_%s_%s_%svs%s.png" % (rec["日期"][5:], rec["时点"].replace(":", ""),
                                     mode, rec["车A"], rec["车B"])
@@ -352,7 +374,7 @@ def draw_D(rec):
     title = "%s %s最狠的五台车" % (band_name, metric)
     sub = "这个价位所有车拉平，只比一个数字：%s" % metric
     yh = m.head(d, "", title, sub)
-    cta = (rec.get("配音") or "").strip() or "你最看重哪一项"
+    cta = "一个价位，只比这一个数"
     m.cta_top(d, yh + 12, cta)
 
     y, maxv = yh + 88, top[0][0]
@@ -473,7 +495,7 @@ def draw_E(rec, idx):
         sub_e = "三台同价位，摆一起只比参数"
     m.ctext(d, m.W / 2, 108, rec["标题"], m.fit(d, rec["标题"], 950, 46), INK)
     m.ctext(d, m.W / 2, 182, sub_e, m.fit(d, sub_e, 900, 22, bold=False), theme["sub"])
-    cta = (rec.get("配音") or "").strip() or "三选一 你买哪台"
+    cta = _cta(idx, CTA3_POOL)
     m.ctext(d, m.W / 2, 232, cta, m.font(24, False), theme["label"])
 
     xs = [270, 540, 810]
@@ -542,7 +564,7 @@ def draw_E(rec, idx):
         d.text((330, yy + 2), line, font=m.fit(d, line, 600, 18, bold=False), fill=theme["sub"])
         yy += 58
 
-    m.ctext(d, m.W / 2, y + box_h + 24, "评论区打 1 / 2 / 3 说说你的理由",
+    m.ctext(d, m.W / 2, y + box_h + 24, _cta(idx, CTA3_POOL),
             m.font(24, False), theme["sub"])
 
     name = "%s_%s_E_%svs%svs%s.png" % (rec["日期"][5:], rec["时点"].replace(":", ""),

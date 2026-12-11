@@ -43,6 +43,44 @@ def _pairs(a, b):
     return difflib.SequenceMatcher(None, a, b).ratio()
 
 
+def _bgm_name(form_id, idx):
+    kw = video_kit.BGM_BY_IDX.get(form_id, {}).get(idx) or video_kit.BGM_BY_FORM.get(form_id, "?")
+    if isinstance(kw, (list, tuple)):
+        return kw[idx % len(kw)] if kw else "?"
+    return kw
+
+
+def collect_legacy():
+    """日更三槽（老形态）那一批：直接读本周台账，按对比方式归到形态。
+
+    老形态不注册专题，pick_week 只返回空骨架，所以这里从台账行取真实 rec。
+    """
+    try:
+        from api import image
+        recs = image.load_rows()
+    except Exception:      # noqa: BLE001
+        return []
+    out = []
+    for i, rec in enumerate(recs):
+        mode = (rec.get("对比方式") or "").strip().upper()
+        fid = "compare" if mode in ("A", "C", "D", "E", "G") else "single"
+        body = voice.speak(fid, rec)
+        out.append({
+            "form": fid + "·日更",
+            "idx": i,
+            "voice": body,
+            "len": len(body),
+            "head6": body[:6],
+            "mode": video_kit.pick_mode(fid, i),
+            "bgm": _bgm_name(fid, i),
+            "tags": tuple([t for t in (rec.get("品牌A"), rec.get("品牌B"), rec.get("品牌C")) if t]
+                          or [rec.get("车A") or ""]),
+            "desc": voice.caption(body, [], ""),
+            "title": rec.get("标题", ""),
+        })
+    return out
+
+
 def collect():
     """跑一遍注册表，拿 13 条真实文案、动效、BGM、标签。"""
     out = []
@@ -61,8 +99,7 @@ def collect():
                 "len": len(body),
                 "head6": body[:6],
                 "mode": video_kit.pick_mode(f.form_id, i),
-                "bgm": video_kit.BGM_BY_IDX.get(f.form_id, {}).get(i)
-                           or video_kit.BGM_BY_FORM.get(f.form_id, "?"),
+                "bgm": _bgm_name(f.form_id, i),
                 "tags": tuple(voice.TAGS.get(f.form_id, [])),
                 "desc": voice.describe(f.form_id, rec),
                 "title": rec.get("标题", ""),
@@ -71,9 +108,12 @@ def collect():
 
 
 def main():
-    rows = collect()
+    rows = collect() + collect_legacy()
     n = len(rows)
     issues = []
+    # 阈值随条数放大：动效 5 种、BGM 12 首，单一模式/单曲的合理上限是"平均 + 2 条"
+    max_mode = max(MAX_ONE_MODE, (n + len(video_kit.MODES) - 1) // len(video_kit.MODES) + 2)
+    max_bgm = max(MAX_ONE_BGM, (n + 11) // 12 + 2)
 
     # 1) 口播相似度：两两比对，抓最像的一对
     sims = []
@@ -137,12 +177,12 @@ def main():
         issues.append("开头撞车 %d 组 > %d" % (len(dup_heads), MAX_SAME_HEAD))
     if len(modes) < MIN_MODES:
         issues.append("动效只用 %d 种 < %d" % (len(modes), MIN_MODES))
-    if modes and max(modes.values()) > MAX_ONE_MODE:
-        issues.append("单一动效 %d 条 > %d" % (max(modes.values()), MAX_ONE_MODE))
+    if modes and max(modes.values()) > max_mode:
+        issues.append("单一动效 %d 条 > %d" % (max(modes.values()), max_mode))
     if len(bgms) < MIN_BGMS:
         issues.append("BGM 只用 %d 首 < %d" % (len(bgms), MIN_BGMS))
-    if bgms and max(bgms.values()) > MAX_ONE_BGM:
-        issues.append("单一 BGM %d 条 > %d" % (max(bgms.values()), MAX_ONE_BGM))
+    if bgms and max(bgms.values()) > max_bgm:
+        issues.append("单一 BGM %d 条 > %d" % (max(bgms.values()), max_bgm))
     if len(dup_tags) > MAX_SAME_TAGS:
         issues.append("标签组合重复 %d 组 > %d" % (len(dup_tags), MAX_SAME_TAGS))
     if hi > 40:

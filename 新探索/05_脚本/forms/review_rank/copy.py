@@ -4,6 +4,7 @@
 只基于清单客观成绩生成；不编分数、不夸大成五星好评。
 切面：综合（综合得分率）/ 乘员（乘员保护）/ VRU（行人保护）/ 主动安全。
 """
+from forms._kit import voice as V
 from forms.review_rank import snapshot, selector
 
 TITLE = "中汽碰撞安全测评榜"
@@ -59,17 +60,17 @@ def compose_copy(rec, idx):
         rate = _fmt(_part_value(rows[0], mode))
         tpls = VOICE_OVERALL if mode == "综合" else VOICE_PART
         vo = [t.format(label=label, a=a, b=b, part=part, rate=rate) for t in tpls]
-        voice = vo[idx % len(vo)]
+        legacy = vo[idx % len(vo)]
     elif rows:
         a = rows[0]["series"]
         rate = _fmt(_part_value(rows[0], mode))
-        voice = "{label}，{a}上榜，{part}{rate}。".format(
+        legacy = "{label}，{a}上榜，{part}{rate}。".format(
             label=label, a=a, part=part, rate=(" " + rate if rate else ""))
     else:
-        voice = "%s，本期上榜车型见画面。" % label
+        legacy = "%s，本期上榜车型见画面。" % label
 
-    if len(voice) > VOICE_MAX:
-        voice = ("%s，%s领跑。" % (label, rows[0]["series"])) if rows else "%s，本期上榜见画面。" % label
+    # 新文案由 _kit.voice 的 review_rank 钩子生成（报得分率差，不念榜单句式）
+    voice = V.speak("review_rank", rec, legacy=legacy)
 
     title = TITLE
     short = label.split("·")[0].replace("·", "")
@@ -77,5 +78,5 @@ def compose_copy(rec, idx):
     if rows:
         tags.append(rows[0]["series"])
     tags = [t.strip().replace("·", "") for t in tags if t and t.strip()]
-    desc = "%s。\n\n" % title + " ".join("#" + t for t in tags)
+    desc = V.caption(voice, tags, "中汽测评口径 · %s" % part)
     return {"标题": title, "短标题": short, "配音": voice, "描述": desc}

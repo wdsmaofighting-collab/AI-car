@@ -2,6 +2,8 @@
 """单车速览文案套池：标题 / 短标题 / 配音 / 描述（话题 2~3 精准标签）。"""
 from gen_next_schedule import clean_name, clean_tag
 
+from forms._kit import voice as V
+
 # 占位符：car 去点车名 / lv 单级别 / es 能源简称 / price 价位
 COPY_S = [
     {"title": "{car} 新车速览", "short": "{car}速览",
@@ -42,18 +44,19 @@ def compose_copy(rec, idx):
 
     title = _strip_punct(tpl["title"].format(**ctx))
     short = _strip_punct(tpl["short"].format(**ctx))
-    voice = tpl["voice"].format(**ctx)
-    desc = tpl["desc"].format(**ctx)
+    legacy = tpl["voice"].format(**ctx)
+    desc_body = tpl["desc"].format(**ctx)
 
     # 长度兜底
     if len(title) > 20:
         title = ctx["car"] + " 速览"
     if not (6 <= len(short) <= 16):
         short = ctx["car"] + "速览"
-    if len(voice) > 30:
-        voice = ctx["car"] + " 卖点一次看清楚"
+
+    # 新文案由 _kit.voice 的 single 钩子生成（价格锚 + 提问）；legacy 仅回退用
+    voice = V.speak("single", rec, legacy=legacy)
 
     tags = [clean_tag(ctx["car"]), clean_tag(ctx["lv"])]
     tags = [t for t in tags if t]
-    desc = desc + "\n\n" + " ".join("#" + t for t in tags)
+    desc = V.caption(voice, tags, desc_body)
     return {"标题": title, "短标题": short, "配音": voice, "描述": desc}

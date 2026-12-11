@@ -16,10 +16,14 @@
 ------
 写完 hook 用 `@hook("form_id")` 注册；不注册就走 `_fallback()`，不会报错。
 """
+import os
 import re
 
 # 口播字数上限（对应 10 秒片长）
 HOOK_MAX = 40
+
+# 回退口子：置 1 时老形态用各自 copy.py 里的旧文案（只在排查问题时开）
+LEGACY_VOICE = os.environ.get("AI_CAR_LEGACY_VOICE", "") == "1"
 
 HOOKS = {}
 
@@ -37,6 +41,12 @@ TAGS = {
     "corp_revenue": ["#车企财报", "#赚钱"],
     "group_series": ["#比亚迪销量", "#月度数据"],
     "region_export": ["#汽车出口", "#卖到哪"],
+    # ---- 日更三槽（老形态，2026-12-11 并入）----
+    "rank": ["#汽车销量", "#买车参考"],
+    "compare": ["#选车", "#同价位"],
+    "single": ["#新车速览", "#看车"],
+    "review_rank": ["#碰撞测试", "#买车看安全"],
+    "corp_rank": ["#车系盘点", "#品牌布局"],
 }
 
 # 描述里的"看图看什么"，按版式分化
@@ -349,6 +359,150 @@ def _region(rec):
         (r0.get("vals") or ["", ""])[1], tail)
 
 
+# ---------------- 日更三槽（老形态，2026-12-11 并入新文案层）----------------
+def _cn(n):
+    """销量口语化：12345 → 1万2千；196494 → 19.6万。"""
+    n = int(round(float(n or 0)))
+    if n >= 10000:
+        return ("%d万" % (n // 10000)) if not (n % 10000) else ("%.1f万" % (n / 10000.0))
+    return "%d" % n
+
+
+def _money(raw):
+    """'0.01万' → '100 块'；'0.20万' → '2000 块'；'—'/'-'/'同价' → ''。"""
+    s = str(raw or "").strip()
+    if s in ("", "-", "—", "－", "0", "0.0", "同价"):
+        return ""
+    n = _num(s)
+    if n is None:
+        return ""
+    if "万" in s:
+        return ("%d 块" % round(n * 10000)) if n < 1 else ("%.1f 万" % n)
+    return "%d 块" % round(n)
+
+
+@hook("rank")
+def _sale_rank(rec):
+    rows = [r for r in (rec.get("rows") or []) if isinstance(r, dict)]
+    if not rows:
+        return None
+    label = (rec.get("维度标签") or "").replace("销量榜", "").strip() or "这个价位"
+    a = rows[0].get("series_name") or rows[0].get("title") or ""
+    n = rows[0].get("count")
+    if not a or n is None:
+        return None
+    if len(rows) >= 2:
+        b, m = rows[1].get("series_name") or "", rows[1].get("count") or 0
+        gap = n - m
+        if m and gap > m * 0.6:          # 拉开档次：报差额
+            return "%s，%s 卖了 %s 台，比第二名 %s 多 %s 台。" % (label, a, _cn(n), b, _cn(gap))
+        return "%s，%s 以 %s 台压线第一，%s 咬到 %s 台。" % (label, a, _cn(n), b, _cn(m))
+    return "%s，%s 卖了 %s 台，登顶。" % (label, a, _cn(n))
+
+
+@hook("review_rank")
+def _safety(rec):
+    rows = [r for r in (rec.get("rows") or []) if isinstance(r, dict)]
+    if not rows:
+        return None
+    a = rows[0].get("series") or ""
+    mode = rec.get("切面") or "综合"
+    if mode != "综合":
+        return "碰撞测评 %s 这项，%s 排第一。" % (mode, a) if a else None
+    v = rows[0].get("score_rate")
+    if not a or v is None:
+        return None
+    if len(rows) >= 2:
+        b, v2 = rows[1].get("series") or "", rows[1].get("score_rate")
+        if v2 is not None:
+            return "碰撞测评，%s 综合得分率 %.1f%%，%s 差 %.1f 个点。" % (a, v, b, v - v2)
+    return "碰撞测评 %d 款，%s 综合得分率 %.1f%%，最高。" % (len(rows), a, v)
+
+
+@hook("corp_rank")
+def _corp_brand(rec):
+    subject = _short(rec.get("主体名") or "")
+    kind = rec.get("卡型")
+    rows = [r for r in (rec.get("rows") or []) if isinstance(r, dict)]
+    if kind == "detail":
+        n = 0
+        try:
+            from forms.corp_rank import snapshot as _snap
+            n = len(_snap.resolve(rec)["items"])
+        except Exception:      # noqa: BLE001
+            n = 0
+        if n and subject:
+            return "%s 在售 %d 款，一款一款摆出来。" % (subject, n)
+        return None
+    if kind == "branches":
+        total = sum(r.get("series_count") or 0 for r in rows)
+        if rows and subject:
+            return "%s 旗下 %d 个子品牌，在售 %d 款。" % (subject, len(rows), total)
+        return None
+    if len(rows) >= 2:
+        a, b = rows[0].get("corp") or "", rows[1].get("corp") or ""
+        ca, cb = rows[0].get("series_count") or 0, rows[1].get("series_count") or 0
+        if a and b:
+            return "%s 在售 %d 款排第一，%s 差 %d 款。" % (a, ca, b, ca - cb)
+    if rows:
+        return "%s 在售 %d 款，车系最多。" % (rows[0].get("corp"), rows[0].get("series_count") or 0)
+    return None
+
+
+@hook("single")
+def _single(rec):
+    car = (rec.get("车A") or rec.get("车系") or "").strip()
+    if not car:
+        return None
+    lv = (rec.get("级别") or "").split(" / ")[0].strip()
+    es = (rec.get("能源简称") or rec.get("能源类型") or "").strip()
+    price = str(rec.get("price") or "").strip()
+    if price in ("", "-"):
+        price = ""
+    body = (lv + es) or "这个级别"
+    if price:
+        return "%s 卖 %s 万，%s，这钱你还想挑谁？" % (car, price, body)
+    return "%s 这台 %s，值不值得排进你的清单？" % (car, body)
+
+
+@hook("compare")
+def _versus(rec):
+    mode = (rec.get("对比方式") or "").strip().upper()
+    a = (rec.get("车A") or "").strip()
+    b = (rec.get("车B") or "").strip()
+    c = (rec.get("车C") or "").strip()
+    gap = _money(rec.get("价差"))
+
+    if mode == "D":                        # 排行类：只有一个主题，说"几台摆一起"
+        t = re.sub(r"[ 　]+", " ", (rec.get("标题") or "")).strip(" 。？")
+        if not t:
+            return None
+        return ("%s，前五名摆一张图。" if len(t) % 2 else "%s？五台逐台比。") % t
+    if mode == "E" or c:                   # 三车
+        if not (a and b and c):
+            return None
+        return ("三台同价位：%s、%s、%s。" if len(a) % 2 else "%s、%s、%s，一个价位三台车。") % (a, b, c)
+    if not (a and b):
+        return None
+    if mode == "C":                        # 跨级：一个价位，两种取舍
+        return "同价，%s 配置堆满，%s 级别更高，你选哪个？" % (a, b)
+    if not gap:                            # 两车同价
+        return "同价，%s 对 %s，一样的钱两种活法，你选哪个？" % (a, b)
+    # 两车有价差：六套骨架里只有三套提"差多少"，其余讲同价/直接对撞，
+    # 避免同一批片子全是"差 X 块"一种腔调
+    seed = sum(ord(ch) for ch in str(rec.get("日期") or "") + str(rec.get("时点") or "")
+               + str(rec.get("标题") or ""))
+    k = (len(a) * 3 + len(b) * 5 + seed) % 6
+    return [
+        "%s 和 %s 摆一张图，你选哪台？" % (a, b),
+        "%s 还是 %s？差 %s。" % (a, b, gap),
+        "%s 块，%s 和 %s 就这点差距。" % (gap, a, b),
+        "同价段两台车：%s 对上 %s。" % (a, b),
+        "%s 对 %s，价差 %s，怎么挑？" % (a, b, gap),
+        "只差 %s：%s、%s。" % (gap, a, b),
+    ][k]
+
+
 def _fallback(rec):
     """没有专属钩子的形态：标题 + 结论句，绝不念"第1第2第3"。"""
     head = (rec.get("标题") or "").strip("。") + "。"
@@ -358,8 +512,13 @@ def _fallback(rec):
     return head
 
 
-def speak(form_id, rec):
-    """出这条片子的口播。"""
+def speak(form_id, rec, legacy=None):
+    """出这条片子的口播。
+
+    legacy：老形态 copy.py 里的旧文案，只在 AI_CAR_LEGACY_VOICE=1 时启用（回退口子）。
+    """
+    if LEGACY_VOICE and legacy:
+        return _fit(legacy)
     fn = HOOKS.get(form_id)
     t = None
     if fn:
@@ -384,3 +543,13 @@ def describe(form_id, rec):
     second = rec.get("副标") or VIEW.get(rec.get("版式"), "看图")
     tags = ["#AI评车"] + [t for t in TAGS.get(form_id, []) if t]
     return "%s\n%s · %s\n%s" % (first, rec.get("标签") or "车市", second, " ".join(tags))
+
+
+def caption(body, tags, second=""):
+    """老形态用的描述拼装：第一行钩子 + 第二行标签·口径 + 第三行 hashtag。
+
+    与 describe() 的区别：标签由各形态自己给（通常带车名/品牌名），分发更精准。
+    """
+    first = re.split(r"。|！|？", body or "")[0].strip() or (body or "").strip()
+    tagstr = " ".join("#" + str(t).lstrip("#") for t in (tags or []) if t)
+    return "%s\n%s\n%s" % (first, second or "看图看细节", tagstr)

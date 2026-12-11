@@ -6,6 +6,7 @@
 """
 import re
 
+from forms._kit import voice as V
 from forms.corp_rank import snapshot
 
 MAXVO = 30
@@ -44,7 +45,7 @@ def compose_copy(rec, idx):
             "%s 目前在售 %d 款，一起盘点。" % (subject, n),
             "盘点 %s 在售的 %d 款车型。" % (subject, n),
         ]
-        voice = _fit(vo_pool[idx % len(vo_pool)], "%s 在售车型见画面。" % subject)
+        legacy = _fit(vo_pool[idx % len(vo_pool)], "%s 在售车型见画面。" % subject)
         title = "%s在售车型全览" % subject
         tags = [subject, "在售车型", "车系盘点"]
         short = (subject + "在售车型")[:16]
@@ -55,7 +56,7 @@ def compose_copy(rec, idx):
             "%s 布局 %d 个子品牌，在售 %d 款。" % (subject, len(rows), total),
             "看 %s 旗下各子品牌车型布局。" % subject,
         ]
-        voice = _fit(voice_pool[idx % len(voice_pool)], "%s 品牌布局见画面。" % subject)
+        legacy = _fit(voice_pool[idx % len(voice_pool)], "%s 品牌布局见画面。" % subject)
         title = "%s品牌布局" % subject
         tags = [subject, "品牌布局", "车系盘点"]
         short = (subject + "品牌布局")[:16]
@@ -73,10 +74,13 @@ def compose_copy(rec, idx):
             vo_pool = ["车系盘点，%s 上榜。" % a]
         else:
             vo_pool = ["本期上榜品牌见画面。"]
-        voice = _fit(vo_pool[idx % len(vo_pool)], "各品牌车系盘点，见画面。")
+        legacy = _fit(vo_pool[idx % len(vo_pool)], "各品牌车系盘点，见画面。")
         title = "各品牌在售车系盘点"
         tags = ["车系盘点", "在售车款"] + [r["corp"] for r in rows[:2]]
         short = title[:16]
+
+    # 新文案由 _kit.voice 的 corp_rank 钩子生成；legacy 仅回退用
+    voice = V.speak("corp_rank", rec, legacy=legacy)
 
     # 话题去空格/取中文段，去重保序，落 2~3 个
     seen, clean_tags = set(), []
@@ -88,5 +92,5 @@ def compose_copy(rec, idx):
     tags = clean_tags[:3]
     if len(short) < 6:
         short = (short + "盘点")[:16]
-    desc = "%s。\n\n" % title + " ".join("#" + t for t in tags)
+    desc = V.caption(voice, tags, "车系数量口径 · 逐款看图")
     return {"标题": title, "短标题": short, "配音": voice, "描述": desc}

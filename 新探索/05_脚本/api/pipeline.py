@@ -168,11 +168,16 @@ def rebuild(key=None, date=None, tm=None, what=STEPS, backup=True, dry=False, lo
             info = _probe(paths["video"])
             if info.get("width") != "1080" or info.get("height") != "1920":
                 problems.append("成片尺寸 %sx%s ≠ 1080x1920" % (info.get("width"), info.get("height")))
-            if info.get("nb_frames") != str(C.NFRAME):
-                problems.append("成片帧数 %s ≠ %d" % (info.get("nb_frames"), C.NFRAME))
+            # 片长按配音真实时长走（8.4~9.8 秒），不再固定 8 秒 / 240 帧；只卡 10 秒上限
             try:
-                if abs(float(info.get("duration", 0)) - C.TOTAL) > 0.05:
-                    problems.append("成片时长 %s ≠ %.1f" % (info.get("duration"), C.TOTAL))
+                dur = float(info.get("duration", 0) or 0)
+                if dur > 10.0:
+                    problems.append("成片时长 %.2fs 超 10 秒上限" % dur)
+                elif dur < 6.5:
+                    problems.append("成片时长 %.2fs 过短，配音可能没念完" % dur)
+                nb = float(info.get("nb_frames", 0) or 0)
+                if nb and dur and abs(nb / dur - C.FPS) > 1.5:
+                    problems.append("成片帧率 %.1f ≠ %d" % (nb / dur, C.FPS))
             except ValueError:
                 pass
         try:
@@ -188,7 +193,7 @@ def rebuild(key=None, date=None, tm=None, what=STEPS, backup=True, dry=False, lo
             for p in problems:
                 log("  ✗ %s" % p)
             return {"ok": False, "key": key, "problems": problems, "paths": paths}
-        log("  自检通过：1080x1920 / %d 帧 / %.0fs / 封面两种尺寸齐全" % (C.NFRAME, C.TOTAL))
+        log("  自检通过：1080x1920 / %ss（≤10s） / 封面两种尺寸齐全" % info.get("duration", "?"))
         done.append("check")
 
     log("=" * 64)

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """销量榜文案：榜题 / 口播（只点冠亚军）/ 话题标签（铁律 70）。"""
+from forms._kit import voice as V
 from forms.rank import snapshot
 
 
@@ -29,22 +30,20 @@ def compose_copy(rec, idx):
             "%s销量前两名：%s领跑，%s紧随其后。" % (label, a, b),
             "看%s榜，%s拿了头名，%s排第二。" % (label, a, b),
         ]
-        voice = vo[idx % len(vo)]
+        legacy = vo[idx % len(vo)]
     elif rows:
         a = rows[0]["series_name"]
-        voice = "%s榜，%s卖了%s台第一。" % (label, a, _cn(rows[0]["count"]))
+        legacy = "%s榜，%s卖了%s台第一。" % (label, a, _cn(rows[0]["count"]))
     else:
-        voice = "%s榜，本期上榜车型见画面。" % label
+        legacy = "%s榜，本期上榜车型见画面。" % label
 
-    # 配音超 30 字上限时缩成只点冠军的短句，避免 8 秒念不完
-    if len(voice) > 30:
-        voice = "%s榜，%s领跑。" % (label, rows[0]["series_name"]) if rows else "%s榜，本期上榜见画面。" % label
+    # 新文案由 _kit.voice 的 rank 钩子生成（差值/反差开头）；legacy 仅回退用
+    voice = V.speak("rank", rec, legacy=legacy)
 
     title = head
     # 平台短标题/话题不支持间隔号等特殊字符，发布前清洗
     short = label[:16].replace("·", "")
     tags = [label, rows[0]["series_name"]] if rows else [label]
     tags = [t.replace("·", "") for t in tags if t]
-    desc = "%s。" % head
-    desc = desc + "\n\n" + " ".join("#" + t for t in tags)
+    desc = V.caption(voice, tags, "第三方零售口径 · 完整排名看图")
     return {"标题": title, "短标题": short, "配音": voice, "描述": desc}

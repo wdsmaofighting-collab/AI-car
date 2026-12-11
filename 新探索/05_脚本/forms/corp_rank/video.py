@@ -1,14 +1,21 @@
 # -*- coding: utf-8 -*-
-"""corp_rank 成片：配音 → 合成 → 封面帧。
+"""corp_rank 成片：网格车型卡/品牌树由图出好，文案与合成走 _kit。
 
-复用 `make_week_videos.compose_one`；网格车型卡按行分组落 rows.json sidecar，
-走 rows 逐行弹入动效（首帧为完整网格卡）。规格沿用 8.0s / 30fps / 240 帧。
+原来走 rows 逐行弹入（8.0s 固定）；现在按配音时长定片长、动效按 idx 轮换。
+回退：AI_CAR_LEGACY_VIDEO=1 时用旧 rows / 8 秒链路。
 """
+import os
+
 import make_week_videos as V
 from core import media
 
+from forms._kit import video_kit
+
+_LEGACY = os.environ.get("AI_CAR_LEGACY_VIDEO", "") == "1"
+
 
 def compose_video(rec, idx, force=False, bgm=None, mode=None):
-    bgm = bgm or media.bgm_for(idx, (rec.get("BGM") or "").strip())
-    # 有 rows.json sidecar 即走 rows 逐行弹出；mode 显式指定时以指定为准
-    return V.compose_one(rec, idx, bgm=bgm, force=force, mode=mode or "rows")
+    if _LEGACY:
+        bgm = bgm or media.bgm_for(idx, (rec.get("BGM") or "").strip())
+        return V.compose_one(rec, idx, bgm=bgm, force=force, mode=mode or "rows")
+    return video_kit.compose_by_rec("corp_rank", rec, idx, force=force, bgm=bgm, mode=mode)

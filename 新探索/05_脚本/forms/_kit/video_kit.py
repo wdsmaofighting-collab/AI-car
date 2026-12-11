@@ -56,15 +56,21 @@ MODES_BY_FORM = {
     "group_compare": "cascade",     # 集团对拍：标题落 + 内容右滑
     "brand_sales": "cascade",
     "export_brand": "wipe",
-    "credit_compare": "focus",
+    "credit_compare": "flush",
     "used_value": "flush",
     "industry_brief": "rise",       # 快讯：整图上推
     "corp_revenue": "rise",
-    "group_series": "focus",
+    "group_series": "rise",
     "region_export": "wipe",
+    # ---- 日更三槽（老形态）：每天三条、同一形态隔天就出现，所以给候选池按 idx 轮换 ----
+    "rank": ("wipe", "focus", "flush"),
+    "compare": ("cascade", "rise", "focus"),
+    "single": ("focus", "wipe", "rise"),
+    "review_rank": ("wipe", "cascade", "flush"),
+    "corp_rank": ("rise", "flush", "wipe"),
 }
 # B4 同形态出两张，第二张换一种动效
-MODE_BY_IDX = {"group_compare": {0: "cascade", 1: "focus"}}
+MODE_BY_IDX = {"group_compare": {0: "cascade", 1: "wipe"}}
 
 # BGM 按形态分派：一个形态一首，尽量不撞
 BGM_BY_FORM = {
@@ -80,8 +86,14 @@ BGM_BY_FORM = {
     "corp_revenue": "myheart",
     "group_series": "青云志",
     "region_export": "雷军",
+    # ---- 日更三槽（老形态）：一天三条、周内 9~21 条，池要够大才不会天天同一首 ----
+    "rank": ("气场", "wake", "loyal", "anothersunrise"),
+    "compare": ("唯我", "超模", "breath", "loyal", "wake"),
+    "single": ("breath", "wake", "anothersunrise", "myheart"),
+    "review_rank": ("气场", "enennn", "myheart", "唯我"),
+    "corp_rank": ("青云志", "雷军", "威士忌", "loyal"),
 }
-BGM_BY_IDX = {"group_compare": {0: "唯我", 1: "超模"}}
+BGM_BY_IDX = {"group_compare": {0: "唯我", 1: "雷军"}}
 
 
 def _load_svk():
@@ -113,13 +125,17 @@ def video_dir():
 
 
 def pick_mode(form_id, idx=0):
-    return MODE_BY_IDX.get(form_id, {}).get(idx) or MODES_BY_FORM.get(form_id, DEFAULT_MODE)
+    v = MODE_BY_IDX.get(form_id, {}).get(idx) or MODES_BY_FORM.get(form_id, DEFAULT_MODE)
+    # 一个形态可以登记动效池（tuple），按本条序号轮换——日更高频形态靠这个避免天天同一个揭幕
+    if isinstance(v, (list, tuple)):
+        return v[idx % len(v)] if v else DEFAULT_MODE
+    return v
 
 
 def cfg_for(dur):
     """按配音真实时长造一份临时配置：片长卡进 10 秒，揭幕吃满前半段。"""
     m = _load_svk()
-    total = round(min(HARD_MAX, max(8.4, dur + 2.6)), 2)   # 配音念完后留 2.6s 看完整图
+    total = round(min(HARD_MAX, max(7.8, dur + 2.6)), 2)   # 配音念完后留 2.6s 看完整图
     return replace(
         m["config"].CONFIG,
         total=total,
@@ -139,7 +155,7 @@ def _ease(t):
     return 1 - (1 - t) ** 3
 
 
-def _frames(img, mode, cfg):
+def _frames(img, mode, cfg, card_lead=0.0):
     """逐帧产出 RGB 图：wipe / rise / flush / cascade / focus。
 
     原语只有两个：整图 copy 后画背景色矩形遮罩（硬边擦除），或 crop+resize 缩放。
@@ -148,11 +164,16 @@ def _frames(img, mode, cfg):
     边界约定：
       竖直边界只落在 hs（标题区下沿的空白带）或整幅边，不切行；
       水平边擦沿全高走，只在 X 方向推进，不切行。
+
+    card_lead: 片头先给完整图的帧数（发布版缩略图取首帧，必须是一整张卡）。
     """
     W, H = img.size
     bg = img.getpixel((6, 6))
     body = int(cfg.total * cfg.fps)
     hs = int(H * 0.20)                     # 标题区 / 内容区的安全分界线
+
+    for _ in range(max(0, int(card_lead * cfg.fps))):
+        yield img.copy()
 
     if mode == "wipe":                     # 上 → 下 揭（跟着口播念）
         need = max(1, int(cfg.wipe_sec * cfg.fps))
@@ -211,7 +232,7 @@ def _frames(img, mode, cfg):
         yield img.crop(tuple(int(v) for v in box)).resize((W, H), Image.BILINEAR)
 
 
-def _render(image, voice, out, bgm, mode, cfg):
+def _render(image, voice, out, bgm, mode, cfg, card_lead=0.0):
     """自己拼 ffmpeg 命令（filter 结构与 svk.compose 一致），返回 (code, err)。"""
     m = _load_svk()
     from svk.audio import probe_duration
@@ -221,7 +242,8 @@ def _render(image, voice, out, bgm, mode, cfg):
     if vd > cfg.max_vo:
         rate = min(1.35, vd / cfg.max_vo)
     atempo = ("atempo=%.3f," % rate) if rate > 1.001 else ""
-    lead_ms = int(cfg.lead * 1000)
+    # 配音要等完片头全图再开口，否则第一句压在封面卡上
+    lead_ms = int((cfg.lead + card_lead) * 1000)
 
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     nframe = int(cfg.total * cfg.fps)
@@ -259,7 +281,7 @@ def _render(image, voice, out, bgm, mode, cfg):
     with open(logp, "wb") as lf:
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=lf)
         try:
-            for f in itertools.islice(_frames(img, mode, cfg), nframe):
+            for f in itertools.islice(_frames(img, mode, cfg, card_lead), nframe):
                 p.stdin.write(f.tobytes())
             p.stdin.close()
         except Exception as e:  # noqa: BLE001
@@ -287,6 +309,8 @@ def _pick_bgm(pool, form_id, idx):
     keys = BGM_BY_IDX.get(form_id, {})
     kw = keys.get(idx) or BGM_BY_FORM.get(form_id)
     if kw:
+        kws = kw if isinstance(kw, (list, tuple)) else (kw,)
+        kw = kws[idx % len(kws)]
         for p in pool:
             if kw in os.path.basename(p):
                 return p
@@ -294,12 +318,13 @@ def _pick_bgm(pool, form_id, idx):
 
 
 def compose(img_path, copy, bgm=None, mode=None, force=False, speaker=None,
-            form_id=None, idx=0):
+            form_id=None, idx=0, card_lead=0.0):
     """成图 + 文案 → mp4。
 
     copy: {"标题", "短标题", "配音", "描述"}，口播取「配音」。
     mode: 不传则按 form_id 分派（见 MODES_BY_FORM）。
     force: 已存在同名 mp4 时是否重做。
+    card_lead: 片头全图时长（老形态发布版首帧当缩略图，取 0.3s；专题片不需要）
     """
     if not img_path or not os.path.exists(img_path):
         return {"ok": False, "reason": "成图不存在：%s" % img_path}
@@ -345,7 +370,7 @@ def compose(img_path, copy, bgm=None, mode=None, force=False, speaker=None,
 
     # 3) 合成
     try:
-        code, err = _render(img_path, vp, out, bgm_path, mode, cfg)
+        code, err = _render(img_path, vp, out, bgm_path, mode, cfg, card_lead)
     except Exception as e:  # noqa: BLE001
         return {"ok": False, "reason": "合成异常 %s: %s" % (type(e).__name__, e)}
 
@@ -372,6 +397,30 @@ def compose(img_path, copy, bgm=None, mode=None, force=False, speaker=None,
         res["warn"] = "口播 %.1fs 已顶到 10 秒上限，配音被微加速 %.2f 倍" % (dur, dur / cfg.max_vo)
     elif dur > MAX_ACCEPT_DUR:
         res["warn"] = "口播 %.1fs 偏长，建议压到 %d 字以内" % (dur, int(MAX_ACCEPT_DUR * 4.6))
+    return res
+
+
+def compose_by_rec(form_id, rec, idx=0, force=False, bgm=None, mode=None, imgdir=None,
+                   card_lead=None):
+    """老形态（日更三槽）用：成图由各自 render 出好，只接管文案与合成。
+
+    与 recipes.video 的区别：不走 recipes.render（老形态有自己的版式与渲染模块），
+    只接上两件事——口播走 voice、时长/动效/BGM 走 video_kit。
+    card_lead 默认给 0.3s：发布版首帧当视频号缩略图，必须是一整张卡。
+    """
+    from . import voice
+
+    name = (rec.get("成图") or "").strip()
+    if not name:
+        return {"ok": False, "reason": "rec 缺「成图」字段"}
+    img = name if os.path.isabs(name) else os.path.join(imgdir or C.IMGDIR, name)
+    if card_lead is None:
+        card_lead = getattr(C, "CARD_LEAD", 0.3)
+    res = compose(img, {"配音": voice.speak(form_id, rec)}, bgm=bgm, mode=mode,
+                  force=force, form_id=form_id, idx=idx, card_lead=card_lead)
+    # 老流水线（api/pipeline）按 r["out"] 取产物名，这里对齐
+    if isinstance(res, dict) and res.get("ok"):
+        res["out"] = res.get("mp4")
     return res
 
 
