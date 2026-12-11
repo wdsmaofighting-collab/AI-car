@@ -1,20 +1,36 @@
 # -*- coding: utf-8 -*-
-"""形态插件注册表与轮转顺序（铁律 68）。
+"""形态插件注册表（自动发现）。
 
-排期层一天三槽按 ROTATION 轮转；新增形态在此登记即可，不改 core。
+扩展方式只有一句：在 forms/ 下新建一个子包，写 plugin.py 声明
+
+    class Plugin(KitPlugin):
+        form_id = "xxx"          # 唯一标识，同时是 picks/recipes 的分派键
+        label = "中文名"
+        topic_freq = "每月"       # 有这一项才算"专题形态"
+        topic_per_year = 12
+
+就会被自动注册，**不需要改这个文件**。绘制、文案、自检、侧车全部继承自 _kit。
 """
+import importlib
+import pkgutil
+
 from forms.base import FormPlugin  # noqa: F401
+from forms.rotation import ROTATION, TOPIC_ORDER, TOPIC_IN_ROTATION  # noqa: F401
 
 _REGISTRY = {}
+_TOPICS = {}
 _LOADED = False
 
-# 周内形态轮转顺序（可配置）；新增形态在此登记即可，不改 core
-ROTATION = ["compare", "single", "rank", "review_rank", "corp_rank"]
+_SKIP = {"base", "rotation", "_kit"}
 
 
 def register(plugin):
-    """登记一个形态插件实例。"""
+    """登记一个形态插件实例；带 topic_freq 的同时进专题表。"""
     _REGISTRY[plugin.form_id] = plugin
+    freq = getattr(plugin, "topic_freq", None)
+    if freq:
+        _TOPICS[plugin.form_id] = (freq, int(getattr(plugin, "topic_per_year", 0) or 0))
+    return plugin
 
 
 def get_form(form_id):
@@ -26,9 +42,22 @@ def get_form(form_id):
 
 
 def all_forms():
-    """按轮转顺序返回已注册插件列表。"""
+    """按日更轮转顺序返回插件；开了 TOPIC_IN_ROTATION 就把专题排在其后。"""
     _ensure_loaded()
-    return [_REGISTRY[f] for f in ROTATION if f in _REGISTRY]
+    order = list(ROTATION) + (list(TOPIC_ORDER) if TOPIC_IN_ROTATION else [])
+    return [_REGISTRY[f] for f in order if f in _REGISTRY]
+
+
+def topic_forms():
+    """专题形态插件列表（按 TOPIC_ORDER 声明顺序）。"""
+    _ensure_loaded()
+    return [_REGISTRY[f] for f in TOPIC_ORDER if f in _REGISTRY]
+
+
+def topics():
+    """{form_id: (频率, 年可做期数)}；新增形态自动出现。"""
+    _ensure_loaded()
+    return {f: _TOPICS[f] for f in TOPIC_ORDER if f in _TOPICS}
 
 
 def _ensure_loaded():
@@ -36,29 +65,19 @@ def _ensure_loaded():
     if _LOADED:
         return
     _LOADED = True
-    # 内置插件惰性导入注册，避免包导入期循环依赖
-    try:
-        from forms.compare import plugin as _cp
-        register(_cp.Plugin())
-    except Exception as e:  # noqa: BLE001
-        print("[forms] compare 插件加载失败：%s" % e)
-    try:
-        from forms.single import plugin as _sp
-        register(_sp.Plugin())
-    except Exception as e:  # noqa: BLE001
-        print("[forms] single 插件加载失败：%s" % e)
-    try:
-        from forms.rank import plugin as _rp
-        register(_rp.Plugin())
-    except Exception as e:  # noqa: BLE001
-        print("[forms] rank 插件加载失败：%s" % e)
-    try:
-        from forms.review_rank import plugin as _rrp
-        register(_rrp.Plugin())
-    except Exception as e:  # noqa: BLE001
-        print("[forms] review_rank 插件加载失败：%s" % e)
-    try:
-        from forms.corp_rank import plugin as _cp
-        register(_cp.Plugin())
-    except Exception as e:  # noqa: BLE001
-        print("[forms] corp_rank 插件加载失败：%s" % e)
+    import forms as _pkg
+    for m in pkgutil.iter_modules(_pkg.__path__):
+        if not m.ispkg or m.name.startswith("_") or m.name in _SKIP:
+            continue
+        try:
+            mod = importlib.import_module("forms.%s.plugin" % m.name)
+            register(getattr(mod, "Plugin")())
+        except Exception as e:  # noqa: BLE001
+            print("[forms] %s 插件加载失败：%s" % (m.name, e))
+
+
+def __getattr__(name):
+    """兼容 `from forms import TOPICS` 的老写法。"""
+    if name == "TOPICS":
+        return topics()
+    raise AttributeError(name)
