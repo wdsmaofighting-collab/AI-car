@@ -32,8 +32,13 @@ class FormPlugin:
         raise NotImplementedError
 
     def compose_video(self, rec, idx, force=False):
-        """成片：配音 → 合成 → 封面，返回 {ok, out, cover, ...}。"""
-        raise NotImplementedError
+        """成片：配音 → 合成 → 封面，返回 {ok, mp4, cover, ...}。
+
+        默认走 `_kit/video_kit`（short-video-kit 的 svk 管线）。
+        形态要换动效/音色/时长时覆盖本方法即可，不影响其它形态。
+        """
+        from ._kit import recipes
+        return recipes.video(self.form_id, rec, idx, force=force)
 
     def check(self, rec, prof):
         """形态专属自检，返回问题列表；通用项由 core.gate 统一跑。"""

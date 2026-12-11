@@ -25,6 +25,8 @@ Set-Location 'D:\work\副业\ai_-car\新探索\05_脚本'
 & $py 'tools\render_all.py' --only=brand     # 只出品牌榜
 & $py 'tools\selfcheck.py'                   # 全链路回归，问题项须为 0
 & $py 'tools\inventory.py'                   # 数据存量盘点，看还能出几期
+& $py 'tools\video_all.py'                   # 12 形态全出片（13 条，约 2 分钟）
+& $py 'tools\video_all.py' --only=brand --force   # 只重做品牌榜
 
 Set-Location fetchers
 & $py '刷新台账.py'                          # 刷台账 + 报新鲜度
@@ -84,6 +86,18 @@ tip footer left right 集团 品牌们 brand head xs series 成图
 
 1. **中段不许空**：`draw.rank_rows` 的 meter 把名称列定宽后，剩余横向空间全给占比条；`draw.rank_rows2` 先算容量再排 pill，等 N 款收口。
 2. **不混口径**：一份图一个口径，规则见 `02_参数库/台账/口径基准.md`。
+
+## 成片链路（已接通）
+
+`forms/_kit/video_kit.py` 包了 short-video-kit 的 svk：成图 + 口播 → 竖屏 mp4 + 封面。
+
+- **时长跟着配音走，不加速**。svk 默认 total=8s / max_vo=7.3s，会把 18 秒的榜单口播 atempo 压成 7 秒（听着像快进）；这里先出配音、量出真实时长，再造临时 cfg 传下去。实测 13 条落在 10.2~20.8 秒。
+- **揭幕占全片 45%**（上限 9 秒），短片段不揭太快、长片段不揭完干等。
+- 输出：`04_成片/<期次>/新形态/`，配音在 `audio/`，封面在 `_cover/`。
+- 口播文案由 `recipes._voice` 按版式分派：rank/rank2 念前三名（长车型名只念品牌段，数值转"万"），brief 念前三条标题，epair/gpair 念两边关键指标，其余用 footer/tip 当结论。
+- 插件不覆盖 `compose_video` 就自动用这套；某个形态要换动效或音色，覆盖该方法即可。
+
+已知限制：svk 只提供 wipe 揭幕和 drop 弹入两种动效，没有推镜/逐行出现；静止段偏长时观感靠配音撑住。
 
 ## 已废弃 / 勿用
 

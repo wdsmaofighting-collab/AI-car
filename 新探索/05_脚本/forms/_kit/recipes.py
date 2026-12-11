@@ -69,14 +69,35 @@ def render(form_id, rec, idx=0):
     return _save(im, rec)
 
 
+def _wan(s):
+    """数值转口播口径：196,494 → 19.6万；不足一万原样念。"""
+    try:
+        n = float(str(s).replace(",", "").replace("，", ""))
+    except (TypeError, ValueError):
+        return str(s or "")
+    if n >= 10000:
+        return "%.1f万" % (n / 10000.0)
+    return ("%d" % n) if n == int(n) else ("%.1f" % n)
+
+
 def _voice(rec):
     kind = rec.get("版式")
     head = "%s。%s。" % (rec["标题"], rec.get("副标") or "")
     if kind == "rank":
         lines = []
         for r in rec.get("rows", [])[:3]:
-            vals = "，".join(str(v) for v in r.get("vals", [])[:2] if v)
-            lines.append("第%d，%s，%s" % (r.get("rank", 0), r["title"], vals))
+            name = (r.get("title") or "").replace("/", " ").split(" ")[0].strip()
+            vals = "，".join(_wan(v) for v in r.get("vals", [])[:2] if v)
+            lines.append("第%d，%s，%s" % (r.get("rank", 0), name, vals))
+        return head + "。".join(lines) + "。完整榜单见图。"
+    if kind == "rank2":
+        # 大行卡：title 里常带一长串车系名（"斯巴鲁 森林人/力狮/傲虎…"），
+        # 只念第一段（品牌或细分），再把主数值转成"万"，否则一条能念到 30 秒
+        lines = []
+        for r in rec.get("rows", [])[:3]:
+            name = (r.get("title") or "").replace("/", " ").split(" ")[0].strip()
+            v = (r.get("vals") or [""])[0]
+            lines.append("第%d，%s，%s" % (r.get("rank", 0), name, _wan(v)))
         return head + "。".join(lines) + "。完整榜单见图。"
     if kind == "bar":
         top = rec.get("rows", [])[:3]
@@ -93,7 +114,35 @@ def _voice(rec):
             (rec.get("left") or {}).get("head", ""), (rec.get("right") or {}).get("head", ""))
     if kind == "series":
         return head + "整体走势逐月抬升，2 月受春节影响为低点。"
-    return head + "。".join((it.get("title") or "") for it in rec.get("rows", [])[:3]) + "。"
+
+    def _kv(d, key):
+        for row in d.get("rows") or []:
+            if row and row[0] == key:
+                return row[1]
+        return ""
+
+    if kind == "epair":
+        L, R = rec.get("left") or {}, rec.get("right") or {}
+        return head + "%s 指导价 %s、%s；%s 指导价 %s、%s。逐项对比见图。" % (
+            L.get("car", ""), _kv(L, "指导价"), _kv(L, "百公里电耗"),
+            R.get("car", ""), _kv(R, "指导价"), _kv(R, "百公里电耗"))
+    if kind == "gpair":
+        L, R = rec.get("left") or {}, rec.get("right") or {}
+        return head + "%s 在售 %s 款、%s 个品牌；%s 在售 %s 款、%s 个品牌。明细见图。" % (
+            L.get("group", ""), L.get("total", ""), L.get("nbrand", ""),
+            R.get("group", ""), R.get("total", ""), R.get("nbrand", ""))
+    if kind == "gtree":
+        return head + "%s 旗下 %d 个品牌的产品树，行高按在售车系数排。" % (
+            rec.get("集团", ""), len(rec.get("品牌们") or []))
+    if kind == "brief":
+        ts = [(r.get("title") or "") for r in (rec.get("rows") or [])[:3]]
+        ts = [t for t in ts if t]
+        return head + ("%s。一共六条，都在这张图里。" % "、".join(ts) if ts else "")
+    # 兜底：有结论句就念结论，没有就只说标题+副标，别硬凑，也别留两个句号
+    tail = (rec.get("footer") or rec.get("tip") or "").strip(" 。；;，,")
+    if tail and len(tail) > 6:
+        return head + tail + "。"
+    return head.rstrip("。") + "。"
 
 
 def _desc(rec):
