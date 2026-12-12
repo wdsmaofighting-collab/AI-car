@@ -65,6 +65,18 @@ BANNED = ("后备厢", "后备箱", "排行", "top5", "销量榜")
 # 成片固定 1080×1920（9:16），封面同尺寸；3:4 版另存 _封面3x4.png 不进闸门
 VIDEO_WH = (1080, 1920)
 
+# ---- 新形态链路口径（2026-12-12 起，17 形态插件统一用 --new）----
+# 专题/榜单形态按时长自适应 8~10 秒（内容长就延长），封面命名跟着「成图名」走，
+# 视频文件名第三段允许中文。旧三形态（对比/单车/销量榜老线）仍按 8.0s 整卡口径，
+# 走不带 --new 的默认分支，两套判据互不污染。
+NEW_D_MIN, NEW_D_MAX = 7.5, 9.9      # 硬上限 9.8 + 容差
+NEW_SHORT_MIN = 4                    # 「级别轿车」这类 4 字短标题属正常
+NEW_VO_MAX = 40                      # voice.py 的 _fit 上限就是 40 字
+NEW_FPS_TOL = 2                      # 帧数与「时长×30」允许差 2 帧
+# 中文标点（，。·、（）「」)允许；下面这些会破坏标题或文件名，一律禁
+BAD_CHARS_NEW = set('<>&"\'/\\|:*?#@')
+
+
 # 铁律 52 能耗口径：哪类能源看哪几列
 E_OIL = ("WLTC综合油耗(L/100km)", "NEDC综合油耗(L/100km)", "CLTC综合油耗(L/100km)")
 E_EV = ("CLTC纯电续航里程(km)", "WLTC纯电续航里程(km)", "NEDC纯电续航里程(km)")
@@ -191,6 +203,33 @@ def image_size(png):
         return (-1, -1)
 
 
+def bad_chars_new(s):
+    """新口径：只拦会破坏标题 / 文件名的半角符号，中文标点放行。"""
+    return [c for c in s if c in BAD_CHARS_NEW]
+
+
+def cover_path(outdir, rec, vname):
+    """封面定位：先按视频名找 _封面\，再按成图名找 _cover\ / _封面\。
+
+    新形态链路的封面是「<成图>_封面.png」，与视频名不同名（2026-12-12 实测），
+    只按视频名找会全数误报「封面缺失」。
+    """
+    stem = vname.replace("_8s.mp4", "")
+    img = (rec.get("成图") or "").strip()
+    img_stem = os.path.splitext(img)[0] if img else ""
+    cands = []
+    if stem:
+        cands += [os.path.join(outdir, "_封面", stem + "_封面.png"),
+                  os.path.join(outdir, "_cover", stem + "_封面.png")]
+    if img_stem:
+        cands += [os.path.join(outdir, "_cover", img_stem + "_封面.png"),
+                  os.path.join(outdir, "_封面", img_stem + "_封面.png")]
+    for p in cands:
+        if os.path.exists(p):
+            return p
+    return cands[0] if cands else os.path.join(outdir, "_封面", "missing.png")
+
+
 def energy_check(car, prof):
     """按铁律 52 判断该车能耗字段是否够上卡面；返回 (说明, 缺项列表)"""
     d = prof.get(car)
@@ -224,7 +263,7 @@ def energy_check(car, prof):
     return "能耗不全", missing_all
 
 
-def check_one(rec, outdir, prof, do_frame=True):
+def check_one(rec, outdir, prof, do_frame=True, new=False):
     key = "%s_%s" % (rec["日期"], rec["时点"].replace(":", ""))
     fails, metrics = [], {}
     title = (rec.get("标题") or "").strip()
@@ -233,6 +272,8 @@ def check_one(rec, outdir, prof, do_frame=True):
     desc = (rec.get("描述") or "").strip()
     tm = (rec.get("时点") or "").strip()
     vname = (rec.get("视频文件名") or "").strip()
+    s_min = NEW_SHORT_MIN if new else SHORT_MIN
+    vo_max = NEW_VO_MAX if new else VO_MAX
 
     # 8 时点
     if tm not in SLOTS:
@@ -240,25 +281,29 @@ def check_one(rec, outdir, prof, do_frame=True):
     # 6 文案
     if len(title) > TITLE_MAX:
         fails.append("标题 %d 字超 %d" % (len(title), TITLE_MAX))
-    bad = allowed_chars(title)
+    bad = bad_chars_new(title) if new else allowed_chars(title)
     if bad:
-        fails.append("标题含标点：%s" % "".join(bad))
-    if not (SHORT_MIN <= len(short) <= SHORT_MAX):
-        fails.append("短标题 %d 字，超 %d~%d" % (len(short), SHORT_MIN, SHORT_MAX))
-    bad = allowed_chars(short)
+        fails.append("标题含禁用符号：%s" % "".join(bad))
+    if not (s_min <= len(short) <= SHORT_MAX):
+        fails.append("短标题 %d 字，超 %d~%d" % (len(short), s_min, SHORT_MAX))
+    bad = bad_chars_new(short) if new else allowed_chars(short)
     if bad:
-        fails.append("短标题含标点：%s" % "".join(bad))
-    if len(vo) > VO_MAX:
-        fails.append("配音 %d 字超 %d" % (len(vo), VO_MAX))
-    if re.search(r"\d+\.\d+\s*万", vo):
-        fails.append("配音含小数价格")
+        fails.append("短标题含禁用符号：%s" % "".join(bad))
+    if len(vo) > vo_max:
+        fails.append("配音 %d 字超 %d" % (len(vo), vo_max))
+    # 报价只允许一位小数（9.7万 可以，9.7299万 念出来像机器人）
+    if (re.search(r"\d+\.\d{2,}\s*万", vo) if new else re.search(r"\d+\.\d+\s*万", vo)):
+        fails.append("配音含多位小数价格")
+
     ntag = len([t for t in desc.split("#")[1:] if t.strip()])
     if not (DESC_MIN <= ntag <= DESC_MAX):
         fails.append("描述话题 %d 个，要求 %d~%d" % (ntag, DESC_MIN, DESC_MAX))
     # 10 禁用题材（命中就不再做能耗检查：题材本身已否，再报两条缺车系只是噪音）
     # 铁律 56 边界：rank 榜单形态标题/短标题/文件名里的「销量榜」属放行词，其余禁用词仍全拦
     form = (rec.get("形态") or "compare").strip().lower()
-    banned_allow = {"销量榜"} if form == "rank" else set()
+    # 新口径下「销量榜」已是正式形态（铁律 70），品牌/细分/出口等榜单标题也会带它，
+    # 一律放行；后备厢/后备箱/排行/top5 仍全拦。
+    banned_allow = {"销量榜"} if (form == "rank" or new) else set()
     banned_hit = False
     for word in BANNED:
         if word in banned_allow:
@@ -282,12 +327,16 @@ def check_one(rec, outdir, prof, do_frame=True):
     if not vname:
         fails.append("台账缺 视频文件名")
     else:
-        if not re.match(r"^\d{4}-\d{2}-\d{2}_\d{4}_[A-Z]+_", vname):
+        # 新口径：第三段允许中文（「级别MPV」「吉利缤越速览」），只拦路径非法字符
+        pat = (r'^\d{4}-\d{2}-\d{2}_\d{4}_[^\\/:*?"<>|]+_8s\.mp4$' if new
+               else r"^\d{4}-\d{2}-\d{2}_\d{4}_[A-Z]+_")
+        if not re.match(pat, vname):
             fails.append("成片命名不合规：%s" % vname)
         if not vname.endswith("_8s.mp4"):
             fails.append("成片名未以 _8s.mp4 结尾")
         vpath = os.path.join(outdir, vname)
-        cpath = os.path.join(outdir, "_封面", vname.replace("_8s.mp4", "_封面.png"))
+        cpath = (cover_path(outdir, rec, vname) if new
+                 else os.path.join(outdir, "_封面", vname.replace("_8s.mp4", "_封面.png")))
         if not os.path.exists(vpath):
             fails.append("成片缺失")
         else:
@@ -296,12 +345,23 @@ def check_one(rec, outdir, prof, do_frame=True):
                 # 2 帧数 / 3 时长 / 分辨率
                 info = probe_video(vpath)
                 n, d = info["frames"], info["duration"]
-                metrics["frames"] = n
-                if n != C.NFRAME:
-                    fails.append("帧数 %d，应为 %d" % (n, C.NFRAME))
-                metrics["duration"] = round(d, 3)
-                if not (abs(d - C.TOTAL) <= 0.1):
-                    fails.append("时长 %.2fs，应为 %.1fs" % (d, C.TOTAL))
+                if new:
+                    # 专题形态时长自适应 8~10 秒；只验「时长落在窗口内 + 帧率确实是 30fps」
+                    metrics["frames"] = n
+                    if d <= 0 or not (NEW_D_MIN - 0.05 <= d <= NEW_D_MAX + 0.05):
+                        fails.append("时长 %.2fs，应在 %.1f~%.1fs" % (d, NEW_D_MIN, NEW_D_MAX))
+                    else:
+                        want = int(round(d * C.FPS))
+                        if n > 0 and abs(n - want) > NEW_FPS_TOL:
+                            fails.append("帧数 %d 与时长 %.2fs 不符（30fps 应约 %d 帧）"
+                                         % (n, d, want))
+                        metrics["duration"] = round(d, 3)
+                else:
+                    if n != C.NFRAME:
+                        fails.append("帧数 %d，应为 %d" % (n, C.NFRAME))
+                    metrics["duration"] = round(d, 3)
+                    if not (abs(d - C.TOTAL) <= 0.1):
+                        fails.append("时长 %.2fs，应为 %.1fs" % (d, C.TOTAL))
                 vw, vh = info["w"], info["h"]
                 metrics["size"] = "%dx%d" % (vw or 0, vh or 0)
                 if vw and vh and (vw, vh) != VIDEO_WH:
@@ -428,6 +488,8 @@ def main():
     ap.add_argument("--outdir", default=None)
     ap.add_argument("--key", default=None, help="只查这一条，如 2026-11-16_0700")
     ap.add_argument("--no-frame", action="store_true", help="跳过 ffmpeg 抽帧")
+    ap.add_argument("--new", action="store_true",
+                    help="新形态链路口径：时长 7.5~9.9s、帧数按时长推、命名允许中文、封面认成图名")
     ap.add_argument("--quiet", action="store_true")
     a = ap.parse_args()
 
@@ -455,7 +517,7 @@ def main():
     prof = car_profiles()
     results = collections.OrderedDict()
     for r in rows:
-        key, res = check_one(r, outdir, prof, do_frame=not a.no_frame)
+        key, res = check_one(r, outdir, prof, do_frame=not a.no_frame, new=a.new)
         results[key] = res
     dedupe_checks(all_rows, results)
 
@@ -480,6 +542,7 @@ def main():
     payload = {"week": os.path.basename(outdir),
                "generated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                "sched": os.path.basename(sched),
+               "mode": "new" if a.new else "legacy",
                "partial": bool(a.key),
                "frame_checked": not a.no_frame,
                "items": results}

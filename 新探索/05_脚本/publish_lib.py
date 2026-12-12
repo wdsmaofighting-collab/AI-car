@@ -34,8 +34,10 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 try:
     import week_config as C
-    OUT = C.OUTDIR
-    PUBDIR = C.PUBDIR
+    # 新形态链路的成片放在 <周目录>\新形态\，用 CAR_OUT 指过去，
+    # 否则 OUT 会停在周目录根、找不到 mp4 与 _preflight.json
+    OUT = os.environ.get("CAR_OUT") or C.OUTDIR
+    PUBDIR = os.path.join(OUT, "_发布版")
 except Exception:
     OUT = os.environ.get("OUT", "")
     PUBDIR = os.path.join(OUT, "_发布版") if OUT else ""

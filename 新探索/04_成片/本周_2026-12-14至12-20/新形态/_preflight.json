@@ -1,0 +1,317 @@
+{
+ "week": "新形态",
+ "generated": "2026-12-12 19:37:26",
+ "sched": "排期台账_2026-12-14至12-20.csv",
+ "mode": "new",
+ "partial": false,
+ "frame_checked": true,
+ "items": {
+  "2026-12-14_0700": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "bytes": 426235,
+    "frames": 294,
+    "duration": 9.8,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 30.5,
+    "dark_pct": 97.55,
+    "cover_diff": 2.1
+   }
+  },
+  "2026-12-14_1100": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "能耗_车A": "纯油 能耗齐全",
+    "bytes": 365130,
+    "frames": 245,
+    "duration": 8.167,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 35.1,
+    "dark_pct": 97.42,
+    "cover_diff": 1.1
+   }
+  },
+  "2026-12-14_1900": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "能耗_车A": "插混 能耗齐全",
+    "能耗_车B": "插混 能耗齐全",
+    "能耗_车C": "插混 能耗齐全",
+    "bytes": 1695565,
+    "frames": 276,
+    "duration": 9.2,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 34.1,
+    "dark_pct": 97.47,
+    "cover_diff": 8.1
+   }
+  },
+  "2026-12-15_0700": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "bytes": 280171,
+    "frames": 234,
+    "duration": 7.8,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 30.4,
+    "dark_pct": 97.59,
+    "cover_diff": 2.4
+   }
+  },
+  "2026-12-15_1100": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "bytes": 462078,
+    "frames": 264,
+    "duration": 8.8,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 28.3,
+    "dark_pct": 97.77,
+    "cover_diff": 0.0
+   }
+  },
+  "2026-12-15_1900": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "能耗_车A": "纯油 能耗齐全",
+    "能耗_车B": "纯电 能耗齐全",
+    "bytes": 1205387,
+    "frames": 234,
+    "duration": 7.8,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 33.3,
+    "dark_pct": 97.55,
+    "cover_diff": 7.6
+   }
+  },
+  "2026-12-16_0700": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "bytes": 362882,
+    "frames": 234,
+    "duration": 7.8,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 36.6,
+    "dark_pct": 96.24,
+    "cover_diff": 2.1
+   }
+  },
+  "2026-12-16_1100": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "bytes": 307564,
+    "frames": 234,
+    "duration": 7.8,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 32.5,
+    "dark_pct": 97.08,
+    "cover_diff": 0.1
+   }
+  },
+  "2026-12-16_1900": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "能耗_车A": "纯油 能耗齐全",
+    "bytes": 471693,
+    "frames": 264,
+    "duration": 8.8,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 34.7,
+    "dark_pct": 97.25,
+    "cover_diff": 0.0
+   }
+  },
+  "2026-12-17_0700": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "bytes": 461185,
+    "frames": 282,
+    "duration": 9.4,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 39.4,
+    "dark_pct": 95.58,
+    "cover_diff": 0.1
+   }
+  },
+  "2026-12-17_1100": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "bytes": 642235,
+    "frames": 294,
+    "duration": 9.8,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 38.1,
+    "dark_pct": 95.79,
+    "cover_diff": 0.1
+   }
+  },
+  "2026-12-17_1900": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "能耗_车A": "纯油 能耗齐全",
+    "能耗_车B": "纯电 能耗齐全",
+    "bytes": 1364982,
+    "frames": 252,
+    "duration": 8.4,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 37.4,
+    "dark_pct": 96.41,
+    "cover_diff": 9.3
+   }
+  },
+  "2026-12-18_0700": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "bytes": 264840,
+    "frames": 234,
+    "duration": 7.8,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 30.4,
+    "dark_pct": 97.54,
+    "cover_diff": 2.4
+   }
+  },
+  "2026-12-18_1100": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "bytes": 397523,
+    "frames": 252,
+    "duration": 8.4,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 39.0,
+    "dark_pct": 95.65,
+    "cover_diff": 2.0
+   }
+  },
+  "2026-12-18_1900": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "能耗_车A": "纯电 能耗齐全",
+    "bytes": 341230,
+    "frames": 245,
+    "duration": 8.167,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 35.2,
+    "dark_pct": 96.86,
+    "cover_diff": 0.0
+   }
+  },
+  "2026-12-19_0700": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "bytes": 438589,
+    "frames": 270,
+    "duration": 9.0,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 36.7,
+    "dark_pct": 96.07,
+    "cover_diff": 2.0
+   }
+  },
+  "2026-12-19_1100": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "bytes": 323682,
+    "frames": 234,
+    "duration": 7.8,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 29.7,
+    "dark_pct": 97.57,
+    "cover_diff": 0.0
+   }
+  },
+  "2026-12-19_1900": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "能耗_车A": "纯油 能耗齐全",
+    "能耗_车B": "纯油 能耗齐全",
+    "能耗_车C": "纯油 能耗齐全",
+    "bytes": 1120755,
+    "frames": 234,
+    "duration": 7.8,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 32.3,
+    "dark_pct": 97.69,
+    "cover_diff": 7.0
+   }
+  },
+  "2026-12-20_0700": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "bytes": 501056,
+    "frames": 282,
+    "duration": 9.4,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 35.4,
+    "dark_pct": 96.4,
+    "cover_diff": 0.1
+   }
+  },
+  "2026-12-20_1100": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "bytes": 312500,
+    "frames": 234,
+    "duration": 7.8,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 28.3,
+    "dark_pct": 97.76,
+    "cover_diff": 0.0
+   }
+  },
+  "2026-12-20_1900": {
+   "ok": true,
+   "fails": [],
+   "metrics": {
+    "bytes": 309578,
+    "frames": 252,
+    "duration": 8.4,
+    "size": "1080x1920",
+    "audio": true,
+    "first_std": 57.7,
+    "dark_pct": 82.83,
+    "cover_diff": 0.1
+   }
+  }
+ }
+}

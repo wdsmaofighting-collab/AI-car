@@ -105,8 +105,11 @@ def video(form_id, rec, idx=0, force=False, bgm=None, mode=None):
     try:
         from . import video_kit
         img = render(form_id, rec, idx)
+        # 片头必须先静置完整卡：视频号取首帧当缩略图，漏传 card_lead 会截出纯色底
+        # （2026-12-12 实测 7 条专题片首帧 std=0.0，根因就是这里没传、默认 0.0）
         res = video_kit.compose(img, copy(form_id, rec, idx), bgm=bgm, mode=mode,
-                                force=force, form_id=form_id, idx=idx)
+                                force=force, form_id=form_id, idx=idx,
+                                card_lead=getattr(C, "CARD_LEAD", 0.3))
         # api/pipeline 按 res["out"] 取产物名，统一在这里对齐，别让每个调用方各写一遍
         if isinstance(res, dict) and res.get("ok"):
             res.setdefault("out", res.get("mp4"))
