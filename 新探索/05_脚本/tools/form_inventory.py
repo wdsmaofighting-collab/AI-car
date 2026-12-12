@@ -136,8 +136,8 @@ def main(argv):
     for r in rows:
         if not r["files"]:
             o = r.get("online") or {}
-            lines.append("| %s %s | %s | %s | %s | 直连 %s | — | — | 在线 |"
-                         % (r["tier"], r["label"], "专题" if r["slot"] == "topic" else "日更",
+            lines.append("| %s | %s | %s | %s | 直连 %s | — | — | 在线 |"
+                         % (("%s %s" % (r["tier"], r["label"])).strip(), "专题" if r["slot"] == "topic" else "日更",
                             r["tier"], r["mode"], o.get("name", "")))
             continue
         for i, x in enumerate(r["files"]):
