@@ -213,7 +213,7 @@ def _brand(rec):
     surge, mv = max(cand, key=lambda x: x[1])
     if mv < 40:            # 变化不够猛就不当钩子
         return None
-    return "第一还是%s，但刺激的是%s：上月 %s，这个月 %s。" % (
+    return "第一还是%s，但涨得最猛的是%s：上月 %s，这个月 %s。" % (
         _brand_of(rows[0]), _brand_of(surge),
         _qty((surge.get("vals") or ["", ""])[1]), _qty((surge.get("vals") or [""])[0]))
 
@@ -226,7 +226,7 @@ def _segment(rec):
     name = (r0.get("title") or "").replace(" ", "")
     tail = ("%s 也挤到 %s。" % ((r2.get("title") or "").replace(" ", ""),
                                 (r2.get("vals") or [""])[0])) if r2 else ""
-    return "最挤的格子是%s，%s在售。%s" % (name, (r0.get("vals") or [""])[0], tail)
+    return "最挤的细分市场是%s，%s在售。%s" % (name, (r0.get("vals") or [""])[0], tail)
 
 
 @hook("export_brand")
@@ -240,7 +240,7 @@ def _export(rec):
     if "比亚迪" not in brand and rival:
         return "出口最多的不是比亚迪，是%s %s，比亚迪只 %s。" % (
             brand, _qty((r0.get("vals") or [""])[0]), _qty((r1.get("vals") or [""])[0]))
-    return "出口第一是%s %s，占榜内 %s。%s 跟在后面。" % (
+    return "出口第一是%s %s，占这十家合计 %s。%s 跟在后面。" % (
         brand, _qty((r0.get("vals") or [""])[0]),
         (r0.get("vals") or ["", ""])[1], rival)
 
@@ -305,7 +305,7 @@ def _brief(rec):
     m = re.search(r"同比 ?([-+]\d+(?:\.\d+)?)%", body)
     if m:
         v = float(m.group(1))
-        turn = ("可累计还跌 %.1f%%。" % abs(v)) if v < 0 else ("可累计还涨 %.1f%%。" % v)
+        turn = ("可今年累计还跌 %s%%。" % _pct(abs(v))) if v < 0 else ("可今年累计还涨 %s%%。" % _pct(v))
     else:
         turn = ""
     # 数字后置，保持一句完整的话（「比亚迪 11 月批发 50 万辆，创年内新高」）；
@@ -352,8 +352,13 @@ def _series(rec):
     a, b = vals[0], vals[-1]
     if not (a and b):
         return None
-    return "%s批发 %s，%s %s，%d 个月涨 %.1f 倍。" % (
-        xs[0].replace("月", " 月"), _qty(a), xs[-1].replace("月", " 月"), _qty(b), len(vals) - 1, b / a - 1)
+    # 主体不能省：只听「1 月批发 17.8 万辆」，听众不知道说的是谁
+    title = (rec.get("标题") or "").strip()
+    m = re.match(r"(.+?)(?:今年|全年|这|月度|每月)", title)
+    subj = (m.group(1).strip() if m else "")
+    return "%s%s批发 %s，%s %s，涨 %.1f 倍。" % (
+        (subj + " ") if subj else "", xs[0], _qty(a).replace(" ", ""),
+        xs[-1], _qty(b).replace(" ", ""), b / a - 1)
 
 
 @hook("region_export")
@@ -363,7 +368,7 @@ def _region(rec):
         return None
     others = [_brand_of(r) for r in (rec.get("rows") or [])[1:3]]
     tail = ("%s随后。" % "、".join([o for o in others if o])) if others else ""
-    return "中国车卖最多的是%s，%s，占榜内 %s。%s" % (
+    return "中国车卖最多的是%s，%s，占这十国合计 %s。%s" % (
         _brand_of(r0), _qty((r0.get("vals") or [""])[0]),
         (r0.get("vals") or ["", ""])[1], tail)
 
@@ -390,6 +395,40 @@ def _money(raw):
     return "%d 块" % round(n)
 
 
+def _car_full(row):
+    """口播里车名带上品牌：星愿 → 吉利星愿，高山 → 魏牌高山；已含品牌的不重复。"""
+    s = (row.get("series_name") or row.get("title") or "").strip()
+    b = _short(row.get("brand_name") or row.get("brand") or "")
+    if b and len(b) >= 2 and b not in s:
+        return b + s
+    return s
+
+
+def _pct(v):
+    """百分比口语化：95.0 → 「95」，99.3 → 「99.3」。"""
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return str(v)
+    return ("%d" % int(round(f))) if abs(f - round(f)) < 0.05 else ("%.1f" % f)
+
+
+def _price_cn(raw):
+    """报价念得像人说的：9.7299万 → 9.7万；14.97万 → 15万；6.68万 → 6.7万。
+
+    图上是官方精确指导价，口播只取一位小数（整万不带 .0），
+    否则 TTS 会把「9.7299万」逐位念成「九点七二九九万」。
+    """
+    t = str(raw or "").strip()
+    n = _num(t)
+    if n is None or n <= 0:
+        return t
+    if "万" in t:
+        v = round(n, 1)
+        return ("%d万" % int(v)) if v == int(v) else ("%.1f万" % v)
+    return "%d元" % round(n)
+
+
 @hook("rank")
 def _sale_rank(rec):
     rows = [r for r in (rec.get("rows") or []) if isinstance(r, dict)]
@@ -399,19 +438,19 @@ def _sale_rank(rec):
     # 口播不念「级别」二字：级别·MPV → MPV销量榜（图上标题仍保留「级别·」用于画面区分）
     seg = raw.replace("级别", "").replace("·", "").strip()
     label = (seg + "销量榜") if seg else "这个价位"
-    a = rows[0].get("series_name") or rows[0].get("title") or ""
+    a = _car_full(rows[0])
     n = rows[0].get("count")
     if not a or n is None:
         return None
     if len(rows) >= 2:
-        b, m = rows[1].get("series_name") or "", rows[1].get("count") or 0
+        b, m = _car_full(rows[1]), rows[1].get("count") or 0
         gap = n - m
         if m and gap > m * 0.6:          # 拉开档次：报差额
-            return "%s，%s 卖了 %s 台，比第二名 %s 多 %s 台。" % (label, a, _cn(n), b, _cn(gap))
+            return "%s，%s 卖了 %s台，比第二名 %s 多 %s台。" % (label, a, _cn(n), b, _cn(gap))
         if m and gap > m * 0.12:         # 领先但不算碾压：别硬说「压线」，也别超 40 字
-            return "%s，%s 以 %s 台第一，%s 排 %s 台。" % (label, a, _cn(n), b, _cn(m))
-        return "%s，%s 以 %s 台压线第一，%s 咬到 %s 台。" % (label, a, _cn(n), b, _cn(m))
-    return "%s，%s 卖了 %s 台，登顶。" % (label, a, _cn(n))
+            return "%s，%s 以 %s台第一，%s 排 %s台。" % (label, a, _cn(n), b, _cn(m))
+        return "%s，%s 以 %s台压线第一，%s 咬到 %s台。" % (label, a, _cn(n), b, _cn(m))
+    return "%s，%s 卖了 %s台，登顶。" % (label, a, _cn(n))
 
 
 @hook("review_rank")
@@ -429,8 +468,10 @@ def _safety(rec):
     if len(rows) >= 2:
         b, v2 = rows[1].get("series") or "", rows[1].get("score_rate")
         if v2 is not None:
-            return "碰撞测评，%s 综合得分率 %.1f%%，%s 差 %.1f 个点。" % (a, v, b, v - v2)
-    return "碰撞测评 %d 款，%s 综合得分率 %.1f%%，最高。" % (len(rows), a, v)
+            # 95.0% / 1.0 个点 会被念成「九十五点零百分之」，一律取整念
+            return "碰撞测评，%s 综合得分率 %s%%，%s 差 %s 个点。" % (
+                a, _pct(v), b, _pct(v - v2))
+    return "碰撞测评 %d 款，%s 综合得分率 %s%%，最高。" % (len(rows), a, _pct(v))
 
 
 @hook("corp_rank")
@@ -483,15 +524,21 @@ def _single(rec):
         return None
     lv = (rec.get("级别") or "").split(" / ")[0].strip()
     es = (rec.get("能源简称") or rec.get("能源类型") or "").strip()
+    # 「小型SUV汽油」这种硬拼念出来像口吃，改成「小型SUV，汽油版」有停顿
+    es = {"汽油": "汽油版", "纯电动": "纯电版", "插电式混合动力": "插混",
+          "油电混动": "混动版", "增程式": "增程"}.get(es, es)
     price = str(rec.get("price") or "").strip()
     if price in ("", "-"):
         price = ""
     elif "万" not in price:          # price 列自带「万」，再补就成「6.68万 万」
-        price = price + " 万"
-    body = (lv + es) or "这个级别"
+        price = price + "万"
+    head = "，".join([x for x in (lv, es) if x]) or "这个价位"
     if price:
-        return "%s 卖 %s，%s，这钱你还想挑谁？" % (car, price, body)
-    return "%s 这台 %s，值不值得排进你的清单？" % (car, body)
+        # 三条单车不要同一句收尾（按日号取模，保证本周三条必不重复）
+        d = re.sub(r"\D", "", str(rec.get("日期") or ""))[-2:] or "0"
+        tail = ["这钱你还想挑谁？", "同价你会把它排进清单吗？", "这价格你服不服？"][int(d) % 3]
+        return "%s 卖 %s，%s，%s" % (car, _price_cn(price), head, tail)
+    return "%s 这台 %s，值不值得排进你的清单？" % (car, head)
 
 
 @hook("compare")
@@ -517,6 +564,9 @@ def _versus(rec):
         return "同价，%s 配置堆满，%s 级别更高，你选哪个？" % (a, b)
     if not gap:                            # 两车同价
         return "同价，%s 对 %s，一样的钱两种活法，你选哪个？" % (a, b)
+    # 价差不到一千块时，念「差 100 块」在买车语境里很滑稽，直接说几乎同价
+    if (_num(rec.get("价差")) or 1) < 0.1:
+        return "两台几乎同价，%s 和 %s，你更认哪台？" % (a, b)
     # 两车有价差：六套骨架里只有三套提"差多少"，其余讲同价/直接对撞，
     # 避免同一批片子全是"差 X 块"一种腔调
     seed = sum(ord(ch) for ch in str(rec.get("日期") or "") + str(rec.get("时点") or "")
