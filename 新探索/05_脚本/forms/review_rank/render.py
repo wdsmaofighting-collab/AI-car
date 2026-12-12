@@ -105,9 +105,16 @@ def _draw_cell(d, x, top_y, color, pairs, line_h=32):
 
 def render_card(rec, idx=0):
     """出一张测评榜卡，返回成图绝对路径。"""
-    rows = snapshot.resolve_rows(rec)
+    mode = (rec.get("切面") or "综合").strip()
+    fld = "score_rate" if mode == "综合" else selector.PART_FIELD.get(mode, "score_rate")
+    # 榜必须按「榜面上那一列」排序：按主动安全选出来的行若仍展示综合分，
+    # 会出现第 2 名比第 1 名分高的硬伤
+    rows = sorted(snapshot.resolve_rows(rec),
+                  key=lambda r: (r.get(fld) is None, -(r.get(fld) or 0)))
+    col_name = "综合得分率" if mode == "综合" else "%s分" % mode
     title = rec.get("标题") or "中汽碰撞安全测评榜"
-    sub_note = "2024版规程 · 综合得分率 + 乘员 / 行人 / 主动安全分项"
+    sub_note = ("2024版规程 · 综合得分率 + 乘员 / 行人 / 主动安全分项" if mode == "综合"
+                else "2024版规程 · 按%s得分排序，右侧为该分项得分" % mode)
 
     im = Image.new("RGB", (W, H), BG_BOT)
     d = ImageDraw.Draw(im)
@@ -137,7 +144,7 @@ def render_card(rec, idx=0):
     d.text((252, hy), "车型 / 品牌", font=_font(20, False), fill=SUB)
     d.text((400, hy), "强项", font=_font(20, True), fill=GOLD)
     d.text((580, hy), "短板", font=_font(20, True), fill=WEAK_COLOR)
-    d.text((800, hy), "综合得分率", font=_font(20, False), fill=SUB, anchor="ra")
+    d.text((800, hy), col_name, font=_font(20, False), fill=SUB, anchor="ra")
     d.text((1000, hy), "测评批次", font=_font(20, False), fill=SUB, anchor="ra")
     d.line([(60, hy + 34), (1020, hy + 34)], fill=LINE, width=1)
 
@@ -168,16 +175,18 @@ def render_card(rec, idx=0):
                    fill=SUB, anchor="mm")
 
         name_f, brand_f = _font(28, True), _font(19, False)
-        d.text((252, y + 24), _truncate(d, row.get("series", ""), name_f, 150),
+        d.text((252, y + 24), _truncate(d, row.get("series", ""), name_f, 128),
                font=name_f, fill=INK)
-        d.text((252, y + 62), _truncate(d, row.get("brand", ""), brand_f, 150),
+        d.text((252, y + 62), _truncate(d, row.get("brand", ""), brand_f, 128),
                font=brand_f, fill=SUB)
 
         strongs, weaks = _strong_weak(row)
         _draw_cell(d, 400, y + 34, GOLD, strongs)
         _draw_cell(d, 580, y + 34, WEAK_COLOR, weaks)
 
-        sr = row.get("score_rate")
+        sr = row.get(fld)
+        if sr is None and fld != "score_rate":
+            sr = row.get("score_rate")          # 该项缺分时退回综合分，不能让整列变空
         d.text((800, y + 34), "%.1f%%" % sr if sr is not None else "—",
                font=_font(28, True), fill=GOLD if sr is not None else SUB, anchor="ra")
         d.text((1000, y + 38), row.get("batch", ""), font=_font(19, False),

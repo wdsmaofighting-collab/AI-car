@@ -157,7 +157,8 @@ def _fit(t):
     """压到 HOOK_MAX 字以内，优先在句号/叹号/问号处收口。"""
     t = re.sub(r"[ 　]+", " ", (t or "").strip())
     if len(t) <= HOOK_MAX:
-        return t
+        # 短句也要收口：TTS 停在半句最伤完播率
+        return t if t[-1:] in ("。", "！", "？") else t.rstrip("，,、；; ") + "。"
     cut = t[:HOOK_MAX]
     for mark in ("。", "！", "？"):
         i = cut.rfind(mark)
@@ -167,6 +168,10 @@ def _fit(t):
     if i >= 16:
         return cut[:i] + "。"
     return cut.rstrip("，,。") + "。"
+
+
+# 检查其他模块（台账生成、选题池）里已有的口播串是否合规：字数、句末收口
+normalize = _fit
 
 
 # ---------------- 各形态钩子 ----------------
@@ -303,14 +308,18 @@ def _brief(rec):
         turn = ("可累计还跌 %.1f%%。" % abs(v)) if v < 0 else ("可累计还涨 %.1f%%。" % v)
     else:
         turn = ""
-    # 把数字提到句首，避免三条片子都从"比亚迪"开头
+    # 数字后置，保持一句完整的话（「比亚迪 11 月批发 50 万辆，创年内新高」）；
+    # 纯数字前置会念成「50 万辆，比亚迪 11 月批发」，听众不知道在说什么
     q = re.search(r"(\d+(?:\.\d+)?) ?(万辆|万台|万)", title)
     if q:
         num = q.group(1) + " " + q.group(2).replace("台", "辆")
-        rest = (title[:q.start()] + title[q.end():]).strip()
+        rest = (title[:q.start()] + title[q.end():]).strip(" ，,")
         high = re.search(r"创(\S{0,4})新高", body)
-        high = ("创%s新高" % high.group(1)) if high else ""
-        return "%s，%s%s。%s" % (num, rest, high, turn)
+        tail2 = ("，创%s新高" % high.group(1)) if high else ""
+        if len(rest) >= 4:
+            return "%s %s%s。%s" % (rest, num, tail2, turn)
+        return "%s%s。%s" % (num, tail2, turn)
+    return "%s。%s" % (title, turn)
     return "%s。%s" % (title, turn)
 
 
@@ -435,17 +444,30 @@ def _corp_brand(rec):
             return "%s 在售 %d 款，一款一款摆出来。" % (subject, n)
         return None
     if kind == "branches":
-        total = sum(r.get("series_count") or 0 for r in rows)
-        if rows and subject:
-            return "%s 旗下 %d 个子品牌，在售 %d 款。" % (subject, len(rows), total)
+        # branches 行的车系数在 count 里，不是 series_count（写错会念成「在售 0 款」）
+        # 集团名用全名：念「吉利」会和子品牌吉利汽车混在一起
+        name = (rec.get("主体名") or "").strip() or subject
+        total = sum((r.get("count") or r.get("series_count") or 0) for r in rows)
+        if rows and name:
+            top = max(rows, key=lambda r: r.get("count") or 0)
+            tb = _short(top.get("brand") or "")
+            if tb and tb != _short(name):      # 集团名和子品牌同名时不重复念
+                return "%s 旗下 %d 个子品牌，共 %d 款在售，%s 最多。" % (
+                    name, len(rows), total, tb)
+            return "%s 旗下 %d 个子品牌，共 %d 款在售。" % (name, len(rows), total)
         return None
-    if len(rows) >= 2:
-        a, b = rows[0].get("corp") or "", rows[1].get("corp") or ""
-        ca, cb = rows[0].get("series_count") or 0, rows[1].get("series_count") or 0
-        if a and b:
-            return "%s 在售 %d 款排第一，%s 差 %d 款。" % (a, ca, b, ca - cb)
+    # 总览榜：车系数按「跨品牌同车系合并」去重，和 group_compare 的
+    # 「在售车型数（含动力版本）」不是同一口径，所以这里必须念「车系」，
+    # 且并列第一要说明，不能拿差额编一句「差 0 款」。
     if rows:
-        return "%s 在售 %d 款，车系最多。" % (rows[0].get("corp"), rows[0].get("series_count") or 0)
+        r0 = rows[0]
+        a = r0.get("corp") or ""
+        ca = r0.get("series_count") or 0
+        tied = [r.get("corp") for r in rows[1:] if (r.get("series_count") or 0) == ca]
+        if a and ca and tied:
+            return "%s 和 %s 都是 %d 个车系，并列第一。" % (a, tied[0], ca)
+        if a and ca:
+            return "%s 在售 %d 个车系，全榜最多。" % (a, ca)
     return None
 
 
@@ -459,9 +481,11 @@ def _single(rec):
     price = str(rec.get("price") or "").strip()
     if price in ("", "-"):
         price = ""
+    elif "万" not in price:          # price 列自带「万」，再补就成「6.68万 万」
+        price = price + " 万"
     body = (lv + es) or "这个级别"
     if price:
-        return "%s 卖 %s 万，%s，这钱你还想挑谁？" % (car, price, body)
+        return "%s 卖 %s，%s，这钱你还想挑谁？" % (car, price, body)
     return "%s 这台 %s，值不值得排进你的清单？" % (car, body)
 
 

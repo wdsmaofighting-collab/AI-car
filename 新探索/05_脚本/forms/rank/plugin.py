@@ -18,6 +18,9 @@ class Plugin(FormPlugin):
         mode = ctx.get("mode", "band")
         if mode == "brand":
             label, rows, _added = selector.pick_brand(idx, month=month, count=5, used=used)
+        elif mode == "level":
+            # 级别维度：sub_idx 0/1/2 → SUV / 轿车 / MPV（价位×能源那 7 组上周已用满）
+            label, rows = selector.pick_rank(0, month=month, sub_idx=idx, count=8)
         else:
             label, rows, _added = selector.pick_band(idx, month=month, count=5, used=used)
         return label, rows

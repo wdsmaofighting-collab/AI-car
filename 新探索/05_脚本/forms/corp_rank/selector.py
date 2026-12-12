@@ -149,12 +149,21 @@ def aggregate(mp):
 
 # ---------- 切面选题 ----------
 
-def pick_overview(grp, count=10):
-    """总览榜：按集团在售车系数 Top N，返回可序列化行列表。"""
+def pick_overview(grp, count=10, brand=None):
+    """总览榜：按集团在售车系数 Top N，返回可序列化行列表。
+
+    brand 传进来时，「代表车系」取该集团里车系最多的那个品牌的前 2 款；
+    按字符串排序会出现「03 / 06」「M9 / S」这种读不出意思的组合。
+    """
     rows = []
     for k, v in sorted(grp.items(), key=lambda kv: -len(kv[1]["series"]))[:count]:
         members = sorted(v["brands"])
-        top2 = " / ".join(sorted(v["series"].values())[:2])
+        if brand:
+            main = max(members, key=lambda b: len((brand.get(b) or {}).get("series") or {}))
+            seq = list(((brand.get(main) or {}).get("series") or {}).values())
+        else:
+            seq = list(v["series"].values())
+        top2 = " / ".join(seq[:2])
         rows.append({
             "corp": k,
             "full_name": "%s · %s" % (v["camp"], v["origin"]),

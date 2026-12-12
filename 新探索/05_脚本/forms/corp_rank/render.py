@@ -84,7 +84,7 @@ def _footer(d_img, d):
 
 
 def _warn_lines(d):
-    d.text((W / 2, 1752), "车系数＝当前在售车款数量，反映产品布局宽度，不代表销量；无 logo 品牌以车图/首字占位",
+    d.text((W / 2, 1752), "车系数＝当前在售车系数量（同车系不同动力合并计一款），反映产品布局宽度，不代表销量",
            font=_font(15, False), fill=SUB, anchor="mm")
     last = "数据来源：本地车型配置总表聚合 · 样例待核验，禁止正式发布" if _PROTO_WARN \
         else "数据来源：本地车型配置总表聚合"
@@ -124,14 +124,14 @@ def _render_overview(rec, rows):
     _kicker(d, im)
     title = rec.get("标题") or "各品牌在售车系盘点"
     d.text((W / 2, 196), title, font=_font(46, True), fill=INK, anchor="mm")
-    d.text((W / 2, 262), "按在售车款多少排序 · 本地车型库聚合，非销量",
+    d.text((W / 2, 262), "按在售车系多少排序 · 本地车型库聚合，非销量",
            font=_font(22, False), fill=SUB, anchor="mm")
 
     hy = 340
     d.text((74, hy), "排名", font=_font(20, False), fill=SUB)
     d.text((252, hy), "品牌 / 集团", font=_font(20, False), fill=SUB)
-    d.text((560, hy), "代表车系", font=_font(20, False), fill=SUB)
-    d.text((820, hy), "在售车款", font=_font(20, False), fill=SUB, anchor="ra")
+    d.text((560, hy), "旗下品牌", font=_font(20, False), fill=SUB)
+    d.text((820, hy), "在售车系", font=_font(20, False), fill=SUB, anchor="ra")
     d.line([(60, hy + 34), (1020, hy + 34)], fill=LINE, width=1)
 
     top, row_h = 396, 122
@@ -152,7 +152,11 @@ def _render_overview(rec, rows):
                font=_font(27, True), fill=INK)
         d.text((252, y + 54), _truncate(d, row["full_name"], _font(17, False), 250),
                font=_font(17, False), fill=SUB)
-        d.text((560, y + 40), _truncate(d, row["top_series"], _font(15, False), 190),
+        # 这一列放「旗下品牌」而不是剥了前缀的车系名：车系名会被清洗成 03/06、M9/S，
+        # 观众读不出是什么车；品牌名本身信息清楚
+        subs = row.get("members") or []
+        sub_txt = "/".join(subs[:2]) + ("…" if len(subs) > 2 else "")
+        d.text((560, y + 40), _truncate(d, sub_txt, _font(15, False), 150),
                font=_font(15, False), fill=SUB)
         d.text((820, y + 30), "%d 款" % row["series_count"], font=_font(28, True),
                fill=GOLD, anchor="ra")

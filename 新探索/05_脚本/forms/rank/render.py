@@ -174,6 +174,12 @@ def render_card(rec, idx=0):
 
     lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
     ld = ImageDraw.Draw(lay)
+    # 行数少时下方会空一大片，这里放口径说明把版面补满
+    src = (rec.get("数据来源") or "懂车帝销量榜").split("；")[0][:44]
+    ld.text((W / 2, 1700), "同车系不同动力合并计一款 · 剔除非在售与平台处罚车型",
+            font=_font(17, False), fill=(200, 220, 214, 150), anchor="mm")
+    ld.text((W / 2, 1740), "数据来源：%s" % src,
+            font=_font(17, False), fill=(200, 220, 214, 150), anchor="mm")
     lf = _font(28, False)
     tw = ld.textlength("AI评车", font=lf)
     ld.text((W - 44 - int(tw), 1854), "AI评车", font=lf, fill=(220, 235, 230, 128))

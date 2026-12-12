@@ -56,7 +56,7 @@ def fill_rows(rows, slots, ctx, used):
             rows_b = []
             rec.update({"卡型": "detail", "主体名": arg, "rows": rows_b, "items": items})
         else:
-            rows_b = selector.pick_overview(grp, count=10)
+            rows_b = selector.pick_overview(grp, count=10, brand=brand)
             items = []
             rec.update({"卡型": "overview", "主体名": "", "rows": rows_b, "items": items})
 

@@ -57,6 +57,11 @@ def _settle(produced, target, do_backup=True, label="", log=print):
         log("    备份 %s → %s" % (os.path.basename(target), os.path.basename(_backup(target))))
     os.makedirs(os.path.dirname(target), exist_ok=True)
     os.replace(produced, target)
+    # 行动效 sidecar（<成图>.rows.json）跟着一起改名，否则逐行揭幕找不到行坐标
+    side_src = os.path.splitext(produced)[0] + ".rows.json"
+    side_dst = os.path.splitext(target)[0] + ".rows.json"
+    if os.path.exists(side_src) and os.path.abspath(side_src) != os.path.abspath(side_dst):
+        os.replace(side_src, side_dst)
     log("    对齐台账名：%s%s" % (os.path.basename(target), (" (%s)" % label) if label else ""))
     return target
 
@@ -66,10 +71,14 @@ def _prefix_of(rec):
 
 
 def _targets(rec):
+    # 成片统一由 forms/_kit/video_kit 产出，落在 OUTDIR\新形态（日更与专题同一出口），
+    # 文件名 = 成图名换 .mp4；台账里显式写了「视频文件名」时以台账为准
+    stem = os.path.splitext(rec.get("成图") or "x.png")[0]
+    vname = (rec.get("视频文件名") or "").strip() or (stem + ".mp4")
     return {
         "img": os.path.join(C.IMGDIR, rec["成图"]),
-        "video": os.path.join(C.OUTDIR, rec["视频文件名"]),
-        "pub": os.path.join(C.PUBDIR, rec["视频文件名"]),
+        "video": os.path.join(C.OUTDIR, "新形态", vname),
+        "pub": os.path.join(C.PUBDIR, vname),
         "cover": os.path.join(C.COVDIR, _prefix_of(rec) + "_封面.png"),
         "cover34": os.path.join(C.COVDIR, _prefix_of(rec) + "_封面3x4.png"),
         "card": os.path.join(C.COVDIR, _prefix_of(rec) + "_卡片.png"),

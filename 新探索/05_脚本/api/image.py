@@ -8,6 +8,7 @@
 形态分发：台账行 `形态` 字段决定走哪个插件；缺省按 compare（旧行为不变，铁律 68）。
 """
 import csv
+import json
 import os
 import sys
 
@@ -25,6 +26,11 @@ def _settle(path, out_name):
         return path
     dst = os.path.join(C.IMGDIR, out_name)
     os.replace(path, dst)
+    # 逐行动效的 sidecar 跟着改名，否则视频层按新名找不到行坐标，只能整图揭幕
+    side_src = os.path.splitext(path)[0] + ".rows.json"
+    side_dst = os.path.splitext(dst)[0] + ".rows.json"
+    if os.path.exists(side_src) and os.path.abspath(side_src) != os.path.abspath(side_dst):
+        os.replace(side_src, side_dst)
     return dst
 
 
@@ -55,9 +61,44 @@ def render(rec, mode=None, out_name=None, idx=None):
     return _settle(path, out_name or rec.get("成图"))
 
 
+# 台账把这些字段写成 JSON 串（rows/items 是渲染用的结构化数据，left/right 是双栏卡），
+# 回读时必须还原成 list/dict，否则插件把字符串当字典用会直接 AttributeError。
+JSON_COLS = ("rows", "items", "left", "right", "xs", "series", "cols", "notes",
+             "槽位", "品牌们", "members", "参数", "color")
+
+
+def _deep(o):
+    """PIL 只认 int / tuple 颜色，JSON 里的 [r,g,b] 要还原成 tuple。"""
+    if isinstance(o, dict):
+        c = o.get("color")
+        if isinstance(c, (list, tuple)) and len(c) == 3:
+            o["color"] = tuple(c)
+        for v in o.values():
+            _deep(v)
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            if isinstance(v, list) and len(v) == 3 and all(isinstance(x, int) for x in v):
+                o[i] = tuple(v)          # notes 里存的是 (文字, (r,g,b))
+            else:
+                _deep(v)
+    return o
+
+
+def _revive(r):
+    for k in JSON_COLS:
+        v = r.get(k)
+        if isinstance(v, str) and v[:1] in ("[", "{"):
+            try:
+                r[k] = json.loads(v)
+            except ValueError:
+                pass
+    return _deep(r)
+
+
 def load_rows(sched=None):
     sched = sched or C.SCHED
-    return list(csv.DictReader(open(sched, encoding="utf-8-sig")))
+    with open(sched, encoding="utf-8-sig") as f:
+        return [_revive(dict(r)) for r in csv.DictReader(f)]
 
 
 def key_of(rec):

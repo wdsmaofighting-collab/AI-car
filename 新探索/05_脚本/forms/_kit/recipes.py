@@ -105,7 +105,11 @@ def video(form_id, rec, idx=0, force=False, bgm=None, mode=None):
     try:
         from . import video_kit
         img = render(form_id, rec, idx)
-        return video_kit.compose(img, copy(form_id, rec, idx), bgm=bgm, mode=mode,
-                                 force=force, form_id=form_id, idx=idx)
+        res = video_kit.compose(img, copy(form_id, rec, idx), bgm=bgm, mode=mode,
+                                force=force, form_id=form_id, idx=idx)
+        # api/pipeline 按 res["out"] 取产物名，统一在这里对齐，别让每个调用方各写一遍
+        if isinstance(res, dict) and res.get("ok"):
+            res.setdefault("out", res.get("mp4"))
+        return res
     except Exception as e:  # pragma: no cover
         return {"ok": False, "reason": str(e), "form": form_id}
