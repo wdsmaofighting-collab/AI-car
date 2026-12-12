@@ -395,7 +395,10 @@ def _sale_rank(rec):
     rows = [r for r in (rec.get("rows") or []) if isinstance(r, dict)]
     if not rows:
         return None
-    label = (rec.get("维度标签") or "").replace("销量榜", "").strip() or "这个价位"
+    raw = (rec.get("维度标签") or "").replace("销量榜", "").strip() or "这个价位"
+    # 口播不念「级别」二字：级别·MPV → MPV销量榜（图上标题仍保留「级别·」用于画面区分）
+    seg = raw.replace("级别", "").replace("·", "").strip()
+    label = (seg + "销量榜") if seg else "这个价位"
     a = rows[0].get("series_name") or rows[0].get("title") or ""
     n = rows[0].get("count")
     if not a or n is None:
