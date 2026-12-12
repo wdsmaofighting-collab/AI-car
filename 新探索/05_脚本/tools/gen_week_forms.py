@@ -48,10 +48,11 @@ DATA_MONTH = "202611"
 # ---------------------------------------------------------------- 21 槽分槽表
 # (日偏移, 时点, 形态, ctx)   ctx 会原样传给对应插件的 fill_rows / pick_week
 PLAN = [
-    (0, "07:00", "industry_brief", {}),
+    # 用户要求：原本排在周日 07:00 的级别·MPV 榜提到周一 07:00，本周车市快讯顺延到周日
+    (0, "07:00", "rank", {"sub_idx": 2}),
     (0, "11:00", "single", {}),
     (0, "19:00", "compare", {"slot_mode": "E"}),
-    (1, "07:00", "rank", {}),
+    (1, "07:00", "rank", {"sub_idx": 0}),
     (1, "11:00", "review_rank", {"mode": "综合"}),
     (1, "19:00", "compare", {"slot_mode": "A"}),
     (2, "07:00", "recall_rank", {}),
@@ -60,13 +61,13 @@ PLAN = [
     (3, "07:00", "brand_sales", {}),
     (3, "11:00", "segment_rank", {}),
     (3, "19:00", "compare", {"slot_mode": "C"}),
-    (4, "07:00", "rank", {}),
+    (4, "07:00", "rank", {"sub_idx": 1}),
     (4, "11:00", "export_brand", {}),
     (4, "19:00", "single", {}),
     (5, "07:00", "region_export", {}),
     (5, "11:00", "corp_rank", {"cut": "branches:吉利控股"}),
     (5, "19:00", "compare", {"slot_mode": "E"}),
-    (6, "07:00", "rank", {}),
+    (6, "07:00", "industry_brief", {}),
     (6, "11:00", "review_rank", {"mode": "主动安全"}),
     (6, "19:00", "group_series", {}),
 ]
@@ -152,7 +153,8 @@ def build_plan(start, dry=False):
             cmps[d] = (m, r)
 
     # 按形态归组：批量形态一次 fill_rows（used 自动累积，车不撞），单条形态逐条造
-    BATCH = {"compare", "single", "rank"}
+    # rank 不再批量：它的 sub_idx 要能按 PLAN 显式指定（MPV 已提到周一）
+    BATCH = {"compare", "single"}
     buckets = collections.defaultdict(list)
     for off, tm, fid, ctx in PLAN:
         buckets[fid].append((off, tm, ctx))
@@ -194,10 +196,14 @@ def build_plan(start, dry=False):
             ctx = {"month": DATA_MONTH, "mode": "level"} if fid == "rank" else {}
             plugin.fill_rows(rows, slots, ctx, set())
             continue
-        # single 之外的日更（review_rank / corp_rank）与专题一样逐条造，因为 ctx 逐条不同
+        # single 之外的日更（review_rank / corp_rank / rank）与专题一样逐条造，因为 ctx 逐条不同
         for off, tm, ctx in items:
+            ctx2 = dict(ctx)
+            if fid == "rank":
+                ctx2.setdefault("month", DATA_MONTH)
+                ctx2.setdefault("mode", "level")
             got = []
-            plugin.fill_rows(got, [_slot(dates, off, tm, fid, 1)], dict(ctx), set())
+            plugin.fill_rows(got, [_slot(dates, off, tm, fid, 1)], ctx2, set())
             rows.extend(got)
 
     rows.sort(key=lambda r: (r.get("日期", ""), r.get("时点", "")))

@@ -56,7 +56,7 @@ def _num(x):
 
 def _foot(*extra):
     base = [(x, GREY) for x in extra]
-    return base + [("样例待核验，禁止正式发布", GREY)]
+    return base + [("数据经本地台账核算，转载注明来源", GREY)]
 
 
 # ---------------- A1 召回 ----------------

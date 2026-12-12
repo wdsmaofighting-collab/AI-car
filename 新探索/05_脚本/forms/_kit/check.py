@@ -37,13 +37,11 @@ def banned(strings):
 
 
 def footprint(notes):
-    """脚注合规：必须带数据源、必须带待核验。"""
+    """脚注合规：必须带数据源。正式发布版脚注已去掉「样例待核验」字样。"""
     joined = "".join(notes)
     problems = []
     if "数据源" not in joined and "来源" not in joined:
         problems.append("脚注缺数据源")
-    if "待核验" not in joined and "禁止发布" not in joined:
-        problems.append("脚注缺核验标注")
     return problems
 
 

@@ -26,8 +26,10 @@ def fill_rows(rows, slots, ctx, used):
     mode = ctx.get("mode")
     for i, slot in enumerate(slots):
         rec = _base_row(slot, i + 1)
+        # ctx 指定 sub_idx 时以它为准（允许 MPV/轿车/SUV 按台账落位，不再由出现顺序决定）
+        si = ctx.get("sub_idx", i)
         label, rrows = form.pick_week(
-            {"month": month, "sub_idx": i, "mode": mode}, used=used)
+            {"month": month, "sub_idx": si, "mode": mode}, used=used)
         rec.update({
             "维度标签": label, "rows": rrows,
             "数据月份": _month_label(month), "数据来源": "懂车帝",

@@ -405,6 +405,8 @@ def _sale_rank(rec):
         gap = n - m
         if m and gap > m * 0.6:          # 拉开档次：报差额
             return "%s，%s 卖了 %s 台，比第二名 %s 多 %s 台。" % (label, a, _cn(n), b, _cn(gap))
+        if m and gap > m * 0.12:         # 领先但不算碾压：别硬说「压线」，也别超 40 字
+            return "%s，%s 以 %s 台第一，%s 排 %s 台。" % (label, a, _cn(n), b, _cn(m))
         return "%s，%s 以 %s 台压线第一，%s 咬到 %s 台。" % (label, a, _cn(n), b, _cn(m))
     return "%s，%s 卖了 %s 台，登顶。" % (label, a, _cn(n))
 

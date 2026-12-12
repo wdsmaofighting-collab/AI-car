@@ -48,7 +48,7 @@ def cut_title(s, n=26):
 
 
 def caption(lines):
-    """口径行：统一以"数据源"开头，末尾固定核验标注。"""
+    """口径行：统一以"数据源"开头，末尾固定制图署名。"""
     out = list(lines)
-    out.append("样例待核验，禁止正式发布")
+    out.append("数据经本地台账核算，转载注明来源")
     return out

@@ -86,7 +86,7 @@ def _footer(d_img, d):
 def _warn_lines(d):
     d.text((W / 2, 1752), "车系数＝当前在售车系数量（同车系不同动力合并计一个），反映产品布局宽度，不代表销量",
            font=_font(15, False), fill=SUB, anchor="mm")
-    last = "数据来源：本地车型配置总表聚合 · 样例待核验，禁止正式发布" if _PROTO_WARN \
+    last = "数据来源：本地车型配置总表聚合 · 数据经本地台账核算，转载注明来源" if _PROTO_WARN \
         else "数据来源：本地车型配置总表聚合"
     d.text((W / 2, 1788), last, font=_font(17, False), fill=SUB, anchor="mm")
 

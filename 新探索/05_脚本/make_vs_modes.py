@@ -159,7 +159,13 @@ def hp(r):
 def power_str(r):
     disp = (r.get("排量(L)") or "").strip()
     air = (r.get("进气形式") or "").strip()
-    h = r.get("最大马力(Ps)") or r.get("系统综合马力(Ps)") or ""
+    # 纯电车「最大马力(Ps)」常是 "-"，要按电动机马力回退，否则图上出现「纯电 · -马力」
+    h = ""
+    for k in ("最大马力(Ps)", "系统综合马力(Ps)", "电动机总马力(Ps)", "电动机(Ps)"):
+        v = str(r.get(k) or "").strip()
+        if v and v != "-":
+            h = v
+            break
     parts = []
     if disp and disp not in ("", "-"):
         if disp.endswith("T") or disp.endswith("L"):

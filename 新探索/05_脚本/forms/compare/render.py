@@ -100,11 +100,20 @@ def col_getter(col):
     return lambda r: m.num(r.get(col))
 
 
+def _ps(r):
+    """最大马力；纯电车「最大马力(Ps)」为空，按电动机马力回退，防止图上出现「-马力」。"""
+    for k in ("最大马力(Ps)", "系统综合马力(Ps)", "电动机总马力(Ps)", "电动机(Ps)"):
+        v = m.num(r.get(k))
+        if v is not None:
+            return v
+    return None
+
+
 METRIC_COL = {
     "后备厢": ("后备厢容积(L)", "max", "L"),
     "纯电续航": ("CLTC纯电续航里程(km)", "max", "km"),
     "轴距": ("轴距(mm)", "max", "mm"),
-    "马力": ("最大马力(Ps)", "max", "Ps"),
+    "马力": (_ps, "max", "Ps"),
     "油耗最低": ("WLTC综合油耗(L/100km)", "min", "L"),
     "中控屏": ("中控屏幕尺寸", "max", "英寸"),
     "车长": (car_len, "max", "mm"),
@@ -313,14 +322,17 @@ def draw_pair(rec, mode, idx):
         im, d = m.new_canvas()
         y2 = m.draw_pair_v2(im, d, a, b, items, wa, wb, tie, title, sub)
     has_boot = any(it[0] == "后备厢" for it in items)
+    # 深色面板底部已固定排了「胜/平」汇总（y=1530）与 CTA（y=1600），
+    # 口径注脚必须落在两者之间的空档，否则文字会叠在一起
+    boot_y = 1566 if deep else y2
     if mode == "G":
         lib_hint = "纯电按 15kWh/100km×0.6 元；插混与油车按表内 WLTC 亏电油耗×7.5 元/升；年行驶 2 万公里"
-        m.ctext(d, m.W / 2, y2, lib_hint, m.fit(d, lib_hint, 880, 16, bold=False), m.SUB)
-        y2 += 24
         if has_boot:
-            m.boot_note(d, y2)
+            lib_hint += "；后备厢为各车官方口径，扩展容积与常规容积不可直接比大小"
+        m.ctext(d, m.W / 2, boot_y, lib_hint,
+                m.fit(d, lib_hint, 920, 16, bold=False), m.SUB)
     elif has_boot:
-        m.boot_note(d, y2)
+        m.boot_note(d, boot_y)
     if not deep:
         m.ctext(d, m.W / 2, 1586, _cta(idx), m.font(26, False), m.SUB)
 
