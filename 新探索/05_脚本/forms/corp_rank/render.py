@@ -84,7 +84,7 @@ def _footer(d_img, d):
 
 
 def _warn_lines(d):
-    d.text((W / 2, 1752), "车系数＝当前在售车系数量（同车系不同动力合并计一款），反映产品布局宽度，不代表销量",
+    d.text((W / 2, 1752), "车系数＝当前在售车系数量（同车系不同动力合并计一个），反映产品布局宽度，不代表销量",
            font=_font(15, False), fill=SUB, anchor="mm")
     last = "数据来源：本地车型配置总表聚合 · 样例待核验，禁止正式发布" if _PROTO_WARN \
         else "数据来源：本地车型配置总表聚合"
@@ -158,7 +158,7 @@ def _render_overview(rec, rows):
         sub_txt = "/".join(subs[:2]) + ("…" if len(subs) > 2 else "")
         d.text((560, y + 40), _truncate(d, sub_txt, _font(15, False), 150),
                font=_font(15, False), fill=SUB)
-        d.text((820, y + 30), "%d 款" % row["series_count"], font=_font(28, True),
+        d.text((820, y + 30), "%d 个" % row["series_count"], font=_font(28, True),
                fill=GOLD, anchor="ra")
         share = row["series_count"] / (sum(r["series_count"] for r in rows) or 1) * 100
         d.text((1000, y + 34), "%.1f%%" % share, font=_font(20, False), fill=SUB, anchor="ra")
@@ -180,7 +180,7 @@ def _render_branches(rec, rows):
     total = sum(b["count"] for b in rows)
     d.text((W / 2, 196), "%s品牌布局" % group_name, font=_font(42, True),
            fill=INK, anchor="mm")
-    d.text((W / 2, 258), "共 %d 款 · %d 个子品牌 · 本地车型库，非销量" % (total, len(rows)),
+    d.text((W / 2, 258), "共 %d 个车系 · %d 个子品牌 · 本地车型库，非销量" % (total, len(rows)),
            font=_font(22, False), fill=SUB, anchor="mm")
 
     top, bot, gap = 340, 1640, 24
@@ -200,9 +200,9 @@ def _render_branches(rec, rows):
         d.text((180, y + 74), _truncate(d, b.get("sample") or "", _font(16, False), 420),
                font=_font(16, False), fill=SUB)
         d.text((1000, y + 30), "在售", font=_font(16, False), fill=SUB, anchor="ra")
-        d.text((1000, y + 58), "%d 款" % b["count"], font=_font(32, True),
+        d.text((1000, y + 58), "%d 个" % b["count"], font=_font(32, True),
                fill=GOLD, anchor="ra")
-        d.text((1000, y + 100), "新能源 %d 款" % b["ne"], font=_font(17, False),
+        d.text((1000, y + 100), "新能源 %d 个" % b["ne"], font=_font(17, False),
                fill=SUB, anchor="ra")
         models = b.get("models", [])
         my = y + 132
@@ -250,7 +250,7 @@ def _render_detail(rec, items):
     start = (page - 1) * MAX_CELLS
     shown = items[start:start + MAX_CELLS]
     page_tag = "第 %d/%d 页 · " % (page, total_pages) if total_pages > 1 else ""
-    d.text((W / 2, 258), "共 %d 款 · %s本地车型库，非销量" % (len(items), page_tag),
+    d.text((W / 2, 258), "共 %d 个车系 · %s本地车型库，非销量" % (len(items), page_tag),
            font=_font(22, False), fill=SUB, anchor="mm")
 
     cols = 2

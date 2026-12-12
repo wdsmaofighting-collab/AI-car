@@ -88,6 +88,12 @@ def _build():
 
 
 def font(size, bold=True):
+    # 字号可能来自 CSV 回读（是字符串 "16"），不转 int 会让 truetype 抛异常
+    # 掉进 load_default，中文整串渲染成方块（召回榜的缺陷原因就是这么糊掉的）
+    try:
+        size = int(float(size))
+    except (TypeError, ValueError):
+        size = 24
     try:
         return ImageFont.truetype(FB if bold else FR, size)
     except Exception:

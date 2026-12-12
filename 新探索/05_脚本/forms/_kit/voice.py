@@ -452,9 +452,9 @@ def _corp_brand(rec):
             top = max(rows, key=lambda r: r.get("count") or 0)
             tb = _short(top.get("brand") or "")
             if tb and tb != _short(name):      # 集团名和子品牌同名时不重复念
-                return "%s 旗下 %d 个子品牌，共 %d 款在售，%s 最多。" % (
+                return "%s 旗下 %d 个子品牌，共 %d 个车系在售，%s 最多。" % (
                     name, len(rows), total, tb)
-            return "%s 旗下 %d 个子品牌，共 %d 款在售。" % (name, len(rows), total)
+            return "%s 旗下 %d 个子品牌，共 %d 个车系在售。" % (name, len(rows), total)
         return None
     # 总览榜：车系数按「跨品牌同车系合并」去重，和 group_compare 的
     # 「在售车型数（含动力版本）」不是同一口径，所以这里必须念「车系」，

@@ -69,6 +69,13 @@ def rank_rows(im, d, rows, cols, asset="logo", y0=TOP, y1=BOT, gap=12,
     asset_kind: None 自适应 / "logo" / "car" / "flag"
     """
     slots = row_slots(len(rows), y0, y1, gap)
+    # meter 从 CSV 回读时是字符串（"0"/""/"None"），这里统一成 int 或 None，
+    # 否则下面的 meter < len(v) 会拿 str 和 int 比较直接 TypeError
+    if isinstance(meter, str):
+        s = meter.strip()
+        meter = int(s) if s.isdigit() else None
+    elif isinstance(meter, float):
+        meter = int(meter)
     rights, val_left = _rights(cols)
     base_x = X0 + 82 + asset_w + 20
     tx0 = base_x if name_x is None else name_x

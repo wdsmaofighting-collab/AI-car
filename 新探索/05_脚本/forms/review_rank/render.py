@@ -142,8 +142,8 @@ def render_card(rec, idx=0):
     hy = 360
     d.text((74, hy), "排名", font=_font(20, False), fill=SUB)
     d.text((252, hy), "车型 / 品牌", font=_font(20, False), fill=SUB)
-    d.text((400, hy), "强项", font=_font(20, True), fill=GOLD)
-    d.text((580, hy), "短板", font=_font(20, True), fill=WEAK_COLOR)
+    d.text((420, hy), "强项", font=_font(20, True), fill=GOLD)
+    d.text((600, hy), "短板", font=_font(20, True), fill=WEAK_COLOR)
     d.text((800, hy), col_name, font=_font(20, False), fill=SUB, anchor="ra")
     d.text((1000, hy), "测评批次", font=_font(20, False), fill=SUB, anchor="ra")
     d.line([(60, hy + 34), (1020, hy + 34)], fill=LINE, width=1)
@@ -174,15 +174,18 @@ def render_card(rec, idx=0):
             d.text(((150 + 240) / 2, y + 64), first, font=_font(26, True),
                    fill=SUB, anchor="mm")
 
-        name_f, brand_f = _font(28, True), _font(19, False)
-        d.text((252, y + 24), _truncate(d, row.get("series", ""), name_f, 128),
+        name_f, brand_f = _font(26, True), _font(19, False)
+        # 车系名保留品牌前缀（「大众与众06」整串才是观众认得的车名，
+        # 剥成「与众06」「H5」反而认不出），靠缩字号+加宽容下 6 个字
+        ser = (row.get("series") or "").strip()
+        d.text((252, y + 24), _truncate(d, ser, name_f, 166),
                font=name_f, fill=INK)
-        d.text((252, y + 62), _truncate(d, row.get("brand", ""), brand_f, 128),
+        d.text((252, y + 62), _truncate(d, row.get("brand", ""), brand_f, 166),
                font=brand_f, fill=SUB)
 
         strongs, weaks = _strong_weak(row)
-        _draw_cell(d, 400, y + 34, GOLD, strongs)
-        _draw_cell(d, 580, y + 34, WEAK_COLOR, weaks)
+        _draw_cell(d, 420, y + 34, GOLD, strongs)
+        _draw_cell(d, 600, y + 34, WEAK_COLOR, weaks)
 
         sr = row.get(fld)
         if sr is None and fld != "score_rate":

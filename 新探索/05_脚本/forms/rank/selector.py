@@ -14,7 +14,10 @@ UA = {
 }
 API = "https://www.dongchedi.com/motor/pc/car/rank_data"
 ENERGY = {"all": None, "fuel": 0, "pure_ev": 1, "phev": 2, "erev": 3}
-LEVEL = {"suv": "10,11,12,13,14", "jc": "0,1,2,3,4,5", "mpv": "20,21,22"}
+# outter_detail_type 的真值域是 0-5（轿车按尺寸五档+大型）、10-14（SUV 五档）、20-24（MPV 五档）
+# 早期 mpv 只写了 20,21,22，漏掉 23/24，导致「MPV 榜」实际只有低端 MPV，
+# 赛那、腾势D9、GL8、高山这些中大型全被排除（冠军只剩 1900 台的星光730）。
+LEVEL = {"suv": "10,11,12,13,14", "jc": "0,1,2,3,4,5", "mpv": "20,21,22,23,24"}
 
 # 接口仅支持能源 / 级别两类过滤（价位段、品牌无对应参数，已下线避免标题与数据不符）
 # 一周一维度：周序号决定本周榜单维度，周内子项轮换，不跳维度（铁律 70）
@@ -117,6 +120,55 @@ def item_for(dim, sub_idx):
     return items[sub_idx % len(items)]
 
 
+_MOT = re.compile(
+    r"^(.*?)\s*(?:EV|PHEV|DM-i|DM-p|DM|EM-i|EM-p|REEV|EREV|HEV|MHEV)\s*$", re.I)
+
+
+def _base_name(name):
+    """去掉尾部动力标识，取车系主名。剥完不足 2 字则保留原名。"""
+    s = (name or "").strip()
+    m = _MOT.match(s)
+    b = (m.group(1) if m else s).strip()
+    return b if len(b) >= 2 else s
+
+
+def merge_mot(rows):
+    """同车系不同动力合并计一款（卡面脚注那句口径必须真的生效）。
+
+    只有一个动力版本的车系保留原车系名（避免把「海狮06EV」这类官方名改错），
+    出现两个及以上时统一用主名，销量求和后按总量重排名次。
+    """
+    groups, order = {}, []
+    for r in rows:
+        base = _base_name(r.get("series_name"))
+        key = ((r.get("brand_name") or "").strip(), base)
+        if key not in groups:
+            g = dict(r)
+            g["_origin"] = r.get("series_name")
+            g["_n"] = 1
+            g["count"] = int(r.get("count") or 0)
+            groups[key] = g
+            order.append(key)
+        else:
+            g = groups[key]
+            g["count"] += int(r.get("count") or 0)
+            g["_n"] += 1
+    out = []
+    for k in order:
+        g = groups[k]
+        if g["_n"] == 1:
+            g["series_name"] = g.pop("_origin")
+        else:
+            g["series_name"] = k[1]
+            g.pop("_origin", None)
+        g.pop("_n", None)
+        out.append(g)
+    out.sort(key=lambda x: -int(x.get("count") or 0))
+    for i, r in enumerate(out, 1):
+        r["rank"] = i
+    return out
+
+
 def pick_rank(week_idx, month="500", sub_idx=0, count=10):
     """按周维度 + 子项拉一条榜单，返回 (维度标签, 榜单行 list)。
 
@@ -126,8 +178,9 @@ def pick_rank(week_idx, month="500", sub_idx=0, count=10):
     item = item_for(dim, sub_idx)
     energy = item if dim == "energy" else "all"
     level = item if dim == "level" else ""
-    data = fetch(month, count, energy=energy, level=level)
-    rows = extract(data)
+    # 多取 3 倍：合并同车系动力后条数会减少，否则级别榜会排不满 8 行
+    data = fetch(month, count * 3, energy=energy, level=level)
+    rows = merge_mot(extract(data))[:count]
     item_cn = ITEM_CN.get(item, item)
     label = "%s·%s" % (DIM_CN[dim], item_cn)
     return label, rows

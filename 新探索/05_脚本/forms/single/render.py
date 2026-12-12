@@ -131,7 +131,9 @@ def render_card(rec, idx=0):
     """出一张单车速览卡，返回成图绝对路径。"""
     car = (rec.get("车A") or rec.get("车系") or "").strip()
     m.load()
-    r = m.pick(car)
+    # 台账带了年款+档位就按它回查同一行；只给车系名时才退回首条
+    r = m.pick(car, year=(rec.get("year") or "").strip() or None,
+               key=(rec.get("trim") or "").strip() or None) or m.pick(car)
     theme = SKINS[idx % len(SKINS)]
 
     W, H = 1080, 1920
