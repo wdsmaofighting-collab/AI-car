@@ -71,10 +71,13 @@ VIDEO_WH = (1080, 1920)
 # 走不带 --new 的默认分支，两套判据互不污染。
 NEW_D_MIN, NEW_D_MAX = 7.5, 9.9      # 硬上限 9.8 + 容差
 NEW_SHORT_MIN = 4                    # 「级别轿车」这类 4 字短标题属正常
+PUB_TITLE_MIN = 6                    # 视频号发布标题（台账标题去「级别」前缀）下限：不足 6 字前端直接置灰
 NEW_VO_MAX = 40                      # voice.py 的 _fit 上限就是 40 字
 NEW_FPS_TOL = 2                      # 帧数与「时长×30」允许差 2 帧
-# 中文标点（，。·、（）「」)允许；下面这些会破坏标题或文件名，一律禁
-BAD_CHARS_NEW = set('<>&"\'/\\|:*?#@')
+# 视频号标题只接受：书名号、引号、冒号、加号、问号、百分号、摄氏度。
+# 中文逗号/句号/顿号/分号/感叹号都会被判「包含特殊字符」并把发表按钮置灰（2026-12-12 实测）
+BAD_CHARS_NEW = set('<>&"\'/\\|:*?#@，。、；！…')
+
 
 
 # 铁律 52 能耗口径：哪类能源看哪几列
@@ -286,6 +289,12 @@ def check_one(rec, outdir, prof, do_frame=True, new=False):
         fails.append("标题含禁用符号：%s" % "".join(bad))
     if not (s_min <= len(short) <= SHORT_MAX):
         fails.append("短标题 %d 字，超 %d~%d" % (len(short), s_min, SHORT_MAX))
+    # 发布标题（台账「标题」去掉「级别·」前缀）不足 6 字，视频号前端会置灰发表按钮
+    # 并只给一行红字「标题至少6个字」，不弹任何提示（2026-12-12 实测卡了两小时）
+    if new:
+        pub_title = title.replace("级别·", "").replace("级别", "").strip()
+        if len(pub_title) < PUB_TITLE_MIN:
+            fails.append("发布标题 %d 字（%s），视频号要求 ≥%d" % (len(pub_title), pub_title, PUB_TITLE_MIN))
     bad = bad_chars_new(short) if new else allowed_chars(short)
     if bad:
         fails.append("短标题含禁用符号：%s" % "".join(bad))

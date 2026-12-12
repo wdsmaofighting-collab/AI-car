@@ -29,6 +29,18 @@ import aha_browser_use as bu
 
 J = lambda s: bu.js(s)
 
+# 视频号标题只认书名号/引号/冒号/加号/问号/百分号/摄氏度。
+# 中文逗号带进去会让「发表」按钮整页置灰且不报错（2026-12-12 卡了两轮才看出来），
+# 统一在发布侧换成空格兜底；台账/预检那边也应提前拦住。
+_TITLE_BAD = "，。、；！…"
+
+
+def clean_title(s):
+    s = s or ""
+    for ch in _TITLE_BAD:
+        s = s.replace(ch, " ")
+    return re.sub(r"\s+", " ", s).strip()
+
 _HERE = r"D:\work\副业\ai_-car\新探索\05_脚本"
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
@@ -83,6 +95,12 @@ def do_one(rec):
     if gate:
         return "FAIL(preflight) " + gate
     label = rec["日期"] + " " + rec["时点"]
+    title_txt = clean_title(rec["短标题"])
+    # 视频号短标题不足 6 字时发表按钮直接置灰，只给红字「标题至少6个字」，不弹窗不报错。
+    # 在这里挡掉，省掉一次 100 秒的上传白跑。
+    if len(title_txt) < 6:
+        return "FAIL(标题太短) %s :: 短标题「%s」%d 字，视频号要求 ≥6" % (label, title_txt, len(title_txt))
+
     y, mon, d = rec["日期"].split("-")
     day = int(d)
     hour = int(rec["时点"].split(":")[0])
@@ -122,7 +140,7 @@ def do_one(rec):
                "for(var i=0;i<ins.length;i++){if((ins[i].placeholder||'').indexOf('短标题')>=0){t=ins[i];break;}}"
                "if(!t)return 'no';"
                "var st=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;st.call(t,"
-               + json.dumps(rec["短标题"], ensure_ascii=False) + ");"
+               + json.dumps(title_txt, ensure_ascii=False) + ");"
                "t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}));return 'ok';})()")
         if "ok" not in str(tr):
             raise RuntimeError("title set failed")
