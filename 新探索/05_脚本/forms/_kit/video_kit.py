@@ -29,6 +29,8 @@ from PIL import Image, ImageDraw
 
 import core.config as C
 
+from . import catalog
+
 _MODS = {}
 
 # svk 的三条候选路径：环境变量 → Agent 技能库 → 项目内 vendored
@@ -49,50 +51,24 @@ DEFAULT_MODE = "wipe"
 
 # 动效：同一批 13 条五种都用上，避免整批一个揭幕方式
 MODES = ("wipe", "focus", "cascade", "flush", "rise")
-MODES_BY_FORM = {
-    "recall_rank": "wipe",          # 榜单：跟着念往下揭
-    "energy_compare": "focus",      # 双车：推镜回落到车
-    "segment_rank": "flush",        # 三格卡片：整图左推
-    "group_compare": "cascade",     # 集团对拍：标题落 + 内容右滑
-    "brand_sales": "cascade",
-    "export_brand": "wipe",
-    "credit_compare": "flush",
-    "used_value": "flush",
-    "industry_brief": "rise",       # 快讯：整图上推
-    "corp_revenue": "rise",
-    "group_series": "rise",
-    "region_export": "wipe",
-    # ---- 日更三槽（老形态）：每天三条、同一形态隔天就出现，所以给候选池按 idx 轮换 ----
-    "rank": ("wipe", "focus", "flush"),
-    "compare": ("cascade", "rise", "focus"),
-    "single": ("focus", "wipe", "rise"),
-    "review_rank": ("wipe", "cascade", "flush"),
-    "corp_rank": ("rise", "flush", "wipe"),
-}
+
+
+def _spread(vals):
+    """单元素池压成字符串，多元素保留 tuple（pick_mode / _pick_bgm 按 idx 轮换）。"""
+    t = tuple(vals or ())
+    if not t:
+        return None
+    return t[0] if len(t) == 1 else t
+
+
+# 动效池 / BGM 池的唯一真源是 _kit.catalog，这里只做派生。
+# 新增形态只要在 catalog 加一条，这两个字典自动跟上，不必改本文件。
+MODES_BY_FORM = {f["id"]: _spread(f.get("modes")) for f in catalog.FORMS}
 # B4 同形态出两张，第二张换一种动效
 MODE_BY_IDX = {"group_compare": {0: "cascade", 1: "wipe"}}
 
 # BGM 按形态分派：一个形态一首，尽量不撞
-BGM_BY_FORM = {
-    "recall_rank": "气场",
-    "energy_compare": "breath",
-    "brand_sales": "anothersunrise",
-    "segment_rank": "超模",
-    "export_brand": "loyal",
-    "group_compare": "唯我",
-    "credit_compare": "enennn",
-    "used_value": "威士忌",
-    "industry_brief": "wake",
-    "corp_revenue": "myheart",
-    "group_series": "青云志",
-    "region_export": "雷军",
-    # ---- 日更三槽（老形态）：一天三条、周内 9~21 条，池要够大才不会天天同一首 ----
-    "rank": ("气场", "wake", "loyal", "anothersunrise"),
-    "compare": ("唯我", "超模", "breath", "loyal", "wake"),
-    "single": ("breath", "wake", "anothersunrise", "myheart"),
-    "review_rank": ("气场", "enennn", "myheart", "唯我"),
-    "corp_rank": ("青云志", "雷军", "威士忌", "loyal"),
-}
+BGM_BY_FORM = {f["id"]: _spread(f.get("bgm")) for f in catalog.FORMS}
 BGM_BY_IDX = {"group_compare": {0: "唯我", 1: "雷军"}}
 
 

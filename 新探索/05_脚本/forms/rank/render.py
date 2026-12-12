@@ -141,32 +141,36 @@ def render_card(rec, idx=0):
     d.line([(60, hy + 34), (1020, hy + 34)], fill=LINE, width=1)
 
     top = 440
-    row_h = 128 if len(rows) >= 8 else 140
+    bottom = 1520                      # 列表区下边界，留 1520~1854 给页脚
+    # 行高按条数自适应：5 行时撑到 210，8 行以上收到 104，避免少条时下半张全是空
+    row_h = max(104, min(210, int((bottom - top) / max(1, len(rows)))))
     row_rects = []
     for i, row in enumerate(rows):
         y = top + i * row_h
-        row_rects.append([y, y + row_h - 16])
+        hh = row_h - 16
+        cy = y + hh // 2               # 行内所有元素按中线对齐
+        row_rects.append([y, y + hh])
         rank = i + 1  # 展示序号按榜单顺序重排，不沿用接口原始排名（剔车后会跳号）
         # 行卡片
-        d.rounded_rectangle((40, y, 1040, y + row_h - 16), radius=22, fill=PANEL)
+        d.rounded_rectangle((40, y, 1040, y + hh), radius=22, fill=PANEL)
         # 排名方块
         rc = _rank_color(rank)
-        d.rounded_rectangle((74, y + 30, 134, y + 90), radius=14, fill=rc)
-        d.text((104, y + 60), str(rank), font=_font(26, True), fill=(10, 30, 26), anchor="mm")
+        d.rounded_rectangle((74, cy - 30, 134, cy + 30), radius=14, fill=rc)
+        d.text((104, cy), str(rank), font=_font(26, True), fill=(10, 30, 26), anchor="mm")
         # 车图缩略
         car = _car_image(row.get("image"))
         if car is not None:
             car.thumbnail((110, 70), Image.LANCZOS)
-            im.paste(car, (170, y + (row_h - 16 - car.height) // 2), car)
+            im.paste(car, (170, cy - car.height // 2), car)
         # 车名 + 品牌
-        d.text((300, y + 34), row.get("series_name", ""), font=_font(28, True), fill=INK)
-        d.text((300, y + 76), row.get("brand_name", ""), font=_font(19, False), fill=SUB)
+        d.text((300, cy - 19), row.get("series_name", ""), font=_font(28, True), fill=INK, anchor="lm")
+        d.text((300, cy + 19), row.get("brand_name", ""), font=_font(19, False), fill=SUB, anchor="lm")
         # 销量（金）
-        d.text((800, y + 40), _fmt_count(row.get("count")), font=_font(28, True),
-               fill=GOLD, anchor="ra")
+        d.text((800, cy), _fmt_count(row.get("count")), font=_font(28, True),
+               fill=GOLD, anchor="rm")
         # 占比（本地算）
         share = int(row.get("count") or 0) / total * 100
-        d.text((1000, y + 42), "%.1f%%" % share, font=_font(20, False), fill=SUB, anchor="ra")
+        d.text((1000, cy), "%.1f%%" % share, font=_font(20, False), fill=SUB, anchor="rm")
 
     lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
     ld = ImageDraw.Draw(lay)
