@@ -9,6 +9,8 @@
   python tools/taskctl.py artifacts <task_id>
   python tools/taskctl.py evidence <task_id>
   python tools/taskctl.py resolve-human <task_id> --step verify_data
+  python tools/taskctl.py lease <task_id>
+  python tools/taskctl.py unlock-lease <task_id> --confirm-no-process
 """
 import argparse
 import json
@@ -54,6 +56,13 @@ def main(argv=None):
     resolve.add_argument("--step", required=True)
     resolve.add_argument("--resolution-json", default="{}")
 
+    lease = sub.add_parser("lease", help="查看任务执行租约")
+    lease.add_argument("task_id")
+
+    unlock = sub.add_parser("unlock-lease", help="确认进程退出后强制清理租约")
+    unlock.add_argument("task_id")
+    unlock.add_argument("--confirm-no-process", action="store_true", required=True)
+
     args = parser.parse_args(argv)
     store = TaskStore(args.db)
     if args.command == "create":
@@ -84,6 +93,10 @@ def main(argv=None):
         if not isinstance(resolution, dict):
             parser.error("resolution-json 顶层必须是 JSON object")
         result = store.resolve_human_step(args.task_id, args.step, resolution)
+    elif args.command == "lease":
+        result = store.get_task_lease(args.task_id)
+    elif args.command == "unlock-lease":
+        result = {"released": store.force_release_task_lease(args.task_id)}
     else:
         result = store.list_tasks(status=args.status, limit=args.limit)
     print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
