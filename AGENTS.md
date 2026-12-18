@@ -295,7 +295,7 @@ $py='D:\\work\\副业\\ai_-car\\.venv\\Scripts\\python.exe'
 
 任务数据库默认位于用户目录 `~/.ai-car/runtime/tasks.sqlite3`，可用 `AI_CAR_TASK_DB` 或 `--db` 指定。不要把 SQLite 数据库复制进 Git。
 
-若任务进入 `needs_human`，必须先人工处理异常，再用 `taskctl.py resolve-human <task_id> --step <step_name>` 显式解锁；不得自动跳过证据冲突或质量闸门。
+若任务进入 `needs_human`，必须先人工处理异常，再用 `taskctl.py resolve-human <task_id> --step <step_name>` 显式解锁；不得自动跳过证据冲突或质量闸门。历史成图/成片默认不复用；确认文件确实对应当前台账后，才可在解锁时传 `--resolution-json '{"reuse_existing":true}'`。
 
 ### 重要边界
 
