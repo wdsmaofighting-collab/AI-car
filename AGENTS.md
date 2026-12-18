@@ -297,7 +297,7 @@ $py='D:\\work\\副业\\ai_-car\\.venv\\Scripts\\python.exe'
 & $py tools\\run_content_task.py --resume <task_id>
 ```
 
-任务数据库默认位于用户目录 `~/.ai-car/runtime/tasks.sqlite3`，可用 `AI_CAR_TASK_DB` 或 `--db` 指定。不要把 SQLite 数据库复制进 Git。
+任务数据库默认位于用户目录 `~/.ai-car/runtime/tasks.sqlite3`，可用 `AI_CAR_TASK_DB` 或 `--db` 指定。不要把 SQLite 数据库复制进 Git。同一任务有 SQLite 执行租约，不要并发启动同一任务；进程被强制结束后，确认没有原进程再用 `taskctl.py unlock-lease <task_id> --confirm-no-process` 清理遗留锁。
 
 若任务进入 `needs_human`，必须先人工处理异常，再用 `taskctl.py resolve-human <task_id> --step <step_name>` 显式解锁；不得自动跳过证据冲突或质量闸门。历史成图/成片默认不复用；确认文件确实对应当前台账后，才可在解锁时传 `--resolution-json '{"reuse_existing":true}'`。
 
