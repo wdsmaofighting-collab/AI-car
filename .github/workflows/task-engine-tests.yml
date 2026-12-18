@@ -1,0 +1,40 @@
+name: AI评车任务引擎测试
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "新探索/05_脚本/core/tasks/**"
+      - "新探索/05_脚本/core/workflow/**"
+      - "新探索/05_脚本/core/evidence/**"
+      - "新探索/05_脚本/tests/**"
+      - ".github/workflows/task-engine-tests.yml"
+  push:
+    branches: [feat/ai-car-2.0-phase1-audit]
+    paths:
+      - "新探索/05_脚本/core/tasks/**"
+      - "新探索/05_脚本/core/workflow/**"
+      - "新探索/05_脚本/core/evidence/**"
+      - "新探索/05_脚本/tests/**"
+      - ".github/workflows/task-engine-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run task engine tests
+        working-directory: 新探索/05_脚本
+        run: python -m unittest discover -s tests -v
