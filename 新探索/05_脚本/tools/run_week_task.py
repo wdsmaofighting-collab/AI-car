@@ -68,8 +68,16 @@ def main(argv=None):
     if not os.path.isabs(schedule):
         schedule = os.path.join(BASE, schedule)
     schedule = os.path.abspath(schedule)
+    from core.workflow.content import file_sha256
+    from core.workflow.ids import weekly_task_id
+
+    try:
+        schedule_hash = file_sha256(schedule)
+    except OSError as exc:
+        ap.error("无法读取排期台账：%s" % exc)
     payload = {
         "schedule_path": schedule,
+        "schedule_sha256": schedule_hash,
         "week": args.week,
         "period": args.period,
         "reuse_existing": bool(args.reuse_existing),
@@ -88,9 +96,18 @@ def main(argv=None):
         return 0
 
     store = TaskStore(args.db)
-    task = store.create_task("weekly_production", payload)
+    task_id = weekly_task_id(args.period, args.week)
+    task = store.get_task(task_id)
+    if task is None:
+        task = store.create_task("weekly_production", payload, task_id=task_id)
+    elif (
+        task["kind"] != "weekly_production"
+        or task["payload"].get("schedule_sha256") != schedule_hash
+        or task["payload"].get("schedule_path") != schedule
+    ):
+        ap.error("该期次已有不同排期快照的周任务；请核对旧任务，不要覆盖。")
     result = WorkflowRunner(store).run(
-        task["task_id"], build_week_steps(store)
+        task_id, build_week_steps(store)
     )
     print(json.dumps({
         "task_id": result.task_id,
