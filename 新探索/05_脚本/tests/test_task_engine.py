@@ -16,7 +16,7 @@ from core.tasks.models import (
 from core.tasks.store import TaskStore
 from core.workflow.runner import WorkflowRunner
 from core.evidence.validate import require_publishable_evidence
-from core.workflow.content import build_content_steps
+from core.workflow.content import build_content_steps, file_sha256
 from core.workflow.weekly import build_week_steps
 from core.workflow.ids import content_task_id, weekly_task_id
 
@@ -29,6 +29,16 @@ class TaskEngineTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def test_schedule_snapshot_hash_changes_when_file_changes(self):
+        path = os.path.join(self.temp.name, "schedule.csv")
+        with open(path, "wb") as f:
+            f.write(b"date,time\\n2026-12-21,07:00\\n")
+        first = file_sha256(path)
+        with open(path, "wb") as f:
+            f.write(b"date,time\\n2026-12-21,11:00\\n")
+        second = file_sha256(path)
+        self.assertNotEqual(first, second)
 
     def test_task_ids_are_stable_per_week_and_content_key(self):
         self.assertEqual(
