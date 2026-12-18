@@ -10,7 +10,7 @@ import sys
 import uuid
 
 from core.tasks.models import WorkflowStep, HumanInterventionRequired
-from core.workflow.content import build_content_steps
+from core.workflow.content import build_content_steps, file_sha256, _assert_schedule_unchanged
 
 
 def _load_week(payload):
@@ -93,7 +93,11 @@ def build_week_steps(store):
     """父任务工作流；每条内容由独立子任务负责，可单条恢复。"""
 
     def validate_week(ctx):
+        schedule_hash = file_sha256(ctx["payload"]["schedule_path"])
         rows = _load_week(ctx["payload"])
+        _assert_schedule_unchanged(
+            ctx["payload"]["schedule_path"], schedule_hash
+        )
         keys = [
             "%s_%s" % (row["日期"], row["时点"].replace(":", ""))
             for row in rows
@@ -101,14 +105,24 @@ def build_week_steps(store):
         store.add_artifact(
             ctx["task_id"], "schedule", ctx["payload"]["schedule_path"],
             step_name="validate_week",
-            metadata={"items": len(rows), "keys": keys},
+            metadata={
+                "items": len(rows), "keys": keys,
+                "schedule_sha256": schedule_hash,
+            },
         )
-        return {"items": len(rows), "keys": keys}
+        return {
+            "items": len(rows), "keys": keys,
+            "schedule_sha256": schedule_hash,
+        }
 
     def produce_week(ctx):
         payload = ctx["payload"]
         parent_id = ctx["task_id"]
         keys = ctx["outputs"]["validate_week"]["keys"]
+        _assert_schedule_unchanged(
+            payload["schedule_path"],
+            ctx["outputs"]["validate_week"]["schedule_sha256"],
+        )
         child_ids = []
         child_runner = __import__(
             "core.workflow.runner", fromlist=["WorkflowRunner"]
@@ -159,6 +173,10 @@ def build_week_steps(store):
                     (child_id, key, result.status, result.error or "")
                 )
 
+        _assert_schedule_unchanged(
+            payload["schedule_path"],
+            ctx["outputs"]["validate_week"]["schedule_sha256"],
+        )
         return {"child_task_ids": child_ids, "completed": len(child_ids)}
 
     def week_quality_gate(ctx):
@@ -168,6 +186,10 @@ def build_week_steps(store):
         script_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         preflight = os.path.join(script_dir, "preflight.py")
         outdir = os.path.join(C.OUTDIR, "新形态")
+        _assert_schedule_unchanged(
+            payload["schedule_path"],
+            ctx["outputs"]["validate_week"]["schedule_sha256"],
+        )
         os.makedirs(outdir, exist_ok=True)
         cmd = [
             sys.executable, preflight,
@@ -180,6 +202,10 @@ def build_week_steps(store):
             encoding="utf-8", errors="replace", timeout=600,
         )
         report = os.path.join(outdir, "_preflight.json")
+        _assert_schedule_unchanged(
+            payload["schedule_path"],
+            ctx["outputs"]["validate_week"]["schedule_sha256"],
+        )
         if proc.returncode != 0:
             detail = (proc.stdout or "") + "\n" + (proc.stderr or "")
             raise HumanInterventionRequired(
