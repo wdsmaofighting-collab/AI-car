@@ -12,7 +12,9 @@ rec 为台账一行，需含：日期(YYYY-MM-DD)、时点(HH:MM)、短标题、
 依赖：cell 内已定义 bu、J、json、time、re、os。
 
 本周口径（2026-11-30~12-06，跨 11/12 月）：
-- 上传优先 _发布版（带片头封面卡），缺失再回退根目录原片；
+- 成片目录只有一个来源（PROD-SAFETY-008）：显式 videodir > CAR_VIDEODIR >
+  `<周目录>/新形态`；不再按 `_发布版`/根目录/新形态 依次探测，
+  同名文件出现在非指定目录时直接拒绝发布；
 - 定时日历按「日期文本 + 非 faded/disabled」定位当月格，不依赖序号偏移；目标月晚于
   当前月时先点表头下月箭头翻月；
 - 原创：先勾主 checkbox，弹窗里再勾「已阅读并同意」协议 checkbox，最后点「声明原创」；
@@ -52,16 +54,25 @@ try:
     # 新形态链路的成片放在 <周目录>\新形态\，用 CAR_OUT 指过去，
     # 否则 OUT 会停在周目录根、找不到 mp4 与 _preflight.json
     OUT = os.environ.get("CAR_OUT") or C.OUTDIR
-    PUBDIR = os.path.join(OUT, "_发布版")
 except Exception:
     OUT = os.environ.get("OUT", "")
-    PUBDIR = os.path.join(OUT, "_发布版") if OUT else ""
+
+# 兼容旧引用：这两个常量**不再参与选路**（PROD-SAFETY-008 起只认 ctx["videodir"]），
+# 保留仅避免既有脚本 import 报错。
+PUBDIR = os.path.join(OUT, "_发布版") if OUT else ""
 
 
-def resolve_context(period=None, week=None, out=None):
-    """发布身份的唯一来源：显式参数 > 环境变量 > week_config。
+VIDEO_SUBDIR = "新形态"
+DEFAULT_HINT = ("请显式传入 --videodir/ctx['videodir']，或在环境中固定 CAR_VIDEODIR；"
+                "默认值为 <本周目录>/新形态")
 
-    三者都取不到就报错（fail closed），绝不去猜"大概是哪一周"。
+
+def resolve_context(period=None, week=None, out=None, videodir=None):
+    """发布身份的唯一来源：显式参数 > 环境变量 > 唯一默认值，缺失即报错。
+
+    - period/week/out：显式参数 > CAR_PERIOD/CAR_WEEK/CAR_OUT > week_config；
+    - videodir（PROD-SAFETY-008）：显式参数 > CAR_VIDEODIR > `<out>/新形态`。
+      这是唯一来源，不再按 `_发布版`/根目录/新形态 依次探测。
     """
     period = (period or os.environ.get("CAR_PERIOD") or getattr(C, "PERIOD", "") or "").strip()
     week = (week or os.environ.get("CAR_WEEK") or getattr(C, "WEEK", "") or "").strip()
@@ -72,8 +83,13 @@ def resolve_context(period=None, week=None, out=None):
             "请显式传入 --period/--week/--out，或先在环境中固定 CAR_PERIOD/CAR_WEEK/CAR_OUT"
             % (period, week, out_dir)
         )
-    return {"period": period, "week": week, "out": os.path.abspath(out_dir),
-            "pubdir": os.path.join(os.path.abspath(out_dir), "_发布版")}
+    out_dir = os.path.abspath(out_dir)
+    video_dir = (videodir or os.environ.get("CAR_VIDEODIR")
+                 or os.path.join(out_dir, VIDEO_SUBDIR)).strip()
+    if not os.path.isabs(video_dir):
+        raise ValueError("视频目录必须是绝对路径：%r（%s）" % (video_dir, DEFAULT_HINT))
+    return {"period": period, "week": week, "out": out_dir,
+            "videodir": os.path.normpath(video_dir)}
 
 
 def _fire_js():
@@ -128,37 +144,38 @@ def _preflight_gate(rec, ctx=None):
     return "%s 预检未过：%s" % (k, "；".join(it.get("fails") or ["未知原因"]))
 
 
-def _video_path(vname, ctx=None):
-    """待上传视频的定位：_发布版 > 周目录/新形态 > 周目录根。
+def _legacy_video_dirs(ctx):
+    """历史上可能放过成片的目录（只用于"发现同名文件"的拒绝提示，不参与选路）。"""
+    out = ctx["out"]
+    return [d for d in (os.path.join(out, "_发布版"), out,
+                        os.path.join(out, VIDEO_SUBDIR))
+            if os.path.normpath(d) != os.path.normpath(ctx["videodir"])]
 
-    多处同时存在且内容不同 → 判为路径分叉，拒绝发布（不猜哪份是"对的"）；
-    内容相同则取第一优先级，后续回执校验仍以绝对路径比对，不会"试到通过为止"。
+
+def _video_path(vname, ctx=None):
+    """待上传视频的唯一定位：`ctx["videodir"]/<vname>`，不探测任何其它目录。
+
+    规则（PROD-SAFETY-008）：
+    - 目录只来自任务冻结值或显式配置，同一份记录不会"试到通过为止"；
+    - 指定目录里没有该文件时直接返回该路径（后续回执校验会明确报"视频不存在"）；
+    - 若同名文件出现在历史目录（`_发布版` / 周目录根 / 新形态）里，
+      判为身份歧义 → fail closed，要求人工迁移，绝不自动切换目录。
     """
     ctx = ctx or resolve_context()
-    candidates = [
-        os.path.join(ctx["pubdir"], vname),
-        os.path.join(ctx["out"], "新形态", vname),
-        os.path.join(ctx["out"], vname),
-    ]
-    existing = [p for p in candidates if os.path.exists(p)]
-    if not existing:
-        return candidates[0]
-    if len(existing) > 1:
-        import hashlib
-
-        def _digest(path):
-            h = hashlib.sha256()
-            with open(path, "rb") as fh:
-                for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-                    h.update(chunk)
-            return h.hexdigest()
-
-        if len({_digest(p) for p in existing}) > 1:
-            raise ValueError(
-                "成片路径分叉：%s 在多个目录同时存在且内容不同（%s），"
-                "先人工确认哪份是要发布的" % (vname, "；".join(existing))
-            )
-    return existing[0]
+    videodir = ctx.get("videodir")
+    if not videodir:
+        raise ValueError("缺少视频目录（ctx['videodir']）：%s" % DEFAULT_HINT)
+    if not os.path.isabs(videodir):
+        raise ValueError("视频目录必须是绝对路径：%r（%s）" % (videodir, DEFAULT_HINT))
+    target = os.path.join(videodir, vname)
+    strays = [os.path.join(d, vname) for d in _legacy_video_dirs(ctx)
+              if os.path.exists(os.path.join(d, vname))]
+    if strays:
+        raise ValueError(
+            "同名成片出现在非指定目录：指定目录 %s；另有 %s。"
+            "拒绝自动切换目录，请先人工确认并迁移到指定目录" % (target, "；".join(strays))
+        )
+    return target
 
 
 def do_one(rec, ctx=None):

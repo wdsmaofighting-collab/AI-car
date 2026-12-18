@@ -22,10 +22,12 @@
 `allow_legacy=True`（由发布端读取 `AI_CAR_PUBLISH_LEGACY_GATE=1` 决定）时，
 才允许对**没有回执**的历史周次走旧闸门。
 """
+import contextlib
 import datetime
 import hashlib
 import json
 import os
+import time
 import uuid
 
 from core.config import runtime_dir
@@ -34,6 +36,12 @@ SCHEMA = 1
 MECHANISM_SCHEMA = 1
 MECHANISM_FILE = "_mechanism.json"
 TTL_HOURS = 72
+
+# 历史归档：`<gates>/_history/<period>_<week>/<key>/<UTC时间>-<内容摘要>.json`
+# 目录名以 `_` 开头，保证不会被 `receipt_path()` 命中；checker 只读当前回执。
+HISTORY_DIR = "_history"
+LOCK_TIMEOUT_SECONDS = 10.0
+LOCK_SUFFIX = ".lock"
 
 
 def _sha256(path):
@@ -111,10 +119,110 @@ def receipt_path(period, week, key, runtime=None):
     )
 
 
+def receipt_history_dir(period, week, key, runtime=None):
+    """历史归档目录：与当前回执同 gates 根，但独立子目录，checker 永不读取。"""
+    return os.path.join(
+        gates_root(runtime), HISTORY_DIR,
+        "%s_%s" % (_safe(period, "period"), _safe(week, "week")),
+        _safe(key, "key"),
+    )
+
+
+def receipt_history_entries(period, week, key, runtime=None):
+    """列出某 key 的历史归档（按文件名排序，便于追溯与被测试断言）。"""
+    folder = receipt_history_dir(period, week, key, runtime)
+    if not os.path.isdir(folder):
+        return []
+    return [os.path.join(folder, name) for name in sorted(os.listdir(folder))
+            if name.endswith(".json")]
+
+
+def _utc_stamp(moment=None):
+    moment = moment or datetime.datetime.now(datetime.timezone.utc)
+    return moment.astimezone(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+
+
+def archive_receipt(period, week, key, runtime=None, moment=None, max_attempts=1000):
+    """把当前回执原文归档（只写不改），返回 (归档路径, 字节 SHA256)。
+
+    语义要求：
+    - 归档写入用 `O_EXCL` 独占创建，任何既有历史文件都不会被覆盖；
+      同名（时间戳+摘要相同）时追加 `-1`、`-2` 序号重试；
+    - 内容按原始字节写入，写后重新计算摘要并与源比对，不一致即报错；
+    - 失败抛异常，由调用方 fail closed（不得继续覆盖当前回执）。
+    """
+    src = receipt_path(period, week, key, runtime)
+    if not os.path.isfile(src):
+        return None
+    with open(src, "rb") as handle:
+        raw = handle.read()
+    digest = hashlib.sha256(raw).hexdigest()
+    folder = receipt_history_dir(period, week, key, runtime)
+    os.makedirs(folder, exist_ok=True)
+    stem = "%s-%s" % (_utc_stamp(moment), digest[:12])
+    flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, "O_BINARY", 0)
+    for attempt in range(max_attempts):
+        suffix = "" if attempt == 0 else "-%d" % attempt
+        target = os.path.join(folder, "%s%s.json" % (stem, suffix))
+        try:
+            fd = os.open(target, flags, 0o666)
+        except FileExistsError:
+            continue
+        try:
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(raw)
+                handle.flush()
+                os.fsync(handle.fileno())
+            with open(target, "rb") as handle:
+                written = hashlib.sha256(handle.read()).hexdigest()
+            if written != digest:
+                raise RuntimeError("回执历史归档校验失败：%s" % target)
+        except BaseException:
+            with contextlib.suppress(OSError):
+                os.unlink(target)
+            raise
+        return target, digest
+    raise RuntimeError("回执历史归档同名过多，拒绝继续：%s" % folder)
+
+
+@contextlib.contextmanager
+def _key_lock(path, runtime=None, timeout=LOCK_TIMEOUT_SECONDS):
+    """同 key 写入串行化：`<receipt>.lock` 独占创建，超时 fail closed。"""
+    lock = path + LOCK_SUFFIX
+    os.makedirs(os.path.dirname(lock), exist_ok=True)
+    deadline = time.monotonic() + timeout
+    fd = None
+    while True:
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY
+                         | getattr(os, "O_BINARY", 0), 0o666)
+            break
+        except FileExistsError:
+            if time.monotonic() >= deadline:
+                raise RuntimeError("回执写入锁超时（%s）：可能有并发写入或残留锁" % lock)
+            time.sleep(0.02)
+    try:
+        os.write(fd, ("%d %s" % (os.getpid(), _utc_stamp())).encode("ascii"))
+        os.close(fd)
+        fd = None
+        yield lock
+    finally:
+        if fd is not None:
+            with contextlib.suppress(OSError):
+                os.close(fd)
+        with contextlib.suppress(OSError):
+            os.unlink(lock)
+
+
 def write_receipt(task_id, period, week, key, video_path, report_path,
                   passed=True, frame_checked=True, runtime=None, generated_at=None):
     """写回执。视频或报告缺失直接报错；passed/frame_checked 为假也照写，
-    由 check_receipt 拒绝放行——回执不掩盖失败。"""
+    由 check_receipt 拒绝放行——回执不掩盖失败。
+
+    覆盖语义（PROD-SAFETY-008）：同 key 重写前先把当前回执原文归档到
+    `<gates>/_history/...`。归档失败或新回执写入失败都 fail closed，
+    当前回执保持原样，历史证据不丢。
+    """
     _safe(task_id, "task_id")
     if not os.path.isfile(video_path):
         raise FileNotFoundError("回执视频不存在：%s" % video_path)
@@ -137,7 +245,9 @@ def write_receipt(task_id, period, week, key, video_path, report_path,
             datetime.timezone.utc).isoformat(timespec="seconds"),
     }
     path = receipt_path(period, week, key, runtime)
-    _atomic_write_json(path, payload)
+    with _key_lock(path, runtime):
+        archive_receipt(period, week, key, runtime)
+        _atomic_write_json(path, payload)
     return path
 
 
@@ -237,10 +347,9 @@ def check_receipt(key, period, week, video_path, runtime=None,
 
 
 def receipt_history_path(period, week, key, generated_at=None, runtime=None):
-    """同 key 重跑的历史归档路径（只写不改，写入失败不影响当前判定）。"""
-    root = os.path.join(gates_root(runtime), "_history",
-                        "%s_%s" % (_safe(period, "period"), _safe(week, "week")))
-    stamp = (generated_at or datetime.datetime.now(
-        datetime.timezone.utc).isoformat(timespec="seconds"))
-    stem = "".join(ch if ch.isalnum() else "-" for ch in str(stamp))
-    return os.path.join(root, "%s_%s.json" % (_safe(key, "key"), stem))
+    """兼容旧接口：返回该 key 的历史归档目录（PROD-SAFETY-008 起按 key 分目录）。
+
+    真实归档文件由 `archive_receipt()` 生成，文件名含 UTC 时间戳与内容摘要；
+    这里只给出目录，避免调用方误以为可预测的单一文件路径。
+    """
+    return receipt_history_dir(period, week, key, runtime)
