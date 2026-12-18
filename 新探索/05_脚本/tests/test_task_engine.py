@@ -18,6 +18,7 @@ from core.workflow.runner import WorkflowRunner
 from core.evidence.validate import require_publishable_evidence
 from core.workflow.content import build_content_steps
 from core.workflow.weekly import build_week_steps
+from core.workflow.ids import content_task_id, weekly_task_id
 
 
 class TaskEngineTests(unittest.TestCase):
@@ -28,6 +29,24 @@ class TaskEngineTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def test_task_ids_are_stable_per_week_and_content_key(self):
+        self.assertEqual(
+            content_task_id("本周", "2026-12-21至12-27", "2026-12-21_0700"),
+            content_task_id("本周", "2026-12-21至12-27", "2026-12-21_0700"),
+        )
+        self.assertNotEqual(
+            content_task_id("本周", "2026-12-21至12-27", "2026-12-21_0700"),
+            content_task_id("本周", "2026-12-21至12-27", "2026-12-21_1100"),
+        )
+        self.assertEqual(
+            weekly_task_id("本周", "2026-12-21至12-27"),
+            weekly_task_id("本周", "2026-12-21至12-27"),
+        )
+        self.assertNotEqual(
+            weekly_task_id("本周", "2026-12-21至12-27"),
+            weekly_task_id("下周", "2026-12-21至12-27"),
+        )
 
     def test_task_execution_lease_prevents_parallel_runs(self):
         task = self.store.create_task("lease_test", {})
