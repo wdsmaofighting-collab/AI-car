@@ -169,9 +169,16 @@ R1 要求「关键数字至少 45 帧」（1.5 秒），三项均达标。
 | 任务文档 | `8b40fb1` | 任务_AI-CAR-EDITORIAL-009-R1.md、当前任务指针、执行中心 README（明确 worktree 继续执行与产物隔离） |
 | 代码 | `195b035` | core/motion（scenes/draw/render/review）、core/editorial（loader/prices/audit）、tools/editorial_lab.py |
 | 测试 | `45eb13d` | tests/test_motion_scenes.py（重写）、tests/test_editorial_safety.py（新增）、tools/selfcheck_isolated.py |
-| 报告 | 本次提交 | 本文件 |
+| 报告 | `1299e5f` | 本文件初版 |
+| CI 修复 | `aadba9c` | `render.py` 的 ffmpeg/ffprobe 改为「环境变量 → PATH → Windows 默认路径」，workflow 补装 ffmpeg，无 ffmpeg 时渲染用例显式 skip（不伪装通过） |
 
 推送方式：普通快进推送 `feat/ai-car-2.0-phase1-audit`，推送前用 `git ls-remote` / GitHub API 复核远端 HEAD 仍为 `f76d15a`。
+
+### GitHub CI
+
+- `1299e5f` 首跑 **4 个 job 全红**（Python 3.10–3.13 的 `unit-tests`）。定位过程：job 的失败步骤是 `Run task engine tests`；工作流只装了 Pillow/NumPy/字体，没有 ffmpeg，而 `render.py` 把 ffmpeg 写死成 Windows 绝对路径，Linux 上直接找不到 —— 3 条真实渲染用例必然失败。这是真 bug（跨平台不可用），不是用例写错。
+- 修法：`FFMPEG/FFPROBE` 三级解析（`AI_CAR_FFMPEG` 环境变量 → `shutil.which` → Windows 默认路径）；workflow 的字体步骤同时 `apt-get install ffmpeg`；用例加 `skipUnless(_ffmpeg_ready())`，没有 ffmpeg 时跳过而不是假装通过。
+- `aadba9c` 复跑 **4/4 全绿**（3.10 / 3.11 / 3.12 / 3.13）。本报告提交只改 `新探索/06_文档/**`，不在 workflow 的 paths 触发范围，故不会新增 CI 运行。
 
 ## 九、仍未解决的问题
 
