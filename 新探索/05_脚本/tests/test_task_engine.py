@@ -15,6 +15,7 @@ from core.tasks.models import (
 )
 from core.tasks.store import TaskStore
 from core.workflow.runner import WorkflowRunner
+from core.evidence.validate import require_publishable_evidence
 
 
 class TaskEngineTests(unittest.TestCase):
@@ -101,6 +102,41 @@ class TaskEngineTests(unittest.TestCase):
         ])
         self.assertEqual(result.status, TASK_NEEDS_HUMAN)
         self.assertIsNone(self.store.get_step(task["task_id"], "must_not_run"))
+
+    def test_evidence_traceability_and_publish_gate(self):
+        task = self.store.create_task("evidence_test", {})
+        evidence = self.store.add_evidence(
+            task["task_id"], metric="monthly_sales", value=12500,
+            source_ref="https://example.com/report", observed_at="2026-12-18",
+            period="2026-11", unit="辆", definition="乘用车零售销量",
+            status="verified",
+        )
+        self.assertEqual(evidence["value"], 12500)
+        records = self.store.list_evidence(task["task_id"])
+        self.assertEqual(require_publishable_evidence(records), [])
+        provisional = dict(records[0])
+        provisional["status"] = "provisional"
+        self.assertTrue(require_publishable_evidence([provisional]))
+
+    def test_human_gate_can_only_resume_after_explicit_resolution(self):
+        task = self.store.create_task("human_resume", {})
+        calls = {"count": 0}
+        def gated(ctx):
+            calls["count"] += 1
+            if calls["count"] == 1:
+                raise HumanInterventionRequired("来源冲突")
+            return {"resolved": True}
+        steps = [WorkflowStep("verify", gated, max_attempts=1)]
+        first = self.runner.run(task["task_id"], steps)
+        self.assertEqual(first.status, TASK_NEEDS_HUMAN)
+        with self.assertRaises(ValueError):
+            self.runner.run(task["task_id"], steps)
+        self.store.resolve_human_step(
+            task["task_id"], "verify", {"reviewed_by": "user"}
+        )
+        second = self.runner.run(task["task_id"], steps)
+        self.assertEqual(second.status, TASK_COMPLETED)
+        self.assertEqual(calls["count"], 2)
 
     def test_illegal_transition_is_rejected(self):
         task = self.store.create_task("transition_test", {})
