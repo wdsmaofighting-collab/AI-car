@@ -1,0 +1,207 @@
+# -*- coding: utf-8 -*-
+"""整周 21 条生产编排：父任务 + 每条内容子任务 + 全周最终预检。
+
+只消费已有排期 CSV；不抓取/刷新数据、不写台账、不执行平台发布。
+"""
+import collections
+import os
+import subprocess
+import sys
+import uuid
+
+from core.tasks.models import WorkflowStep, HumanInterventionRequired
+from core.workflow.content import build_content_steps
+
+
+def _load_week(payload):
+    from api import image as image_api
+
+    schedule = payload["schedule_path"]
+    if not os.path.isfile(schedule):
+        raise HumanInterventionRequired("排期台账不存在：" + schedule)
+    rows = image_api.load_rows(schedule)
+    if len(rows) != 21:
+        raise HumanInterventionRequired(
+            "整周生产要求 21 条排期，当前台账为 %d 条" % len(rows)
+        )
+    keys = [image_api.key_of(row) for row in rows]
+    if len(set(keys)) != 21:
+        raise HumanInterventionRequired("排期 key 有重复")
+    for field in ("成图", "视频文件名"):
+        names = [(row.get(field) or "").strip() for row in rows]
+        if any(not name for name in names) or len(set(names)) != 21:
+            raise HumanInterventionRequired("排期字段「%s」为空或重复" % field)
+        if any(os.path.basename(name) != name for name in names):
+            raise HumanInterventionRequired("排期字段「%s」包含非法路径" % field)
+
+    per_day = collections.defaultdict(list)
+    problems = []
+    from forms import get_form
+    for row in rows:
+        per_day[row.get("日期", "")].append(row.get("时点", ""))
+        form_id = (row.get("形态") or "compare").strip().lower()
+        try:
+            issues = get_form(form_id).check(row, None)
+        except Exception as exc:
+            issues = ["插件自检异常：%s: %s" % (type(exc).__name__, exc)]
+        for issue in issues or []:
+            problems.append("%s %s %s：%s" % (
+                row.get("日期"), row.get("时点"), form_id, issue
+            ))
+    if len(per_day) != 7 or any(
+        sorted(times) != ["07:00", "11:00", "19:00"]
+        for times in per_day.values()
+    ):
+        problems.append("排期必须覆盖 7 天，每天各有 07:00/11:00/19:00 三个槽位")
+    if problems:
+        raise HumanInterventionRequired(
+            "整周排期/形态校验未通过：\n" + "\n".join(problems[:80])
+        )
+    return rows
+
+
+def inspect_week(payload):
+    """只读 dry-run 摘要；不创建任务、不写任何生产产物。"""
+    from core import config as C
+
+    rows = _load_week(payload)
+    imgdir = C.IMGDIR
+    videodir = os.path.join(C.OUTDIR, "新形态")
+    existing_images = sum(
+        1 for row in rows
+        if os.path.isfile(os.path.join(imgdir, row["成图"]))
+    )
+    existing_videos = sum(
+        1 for row in rows
+        if os.path.isfile(os.path.join(videodir, row["视频文件名"]))
+    )
+    return {
+        "schedule_path": payload["schedule_path"],
+        "week": payload["week"],
+        "items": len(rows),
+        "forms": dict(collections.Counter(row.get("形态", "") for row in rows)),
+        "existing_images": existing_images,
+        "missing_images": len(rows) - existing_images,
+        "existing_videos": existing_videos,
+        "missing_videos": len(rows) - existing_videos,
+        "output_dir": videodir,
+        "publish": "全周预检通过后仍需用户确认，不自动发布",
+    }
+
+
+def build_week_steps(store):
+    """父任务工作流；每条内容由独立子任务负责，可单条恢复。"""
+
+    def validate_week(ctx):
+        rows = _load_week(ctx["payload"])
+        keys = [
+            "%s_%s" % (row["日期"], row["时点"].replace(":", ""))
+            for row in rows
+        ]
+        store.add_artifact(
+            ctx["task_id"], "schedule", ctx["payload"]["schedule_path"],
+            step_name="validate_week",
+            metadata={"items": len(rows), "keys": keys},
+        )
+        return {"items": len(rows), "keys": keys}
+
+    def produce_week(ctx):
+        payload = ctx["payload"]
+        parent_id = ctx["task_id"]
+        keys = ctx["outputs"]["validate_week"]["keys"]
+        child_ids = []
+        child_runner = __import__(
+            "core.workflow.runner", fromlist=["WorkflowRunner"]
+        ).WorkflowRunner(store)
+
+        for key in keys:
+            child_id = uuid.uuid5(
+                uuid.NAMESPACE_URL, parent_id + ":content:" + key
+            ).hex
+            child_payload = {
+                "schedule_path": payload["schedule_path"],
+                "key": key,
+                "week": payload["week"],
+                "period": payload.get("period", "本周"),
+            }
+            if payload.get("reuse_existing"):
+                child_payload["approved_existing"] = [
+                    "render_image", "compose_video"
+                ]
+
+            child = store.get_task(child_id)
+            if child is None:
+                child = store.create_task(
+                    "content_production", child_payload, task_id=child_id
+                )
+            elif child["kind"] != "content_production":
+                raise RuntimeError("子任务 ID 冲突：" + child_id)
+
+            store.add_event(
+                parent_id, "child_task",
+                "处理周任务条目 %s" % key,
+                step_name="produce_week",
+                details={"child_task_id": child_id, "key": key},
+            )
+            child_ids.append(child_id)
+
+            if child["status"] == "needs_human":
+                raise HumanInterventionRequired(
+                    "子任务需要人工处理：%s（key=%s）；先解锁子任务，再恢复周任务" %
+                    (child_id, key)
+                )
+            result = child_runner.run(
+                child_id, build_content_steps(store), resume=True
+            )
+            if result.status != "completed":
+                raise RuntimeError(
+                    "子任务未完成：%s key=%s status=%s error=%s" %
+                    (child_id, key, result.status, result.error or "")
+                )
+
+        return {"child_task_ids": child_ids, "completed": len(child_ids)}
+
+    def week_quality_gate(ctx):
+        from core import config as C
+
+        payload = ctx["payload"]
+        script_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        preflight = os.path.join(script_dir, "preflight.py")
+        outdir = os.path.join(C.OUTDIR, "新形态")
+        os.makedirs(outdir, exist_ok=True)
+        cmd = [
+            sys.executable, preflight,
+            "--sched", payload["schedule_path"],
+            "--outdir", outdir,
+            "--new",
+        ]
+        proc = subprocess.run(
+            cmd, cwd=script_dir, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=600,
+        )
+        report = os.path.join(outdir, "_preflight.json")
+        if proc.returncode != 0:
+            detail = (proc.stdout or "") + "\n" + (proc.stderr or "")
+            raise HumanInterventionRequired(
+                "全周预检未通过（退出码 %d）：%s" %
+                (proc.returncode, detail[-8000:])
+            )
+        if not os.path.isfile(report):
+            raise RuntimeError("全周预检返回成功但未生成报告")
+        store.add_artifact(
+            ctx["task_id"], "week_quality_report", report,
+            step_name="week_quality_gate",
+            metadata={"items": 21, "mode": "new", "partial": False},
+        )
+        return {
+            "quality": "passed",
+            "items": 21,
+            "quality_report": report,
+            "publish_state": "awaiting_user_confirmation",
+        }
+
+    return [
+        WorkflowStep("validate_week", validate_week, max_attempts=1),
+        WorkflowStep("produce_week", produce_week, max_attempts=1),
+        WorkflowStep("week_quality_gate", week_quality_gate, max_attempts=1),
+    ]
