@@ -74,6 +74,11 @@ AI评车 2.0 以自动化优先为原则，逐步实现选题、研究、脚本�
 ```powershell
 python tools/run_content_task.py --week '2026-12-21至12-27' --key '2026-12-21_0700'
 python tools/run_content_task.py --week '2026-12-21至12-27' --key '2026-12-21_0700' --run
+# 整周 21 条：先 dry-run，确认后再正式运行
+python tools/run_week_task.py --week '2026-12-21至12-27'
+python tools/run_week_task.py --week '2026-12-21至12-27' --run
 ```
+
+整周任务采用父任务 + 单条子任务，可断点恢复，并在末尾执行完整 21 条预检。历史产物默认不复用；需显式授权。
 
 详细路线、限制和测试方法见《AI评车2.0_第一阶段审计与实施清单》。当前仍是单条试点，不代表整周自动生产已经完成。
