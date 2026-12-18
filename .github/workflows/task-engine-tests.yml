@@ -1,6 +1,7 @@
 name: AI评车任务引擎测试
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
     paths:
