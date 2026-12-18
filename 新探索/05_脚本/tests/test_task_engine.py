@@ -163,6 +163,11 @@ class TaskEngineTests(unittest.TestCase):
         provisional["status"] = "provisional"
         self.assertTrue(require_publishable_evidence([provisional]))
 
+    def test_evidence_gate_rejects_malformed_records_without_crashing(self):
+        problems = require_publishable_evidence([None])
+        self.assertTrue(problems)
+        self.assertIn("证据记录必须是 object", problems[0])
+
     def test_human_gate_can_only_resume_after_explicit_resolution(self):
         task = self.store.create_task("human_resume", {})
         calls = {"count": 0}
