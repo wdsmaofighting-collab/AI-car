@@ -28,6 +28,58 @@ def _assert_schedule_unchanged(schedule_path, expected_hash):
         )
 
 
+def evaluate_existing_artifact(store, task_id, step_name, payload, kind, path):
+    """判断已存在的文件能否安全复用，返回 (是否可复用, 原因)。
+
+    复用只认两类证据：
+    1. 人工显式授权（payload.approved_existing 中的 step_name，由 resolve-human 写入）；
+    2. 可验证的任务产物归属：同一 task_id + step_name + 产物路径 + 内容 SHA256 匹配。
+    进程中断本身不构成复用授权：文件存在并不能证明它由本任务生成。
+    """
+    if not os.path.exists(path):
+        return False, "missing"
+    approved = step_name in ((payload or {}).get("approved_existing") or [])
+    artifact = store.find_artifact(task_id, kind, path) if store else None
+    if artifact is not None:
+        expected = (artifact.get("metadata") or {}).get("sha256")
+        if not expected:
+            # 旧登记没有哈希，无法证明文件未被替换；只有人工授权才放行。
+            return (True, "human_approved") if approved else (False, "artifact_without_sha256")
+        if file_sha256(path) != expected:
+            return False, "artifact_sha256_mismatch"
+        return True, "artifact_sha256_match"
+    if approved:
+        return True, "human_approved"
+    return False, "no_provenance"
+
+
+_REUSE_REASON_TEXT = {
+    "no_provenance": "文件存在但没有本任务的产物登记，来源不明（可能是任务启动前的遗留文件，"
+                     "也可能是写完尚未登记就被中断）",
+    "artifact_sha256_mismatch": "文件内容与登记的 SHA256 不一致，可能已被外部替换",
+    "artifact_without_sha256": "产物登记缺少 SHA256，无法验证文件未被替换",
+}
+
+
+def _reuse_message(step_name, reason, path):
+    detail = _REUSE_REASON_TEXT.get(reason, "无可用归属证据")
+    return (
+        "发现已存在的文件，但%s：%s。检查确认后用 "
+        "taskctl.py resolve-human <task_id> --step %s --resolution-json "
+        "'{\"reuse_existing\":true}' 明确授权复用；否则请移动该文件后重跑。"
+        % (detail, path, step_name)
+    )
+
+
+def _require_reuse_approval(store, task_id, step_name, payload, kind, path):
+    reusable, reason = evaluate_existing_artifact(
+        store, task_id, step_name, payload, kind, path
+    )
+    if not reusable:
+        raise HumanInterventionRequired(_reuse_message(step_name, reason, path))
+    return reason
+
+
 def _load_record(payload):
     from api import image as image_api
 
@@ -128,6 +180,7 @@ def build_content_steps(store):
                 "key": paths["key"], "form_id": form_id,
                 "row_index": index, "schedule_sha256": schedule_hash,
             },
+            fence=ctx.get("fence"),
         )
         return {
             "index": index, "form_id": form_id,
@@ -153,15 +206,9 @@ def build_content_steps(store):
         index, rec = _load_record_checked(ctx["payload"], meta["schedule_sha256"])
         path = meta["image_path"]
         if os.path.exists(path):
-            approved = (
-                "render_image" in (ctx["payload"].get("approved_existing") or [])
-                or ctx.get("recovered_from_running")
+            _require_reuse_approval(
+                store, ctx["task_id"], "render_image", ctx["payload"], "image", path
             )
-            if not approved:
-                raise HumanInterventionRequired(
-                    "发现任务启动前已存在的成图；检查后用 resolve-human --step render_image "
-                    "--resolution-json '{\"reuse_existing\":true}' 明确授权复用"
-                )
             try:
                 with Image.open(path) as im:
                     im.verify()
@@ -193,7 +240,12 @@ def build_content_steps(store):
                     )
         store.add_artifact(
             ctx["task_id"], "image", path, step_name="render_image",
-            metadata={"form_id": meta["form_id"], "size": os.path.getsize(path)},
+            metadata={
+                "form_id": meta["form_id"],
+                "size": os.path.getsize(path),
+                "sha256": file_sha256(path),
+            },
+            fence=ctx.get("fence"),
         )
         return {"image_path": path, "bytes": os.path.getsize(path)}
 
@@ -214,30 +266,26 @@ def build_content_steps(store):
         generated = meta["generated_video"]
         os.makedirs(meta["video_dir"], exist_ok=True)
 
-        approved_existing = (
-            "compose_video" in (ctx["payload"].get("approved_existing") or [])
-            or ctx.get("recovered_from_running")
-        )
         if os.path.exists(target):
-            if not approved_existing:
-                raise HumanInterventionRequired(
-                    "发现任务启动前已存在的目标视频；检查后用 resolve-human --step compose_video "
-                    "--resolution-json '{\"reuse_existing\":true}' 明确授权复用"
-                )
+            _require_reuse_approval(
+                store, ctx["task_id"], "compose_video", ctx["payload"],
+                "video", target,
+            )
             if os.path.getsize(target) < 1000000:
                 raise HumanInterventionRequired("目标视频已存在但体积异常，拒绝覆盖")
             result = {"mp4": target, "skipped": True}
         elif os.path.exists(generated):
-            # 可能是上次进程在视频写完、改名入账前中断留下的文件；否则需人工批准复用。
-            if not approved_existing:
-                raise HumanInterventionRequired(
-                    "发现已有中间视频；检查后用 resolve-human --step compose_video "
-                    "--resolution-json '{\"reuse_existing\":true}' 明确授权复用"
-                )
+            # 中间文件从未登记 artifact：这是"写完但未登记"或遗留文件，只能人工授权复用。
+            _require_reuse_approval(
+                store, ctx["task_id"], "compose_video", ctx["payload"],
+                "video_intermediate", generated,
+            )
             if os.path.getsize(generated) < 1000000:
                 raise HumanInterventionRequired(
                     "发现疑似未完成的中间视频，需检查后再继续：" + generated
                 )
+            if os.path.exists(target):
+                raise HumanInterventionRequired("目标视频已存在，拒绝覆盖")
             os.replace(generated, target)
             result = {"mp4": target, "recovered": True}
         else:
@@ -286,19 +334,26 @@ def build_content_steps(store):
             raise HumanInterventionRequired("成片体积异常，停止后续检查")
         store.add_artifact(
             ctx["task_id"], "video", target, step_name="compose_video",
-            metadata={"bytes": os.path.getsize(target), "skipped": bool(result.get("skipped"))},
+            metadata={
+                "bytes": os.path.getsize(target),
+                "sha256": file_sha256(target),
+                "skipped": bool(result.get("skipped")),
+            },
+            fence=ctx.get("fence"),
         )
         cover = meta["cover_path"]
         if os.path.isfile(cover):
             store.add_artifact(
                 ctx["task_id"], "cover", cover, step_name="compose_video",
-                metadata={"bytes": os.path.getsize(cover)},
+                metadata={"bytes": os.path.getsize(cover), "sha256": file_sha256(cover)},
+                fence=ctx.get("fence"),
             )
         voice = result.get("voice")
         if voice and os.path.isfile(voice):
             store.add_artifact(
                 ctx["task_id"], "audio", voice, step_name="compose_video",
-                metadata={"bytes": os.path.getsize(voice)},
+                metadata={"bytes": os.path.getsize(voice), "sha256": file_sha256(voice)},
+                fence=ctx.get("fence"),
             )
         return {
             "video_path": target,
@@ -337,6 +392,7 @@ def build_content_steps(store):
                     ctx["task_id"], "quality_report", report,
                     step_name="quality_gate",
                     metadata={"mode": "new", "key": meta["key"], "passed": False},
+                    fence=ctx.get("fence"),
                 )
             detail = (proc.stdout or "") + "\n" + (proc.stderr or "")
             raise HumanInterventionRequired(
@@ -349,6 +405,7 @@ def build_content_steps(store):
             ctx["task_id"], "quality_report", report,
             step_name="quality_gate",
             metadata={"mode": "new", "key": meta["key"]},
+            fence=ctx.get("fence"),
         )
         return {
             "quality": "passed",

@@ -1,22 +1,41 @@
 # -*- coding: utf-8 -*-
-"""SQLite 任务存储：任务、步骤、产物和事件统一持久化。"""
+"""SQLite 任务存储：任务、步骤、产物和事件统一持久化。
+
+可靠性约定：
+- 状态迁移使用条件更新（CAS），检查与写入在同一 BEGIN IMMEDIATE 事务内完成。
+- 租约带单调递增 generation（fencing token）；持旧代次的执行者不能再写任务、步骤或产物。
+"""
 import hashlib
 import json
 import os
 import sqlite3
 import uuid
+from collections import namedtuple
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from core.tasks.models import (
     TASK_STATUSES, TASK_TRANSITIONS, STEP_STATUSES,
-    TASK_PENDING, STEP_PENDING,
+    TASK_PENDING, TASK_RUNNING, TASK_COMPLETED, TASK_FAILED, TASK_NEEDS_HUMAN,
+    STEP_PENDING, TaskStateConflict, LeaseLost,
 )
+
+SCHEMA_VERSION = 2
+
+# 租约最小有效期；默认仍是 3600 秒，这里只放宽下限以便短租约场景（测试、心跳验证）。
+MIN_LEASE_SECONDS = 1
+
+TaskLease = namedtuple("TaskLease", ["task_id", "token", "generation", "expires_at"])
 
 
 def utc_now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def lease_now():
+    """租约时间戳用毫秒精度：秒级截断会让短租约在原地过期。"""
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
 
 
 def default_db_path():
@@ -79,7 +98,8 @@ class TaskStore:
                     created_at TEXT NOT NULL,
                     updated_at TEXT NOT NULL,
                     started_at TEXT,
-                    finished_at TEXT
+                    finished_at TEXT,
+                    lease_generation INTEGER NOT NULL DEFAULT 0
                 );
                 CREATE INDEX IF NOT EXISTS idx_tasks_status_created
                     ON tasks(status, created_at);
@@ -137,6 +157,7 @@ class TaskStore:
                 CREATE TABLE IF NOT EXISTS task_leases (
                     task_id TEXT PRIMARY KEY,
                     owner_token TEXT NOT NULL,
+                    generation INTEGER NOT NULL DEFAULT 0,
                     expires_at TEXT NOT NULL,
                     updated_at TEXT NOT NULL,
                     FOREIGN KEY(task_id) REFERENCES tasks(task_id) ON DELETE CASCADE
@@ -155,7 +176,58 @@ class TaskStore:
                 CREATE INDEX IF NOT EXISTS idx_events_task
                     ON task_events(task_id, event_id);
             """)
-            conn.execute("PRAGMA user_version=1")
+            self._migrate_schema(conn)
+            conn.execute("PRAGMA user_version=%d" % SCHEMA_VERSION)
+
+    def _migrate_schema(self, conn):
+        """幂等迁移：只补列，不重建表、不清数据，可重复执行。"""
+        additions = {
+            "tasks": (("lease_generation", "INTEGER NOT NULL DEFAULT 0"),),
+            "task_leases": (("generation", "INTEGER NOT NULL DEFAULT 0"),),
+        }
+        for table, columns in additions.items():
+            existing = {row["name"] for row in conn.execute(
+                "PRAGMA table_info(%s)" % table
+            )}
+            for column, ddl in columns:
+                if column not in existing:
+                    conn.execute("ALTER TABLE %s ADD COLUMN %s %s" % (table, column, ddl))
+
+    @staticmethod
+    def _assert_fence(conn, task_id, fence):
+        """校验 fencing token；不匹配即拒绝写入。
+
+        fence 可以是 TaskLease、dict 或 (token, generation) 二元组。
+        """
+        if fence is None:
+            return
+        if isinstance(fence, dict):
+            token = fence.get("token") or fence.get("owner_token")
+            generation = fence.get("generation")
+        elif hasattr(fence, "token"):
+            token = fence.token
+            generation = getattr(fence, "generation", None)
+        elif isinstance(fence, (tuple, list)) and len(fence) == 2:
+            token, generation = fence
+        else:
+            raise ValueError("fence 格式无效，应传 TaskLease 或 (owner_token, generation)")
+        if not token:
+            raise ValueError("fence 缺少 owner_token")
+        row = conn.execute(
+            "SELECT owner_token, generation, expires_at FROM task_leases WHERE task_id=?",
+            (task_id,),
+        ).fetchone()
+        if row is None:
+            raise LeaseLost("任务租约不存在，当前执行者已失去写权限：%s" % task_id)
+        if row["owner_token"] != token:
+            raise LeaseLost("任务租约已被其他执行者接管：%s" % task_id)
+        if generation is not None and int(row["generation"]) != int(generation):
+            raise LeaseLost(
+                "任务租约代次已失效（当前 %s，持有 %s）：%s" %
+                (row["generation"], generation, task_id)
+            )
+        if row["expires_at"] <= lease_now():
+            raise LeaseLost("任务租约已过期：%s" % task_id)
 
     def create_task(self, kind, payload=None, task_id=None):
         if not kind or not str(kind).strip():
@@ -211,38 +283,54 @@ class TaskStore:
                 out.append(item)
             return out
 
-    def set_task_status(self, task_id, status, error=None, result=None):
+    def set_task_status(self, task_id, status, error=None, result=None,
+                        expected_status=None, fence=None):
+        """原子状态迁移：读、校验、条件更新和事件写入在同一事务内完成。"""
         if status not in TASK_STATUSES:
             raise ValueError("未知任务状态：%s" % status)
         now = utc_now()
         with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            self._assert_fence(conn, task_id, fence)
             row = conn.execute(
                 "SELECT status FROM tasks WHERE task_id=?", (task_id,)
             ).fetchone()
             if row is None:
                 raise KeyError("任务不存在：%s" % task_id)
             old = row["status"]
+            if expected_status is not None and old != expected_status:
+                raise TaskStateConflict(
+                    "任务状态冲突：当前 %s，期望 %s（task_id=%s）" %
+                    (old, expected_status, task_id)
+                )
             if status != old and status not in TASK_TRANSITIONS[old]:
                 raise ValueError("非法任务状态迁移：%s -> %s" % (old, status))
-            started = now if status == "running" and old != "running" else None
-            finished = now if status in ("completed", "failed", "needs_human") else None
-            conn.execute(
+            started = now if status == TASK_RUNNING and old != TASK_RUNNING else None
+            finished = now if status in (TASK_COMPLETED, TASK_FAILED, TASK_NEEDS_HUMAN) else None
+            cur = conn.execute(
                 """UPDATE tasks SET status=?, error=?, result_json=COALESCE(?, result_json),
                    updated_at=?, started_at=COALESCE(started_at, ?),
-                   finished_at=? WHERE task_id=?""",
+                   finished_at=? WHERE task_id=? AND status=?""",
                 (status, error, _json_dump(result) if result is not None else None,
-                 now, started, finished, task_id),
+                 now, started, finished, task_id, old),
             )
+            if cur.rowcount != 1:
+                raise TaskStateConflict(
+                    "任务状态已被其他执行者修改：%s（本进程读到 %s）" % (task_id, old)
+                )
             self._event(conn, task_id, None, "task_status",
                         "%s -> %s" % (old, status), {"error": error} if error else {})
         return self.get_task(task_id)
 
-    def ensure_step(self, task_id, step_name, step_order, version="1", input_data=None):
+    def ensure_step(self, task_id, step_name, step_order, version="1",
+                    input_data=None, fence=None):
         idem = hashlib.sha256(
             ("%s:%s:%s" % (task_id, step_name, version)).encode("utf-8")
         ).hexdigest()
         now = utc_now()
         with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            self._assert_fence(conn, task_id, fence)
             conn.execute(
                 """INSERT OR IGNORE INTO task_steps
                    (task_id, step_name, step_order, status, idempotency_key,
@@ -259,54 +347,79 @@ class TaskStore:
                 raise ValueError(
                     "步骤版本已变化，请使用新的 step name 或显式迁移：%s" % step_name
                 )
-            return self._decode_step(row)
+            decoded = self._decode_step(row)
+        return decoded
 
-    def start_step(self, task_id, step_name):
+    def start_step(self, task_id, step_name, fence=None):
         now = utc_now()
         with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            self._assert_fence(conn, task_id, fence)
             row = conn.execute(
                 "SELECT status, attempts FROM task_steps WHERE task_id=? AND step_name=?",
                 (task_id, step_name),
             ).fetchone()
             if row is None:
                 raise KeyError("步骤不存在：%s" % step_name)
-            if row["status"] == "succeeded":
-                return self.get_step(task_id, step_name)
-            conn.execute(
-                """UPDATE task_steps SET status='running', attempts=attempts+1,
-                   error=NULL, started_at=?, finished_at=NULL, updated_at=?
-                   WHERE task_id=? AND step_name=?""",
-                (now, now, task_id, step_name),
-            )
-            self._event(conn, task_id, step_name, "step_started",
-                        "步骤开始，第 %d 次尝试" % (row["attempts"] + 1), {})
+            if row["status"] != "succeeded":
+                # 允许 pending/failed/needs_human 重试，也允许 running（上一轮进程中断后的恢复）。
+                cur = conn.execute(
+                    """UPDATE task_steps SET status='running', attempts=attempts+1,
+                       error=NULL, started_at=?, finished_at=NULL, updated_at=?
+                       WHERE task_id=? AND step_name=? AND status=?""",
+                    (now, now, task_id, step_name, row["status"]),
+                )
+                if cur.rowcount != 1:
+                    raise TaskStateConflict("步骤状态已被其他执行者修改：%s" % step_name)
+                self._event(conn, task_id, step_name, "step_started",
+                            "步骤开始，第 %d 次尝试" % (row["attempts"] + 1), {})
         return self.get_step(task_id, step_name)
 
-    def finish_step(self, task_id, step_name, output=None):
+    def finish_step(self, task_id, step_name, output=None, fence=None):
         now = utc_now()
         with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            self._assert_fence(conn, task_id, fence)
             cur = conn.execute(
                 """UPDATE task_steps SET status='succeeded', output_json=?, error=NULL,
                    finished_at=?, updated_at=?
-                   WHERE task_id=? AND step_name=?""",
+                   WHERE task_id=? AND step_name=? AND status='running'""",
                 (_json_dump(output), now, now, task_id, step_name),
             )
             if cur.rowcount != 1:
-                raise KeyError("步骤不存在：%s" % step_name)
+                row = conn.execute(
+                    "SELECT status FROM task_steps WHERE task_id=? AND step_name=?",
+                    (task_id, step_name),
+                ).fetchone()
+                if row is None:
+                    raise KeyError("步骤不存在：%s" % step_name)
+                raise TaskStateConflict(
+                    "步骤当前状态为 %s，不能标记完成：%s" % (row["status"], step_name)
+                )
             self._event(conn, task_id, step_name, "step_succeeded", "步骤完成", {})
         return self.get_step(task_id, step_name)
 
-    def fail_step(self, task_id, step_name, error, needs_human=False):
+    def fail_step(self, task_id, step_name, error, needs_human=False, fence=None):
         status = "needs_human" if needs_human else "failed"
         now = utc_now()
         with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            self._assert_fence(conn, task_id, fence)
             cur = conn.execute(
                 """UPDATE task_steps SET status=?, error=?, finished_at=?, updated_at=?
-                   WHERE task_id=? AND step_name=?""",
+                   WHERE task_id=? AND step_name=? AND status='running'""",
                 (status, str(error), now, now, task_id, step_name),
             )
             if cur.rowcount != 1:
-                raise KeyError("步骤不存在：%s" % step_name)
+                row = conn.execute(
+                    "SELECT status FROM task_steps WHERE task_id=? AND step_name=?",
+                    (task_id, step_name),
+                ).fetchone()
+                if row is None:
+                    raise KeyError("步骤不存在：%s" % step_name)
+                raise TaskStateConflict(
+                    "步骤当前状态为 %s，不能标记失败：%s" % (row["status"], step_name)
+                )
             self._event(conn, task_id, step_name, "step_%s" % status,
                         str(error), {})
         return self.get_step(task_id, step_name)
@@ -319,10 +432,12 @@ class TaskStore:
             ).fetchone()
             return self._decode_step(row) if row else None
 
-    def add_artifact(self, task_id, kind, path, step_name=None, metadata=None):
+    def add_artifact(self, task_id, kind, path, step_name=None, metadata=None, fence=None):
         artifact_id = uuid.uuid4().hex
         now = utc_now()
         with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            self._assert_fence(conn, task_id, fence)
             conn.execute(
                 """INSERT INTO artifacts
                    (artifact_id, task_id, step_name, kind, path, metadata_json, created_at)
@@ -339,7 +454,21 @@ class TaskStore:
             ).fetchone()
             self._event(conn, task_id, step_name, "artifact_registered",
                         "%s: %s" % (kind, path), metadata or {})
-            return self._decode_artifact(row)
+        return self._decode_artifact(row)
+
+    def find_artifact(self, task_id, kind, path):
+        """按 task_id + kind + path 查询产物登记，用于恢复时校验归属。"""
+        target = os.path.abspath(str(path))
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM artifacts WHERE task_id=? AND kind=?",
+                (task_id, str(kind)),
+            ).fetchall()
+        for row in rows:
+            item = self._decode_artifact(row)
+            if os.path.abspath(item["path"]) == target:
+                return item
+        return None
 
     def list_artifacts(self, task_id):
         with self._connect() as conn:
@@ -402,6 +531,7 @@ class TaskStore:
             raise ValueError("resolution 必须是 dict")
         now = utc_now()
         with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
             task = conn.execute(
                 "SELECT status, payload_json FROM tasks WHERE task_id=?", (task_id,)
             ).fetchone()
@@ -413,11 +543,14 @@ class TaskStore:
                 raise KeyError("任务或步骤不存在")
             if task["status"] != "needs_human" or step["status"] != "needs_human":
                 raise ValueError("只有 needs_human 状态的步骤可以人工解锁")
-            conn.execute(
+            cur_step = conn.execute(
                 """UPDATE task_steps SET status='pending', error=NULL,
-                   finished_at=NULL, updated_at=? WHERE task_id=? AND step_name=?""",
+                   finished_at=NULL, updated_at=?
+                   WHERE task_id=? AND step_name=? AND status='needs_human'""",
                 (now, task_id, step_name),
             )
+            if cur_step.rowcount != 1:
+                raise TaskStateConflict("步骤状态已变化，解锁失败：%s" % step_name)
             payload = _json_load(task["payload_json"], {}) or {}
             resolution = resolution or {}
             if resolution.get("reuse_existing") is True:
@@ -425,77 +558,129 @@ class TaskStore:
                 if step_name not in approved:
                     approved.append(step_name)
                 payload["approved_existing"] = approved
-            conn.execute(
+            cur_task = conn.execute(
                 """UPDATE tasks SET status='pending', error=NULL, finished_at=NULL,
-                   payload_json=?, updated_at=? WHERE task_id=?""",
+                   payload_json=?, updated_at=? WHERE task_id=? AND status='needs_human'""",
                 (_json_dump(payload), now, task_id)
             )
+            if cur_task.rowcount != 1:
+                raise TaskStateConflict("任务状态已变化，解锁失败：%s" % task_id)
             self._event(conn, task_id, step_name, "human_gate_resolved",
                         "人工处理完成，允许重新执行",
                         resolution)
         return self.get_task(task_id)
 
-    def acquire_task_lease(self, task_id, lease_seconds=3600):
-        """原子获取单任务执行租约，阻止两个进程同时生产同一任务。"""
+    def acquire_lease(self, task_id, lease_seconds=3600):
+        """原子获取租约并递增 fencing generation；返回 TaskLease。"""
         now_dt = datetime.now(timezone.utc)
-        now = now_dt.isoformat(timespec="seconds")
-        expires = (now_dt + timedelta(seconds=max(60, int(lease_seconds)))).isoformat(
-            timespec="seconds"
-        )
+        now = lease_now()
+        expires = (now_dt + timedelta(
+            seconds=max(MIN_LEASE_SECONDS, int(lease_seconds))
+        )).isoformat(timespec="milliseconds")
         token = uuid.uuid4().hex
         with self._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
-            exists = conn.execute(
-                "SELECT 1 FROM tasks WHERE task_id=?", (task_id,)
-            ).fetchone()
-            if exists is None:
-                raise KeyError("任务不存在：%s" % task_id)
             row = conn.execute(
+                "SELECT status, lease_generation FROM tasks WHERE task_id=?",
+                (task_id,),
+            ).fetchone()
+            if row is None:
+                raise KeyError("任务不存在：%s" % task_id)
+            current = conn.execute(
                 "SELECT owner_token, expires_at FROM task_leases WHERE task_id=?",
                 (task_id,),
             ).fetchone()
-            if row and row["expires_at"] > now:
+            if current and current["expires_at"] > now:
                 raise RuntimeError(
-                    "任务正在由另一个进程执行，租约到期时间：%s" % row["expires_at"]
+                    "任务正在由另一个进程执行，租约到期时间：%s" % current["expires_at"]
                 )
+            generation = int(row["lease_generation"] or 0) + 1
             conn.execute(
-                """INSERT INTO task_leases(task_id, owner_token, expires_at, updated_at)
-                   VALUES (?, ?, ?, ?)
+                "UPDATE tasks SET lease_generation=? WHERE task_id=?",
+                (generation, task_id),
+            )
+            conn.execute(
+                """INSERT INTO task_leases(task_id, owner_token, generation, expires_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?)
                    ON CONFLICT(task_id) DO UPDATE SET
                      owner_token=excluded.owner_token,
+                     generation=excluded.generation,
                      expires_at=excluded.expires_at,
                      updated_at=excluded.updated_at""",
-                (task_id, token, expires, now),
+                (task_id, token, generation, expires, now),
             )
-        return token
+            self._event(conn, task_id, None, "lease_acquired",
+                        "获取执行租约", {"generation": generation})
+        return TaskLease(task_id, token, generation, expires)
 
-    def renew_task_lease(self, task_id, owner_token, lease_seconds=3600):
+    def acquire_task_lease(self, task_id, lease_seconds=3600):
+        """兼容旧调用：只返回 owner_token。需要 fencing 时请用 acquire_lease。"""
+        return self.acquire_lease(task_id, lease_seconds).token
+
+    def renew_lease(self, lease, lease_seconds=None):
+        """续期并校验 owner + generation + 未过期。"""
+        if not isinstance(lease, TaskLease):
+            raise TypeError("renew_lease 需要 acquire_lease 返回的 TaskLease")
+        return self._renew(lease.task_id, lease.token, lease.generation, lease_seconds)
+
+    def renew_task_lease(self, task_id, owner_token, lease_seconds=3600, generation=None):
+        """兼容旧调用：返回新的到期时间字符串。"""
+        return self._renew(task_id, owner_token, generation, lease_seconds).expires_at
+
+    def _renew(self, task_id, owner_token, generation, lease_seconds):
         now_dt = datetime.now(timezone.utc)
-        now = now_dt.isoformat(timespec="seconds")
-        expires = (now_dt + timedelta(seconds=max(60, int(lease_seconds)))).isoformat(
-            timespec="seconds"
-        )
+        now = lease_now()
+        seconds = 3600 if lease_seconds is None else lease_seconds
+        expires = (now_dt + timedelta(
+            seconds=max(MIN_LEASE_SECONDS, int(seconds))
+        )).isoformat(timespec="milliseconds")
         with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute(
+                "SELECT owner_token, generation, expires_at FROM task_leases WHERE task_id=?",
+                (task_id,),
+            ).fetchone()
+            if row is None:
+                raise LeaseLost("任务执行租约已丢失，停止继续生产：%s" % task_id)
+            if row["owner_token"] != owner_token:
+                raise LeaseLost("任务执行租约已被其他执行者接管：%s" % task_id)
+            if generation is not None and int(row["generation"]) != int(generation):
+                raise LeaseLost(
+                    "任务执行租约代次已失效（当前 %s，持有 %s）：%s" %
+                    (row["generation"], generation, task_id)
+                )
+            if row["expires_at"] <= now:
+                raise LeaseLost("任务执行租约已过期，需重新获取：%s" % task_id)
+            current_generation = int(row["generation"])
             cur = conn.execute(
                 """UPDATE task_leases SET expires_at=?, updated_at=?
-                   WHERE task_id=? AND owner_token=?""",
-                (expires, now, task_id, owner_token),
+                   WHERE task_id=? AND owner_token=? AND generation=?""",
+                (expires, now, task_id, owner_token, current_generation),
             )
             if cur.rowcount != 1:
-                raise RuntimeError("任务执行租约已丢失，停止继续生产")
-        return expires
+                raise LeaseLost("任务执行租约续期失败：%s" % task_id)
+        return TaskLease(task_id, owner_token, current_generation, expires)
 
-    def release_task_lease(self, task_id, owner_token):
+    def release_task_lease(self, task_id, owner_token, generation=None):
         with self._connect() as conn:
-            cur = conn.execute(
-                "DELETE FROM task_leases WHERE task_id=? AND owner_token=?",
-                (task_id, owner_token),
-            )
+            conn.execute("BEGIN IMMEDIATE")
+            if generation is None:
+                cur = conn.execute(
+                    "DELETE FROM task_leases WHERE task_id=? AND owner_token=?",
+                    (task_id, owner_token),
+                )
+            else:
+                cur = conn.execute(
+                    """DELETE FROM task_leases
+                       WHERE task_id=? AND owner_token=? AND generation=?""",
+                    (task_id, owner_token, int(generation)),
+                )
             return cur.rowcount == 1
 
     def force_release_task_lease(self, task_id):
         """仅在确认原生产进程已退出后使用。"""
         with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
             cur = conn.execute(
                 "DELETE FROM task_leases WHERE task_id=?", (task_id,)
             )
@@ -507,6 +692,15 @@ class TaskStore:
                 "SELECT * FROM task_leases WHERE task_id=?", (task_id,)
             ).fetchone()
             return dict(row) if row else None
+
+    def verify_lease(self, task_id, owner_token, generation=None):
+        """只读校验当前是否仍持有租约；失败抛 LeaseLost。"""
+        with self._connect() as conn:
+            self._assert_fence(conn, task_id, (owner_token, generation))
+            row = conn.execute(
+                "SELECT * FROM task_leases WHERE task_id=?", (task_id,)
+            ).fetchone()
+        return dict(row)
 
     def add_event(self, task_id, event_type, message="", step_name=None, details=None):
         with self._connect() as conn:

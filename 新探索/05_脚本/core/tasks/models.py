@@ -58,3 +58,11 @@ class WorkflowResult:
 
 class HumanInterventionRequired(Exception):
     """步骤遇到不能安全自动处理的问题，应暂停并等待人工判断。"""
+
+
+class TaskStateConflict(RuntimeError):
+    """并发迁移竞争失败：当前状态已被其他执行者改变。"""
+
+
+class LeaseLost(RuntimeError):
+    """执行租约丢失、过期或被其他执行者接管：本进程不得继续写入。"""

@@ -11,7 +11,10 @@ import subprocess
 import sys
 
 from core.workflow.ids import content_task_id
-from core.tasks.models import WorkflowStep, HumanInterventionRequired
+from core.tasks.models import (
+    WorkflowStep, HumanInterventionRequired,
+    TASK_COMPLETED, TASK_NEEDS_HUMAN,
+)
 from core.workflow.content import build_content_steps, file_sha256, _assert_schedule_unchanged
 
 
@@ -117,7 +120,98 @@ def inspect_week(payload):
     }
 
 
-def build_week_steps(store):
+def produce_week(store, ctx, child_steps_factory=None):
+    """逐条执行子任务；子任务转人工时整周同步转人工，已完成的子任务不重复执行。
+
+    ctx["renew_lease"] 由 runner 注入，背后是后台心跳；它一旦抛 LeaseLost，
+    父任务既不会再启动下一个子任务，也不会写成功终态。
+    """
+    payload = ctx["payload"]
+    parent_id = ctx["task_id"]
+    keys = ctx["outputs"]["validate_week"]["keys"]
+    _assert_schedule_unchanged(
+        payload["schedule_path"],
+        ctx["outputs"]["validate_week"]["schedule_sha256"],
+    )
+    child_ids = []
+    child_runner = __import__(
+        "core.workflow.runner", fromlist=["WorkflowRunner"]
+    ).WorkflowRunner(store)
+    child_steps = (child_steps_factory or build_content_steps)(store)
+
+    for key in keys:
+        ctx["renew_lease"]()
+        child_id = content_task_id(
+            payload.get("period", "本周"), payload["week"], key
+        )
+        child_payload = {
+            "schedule_path": payload["schedule_path"],
+            "key": key,
+            "week": payload["week"],
+            "period": payload.get("period", "本周"),
+            "schedule_sha256": ctx["outputs"]["validate_week"]["schedule_sha256"],
+        }
+        if payload.get("reuse_existing"):
+            child_payload["approved_existing"] = [
+                "render_image", "compose_video"
+            ]
+
+        child = store.get_task(child_id)
+        if child is None:
+            child = store.create_task(
+                "content_production", child_payload, task_id=child_id
+            )
+        elif (
+            child["kind"] != "content_production"
+            or child["payload"].get("schedule_path") != payload["schedule_path"]
+            or child["payload"].get("schedule_sha256")
+                != ctx["outputs"]["validate_week"]["schedule_sha256"]
+        ):
+            raise HumanInterventionRequired(
+                "子任务已有不同排期快照，拒绝复用：" + child_id
+            )
+
+        store.add_event(
+            parent_id, "child_task",
+            "处理周任务条目 %s" % key,
+            step_name="produce_week",
+            details={"child_task_id": child_id, "key": key},
+        )
+        child_ids.append(child_id)
+
+        if child["status"] == TASK_NEEDS_HUMAN:
+            raise HumanInterventionRequired(_child_gate_message(
+                child_id, key, child.get("error")
+            ))
+        result = child_runner.run(
+            child_id, child_steps, resume=True
+        )
+        ctx["renew_lease"]()
+        if result.status == TASK_NEEDS_HUMAN:
+            raise HumanInterventionRequired(_child_gate_message(
+                child_id, key, result.error
+            ))
+        if result.status != TASK_COMPLETED:
+            raise RuntimeError(
+                "子任务未完成：%s key=%s status=%s error=%s" %
+                (child_id, key, result.status, result.error or "")
+            )
+
+    _assert_schedule_unchanged(
+        payload["schedule_path"],
+        ctx["outputs"]["validate_week"]["schedule_sha256"],
+    )
+    return {"child_task_ids": child_ids, "completed": len(child_ids)}
+
+
+def _child_gate_message(child_id, key, reason):
+    return (
+        "子任务需要人工处理：child_task_id=%s，key=%s，原因：%s；"
+        "先解锁子任务，再恢复周任务。" % (child_id, key, reason or "未记录原因")
+    )
+
+
+def build_week_steps(store, child_steps_factory=None):
     """父任务工作流；每条内容由独立子任务负责，可单条恢复。"""
 
     def validate_week(ctx):
@@ -148,79 +242,8 @@ def build_week_steps(store):
             "schedule_sha256": schedule_hash,
         }
 
-    def produce_week(ctx):
-        payload = ctx["payload"]
-        parent_id = ctx["task_id"]
-        keys = ctx["outputs"]["validate_week"]["keys"]
-        _assert_schedule_unchanged(
-            payload["schedule_path"],
-            ctx["outputs"]["validate_week"]["schedule_sha256"],
-        )
-        child_ids = []
-        child_runner = __import__(
-            "core.workflow.runner", fromlist=["WorkflowRunner"]
-        ).WorkflowRunner(store)
-
-        for key in keys:
-            ctx["renew_lease"]()
-            child_id = content_task_id(
-                payload.get("period", "本周"), payload["week"], key
-            )
-            child_payload = {
-                "schedule_path": payload["schedule_path"],
-                "key": key,
-                "week": payload["week"],
-                "period": payload.get("period", "本周"),
-                "schedule_sha256": ctx["outputs"]["validate_week"]["schedule_sha256"],
-            }
-            if payload.get("reuse_existing"):
-                child_payload["approved_existing"] = [
-                    "render_image", "compose_video"
-                ]
-
-            child = store.get_task(child_id)
-            if child is None:
-                child = store.create_task(
-                    "content_production", child_payload, task_id=child_id
-                )
-            elif (
-                child["kind"] != "content_production"
-                or child["payload"].get("schedule_path") != payload["schedule_path"]
-                or child["payload"].get("schedule_sha256")
-                    != ctx["outputs"]["validate_week"]["schedule_sha256"]
-            ):
-                raise HumanInterventionRequired(
-                    "子任务已有不同排期快照，拒绝复用：" + child_id
-                )
-
-            store.add_event(
-                parent_id, "child_task",
-                "处理周任务条目 %s" % key,
-                step_name="produce_week",
-                details={"child_task_id": child_id, "key": key},
-            )
-            child_ids.append(child_id)
-
-            if child["status"] == "needs_human":
-                raise HumanInterventionRequired(
-                    "子任务需要人工处理：%s（key=%s）；先解锁子任务，再恢复周任务" %
-                    (child_id, key)
-                )
-            result = child_runner.run(
-                child_id, build_content_steps(store), resume=True
-            )
-            ctx["renew_lease"]()
-            if result.status != "completed":
-                raise RuntimeError(
-                    "子任务未完成：%s key=%s status=%s error=%s" %
-                    (child_id, key, result.status, result.error or "")
-                )
-
-        _assert_schedule_unchanged(
-            payload["schedule_path"],
-            ctx["outputs"]["validate_week"]["schedule_sha256"],
-        )
-        return {"child_task_ids": child_ids, "completed": len(child_ids)}
+    def produce_week_step(ctx):
+        return produce_week(store, ctx, child_steps_factory)
 
     def week_quality_gate(ctx):
         from core import config as C
@@ -279,6 +302,6 @@ def build_week_steps(store):
 
     return [
         WorkflowStep("validate_week", validate_week, max_attempts=1),
-        WorkflowStep("produce_week", produce_week, max_attempts=1),
+        WorkflowStep("produce_week", produce_week_step, max_attempts=1),
         WorkflowStep("week_quality_gate", week_quality_gate, max_attempts=1),
     ]
