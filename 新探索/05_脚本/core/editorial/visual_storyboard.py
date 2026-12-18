@@ -99,7 +99,11 @@ def build_visual_storyboard(
             asset_id = asset.get("asset_id")
             if not isinstance(asset_id, str) or not asset_id:
                 raise VisualAssetError("%s 照片素材缺少 asset_id" % where)
-            item.update({"subject_id": subject_id, "role": role, "asset_id": asset_id})
+            motion = shot.get("motion", "push_in")
+            if motion not in ("static", "push_in", "pull_out", "pan_left", "pan_right", "drift_up"):
+                raise VisualAssetError("%s photo motion 不支持：%s" % (where, motion))
+            item.update({"subject_id": subject_id, "role": role, "asset_id": asset_id,
+                         "motion": motion})
         else:
             if shot.get("subject_id") is not None or shot.get("role") is not None:
                 raise VisualAssetError("%s graphic 镜头不得伪装绑定实车照片" % where)
