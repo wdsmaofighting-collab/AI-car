@@ -11,6 +11,9 @@ on:
       - "新探索/05_脚本/tools/run_content_task.py"
       - "新探索/05_脚本/tools/run_week_task.py"
       - "新探索/05_脚本/preflight.py"
+      - "新探索/05_脚本/publish_lib.py"
+      - "新探索/05_脚本/api/**"
+      - "新探索/05_脚本/forms/**"
       - ".github/workflows/task-engine-tests.yml"
   push:
     branches: [feat/ai-car-2.0-phase1-audit]
@@ -21,6 +24,9 @@ on:
       - "新探索/05_脚本/tools/run_content_task.py"
       - "新探索/05_脚本/tools/run_week_task.py"
       - "新探索/05_脚本/preflight.py"
+      - "新探索/05_脚本/publish_lib.py"
+      - "新探索/05_脚本/api/**"
+      - "新探索/05_脚本/forms/**"
       - ".github/workflows/task-engine-tests.yml"
 
 permissions:

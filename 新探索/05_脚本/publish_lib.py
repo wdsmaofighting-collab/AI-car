@@ -62,10 +62,33 @@ catch(x){e.dispatchEvent(new MouseEvent(k,{bubbles:true,cancelable:true}));}});}
 
 
 def _preflight_gate(rec):
-    """上传前闸门：读 <OUT>/_preflight.json，判红的条目一律不发。"""
+    """上传前闸门。
+
+    优先认「任务发布回执」：回执由 workflow 的 quality_gate 写出，
+    绑定 task_id / 期次 / key / 视频 SHA256 / 报告 SHA256 / 时间。
+    - 回执有效 → 放行；
+    - 回执存在但无效（过期、视频被替换、报告改动、条目未过）→ 一律 fail closed；
+    - 完全没有回执（历史周次）→ 回落到 `<OUT>/_preflight.json` 旧闸门。
+    """
+    k = "%s_%s" % (rec["日期"], rec["时点"].replace(":", ""))
+    try:
+        from core import publish_gate
+        period = getattr(C, "PERIOD", "本周")
+        week = getattr(C, "WEEK", "")
+        state, reason = publish_gate.check_receipt(
+            k, period, week, _video_path(rec["视频文件名"])
+        )
+    except Exception as exc:  # noqa: BLE001  回执层自身异常同样不放行
+        return "回执校验异常，拒绝发布：%s" % type(exc).__name__
+    if state == "ok":
+        return ""
+    if state == "invalid":
+        return "任务预检回执无效：%s" % reason
+
+    # ---- 以下为历史回落路径（无回执的旧周次）----
     p = os.path.join(OUT, "_preflight.json")
     if not os.path.exists(p):
-        return "缺少 _preflight.json，先跑 preflight.py"
+        return "缺少任务预检回执，也缺少 _preflight.json，先跑预检"
     try:
         with open(p, encoding="utf-8") as f:
             data = json.load(f)
@@ -73,7 +96,6 @@ def _preflight_gate(rec):
         return "预检文件读取失败：%s" % e
     if not data.get("frame_checked", True):
         return "预检是用 --no-frame 跑的，首帧没验，不能当放行依据"
-    k = "%s_%s" % (rec["日期"], rec["时点"].replace(":", ""))
     it = (data.get("items") or {}).get(k)
     if it is None:
         return "%s 不在预检清单里" % k

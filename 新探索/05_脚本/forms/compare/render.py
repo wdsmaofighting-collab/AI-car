@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 import make_vs_modes as m
 from core import config as C
+from core.paths import image_dir, prepare_image_target
 
 # 浅色分色 + 白面板；变体在 apply_variant 内按序号轮换
 
@@ -338,7 +339,7 @@ def draw_pair(rec, mode, idx):
 
     name = "%s_%s_%s_%svs%s.png" % (rec["日期"][5:], rec["时点"].replace(":", ""),
                                     mode, rec["车A"], rec["车B"])
-    path = os.path.join(C.IMGDIR, name)
+    path = prepare_image_target(image_dir(), name)
     wm_color = (220, 230, 235) if deep else (45, 45, 45)
     stamp(im, color=wm_color).save(path)
 
@@ -424,7 +425,7 @@ def draw_D(rec):
 
     name = "%s_%s_D_%s_%s.png" % (rec["日期"][5:], rec["时点"].replace(":", ""),
                                   band_name, metric)
-    path = os.path.join(C.IMGDIR, name)
+    path = prepare_image_target(image_dir(), name)
     stamp(im).save(path)
     return path, len(top), -1, -1, 0
 
@@ -581,7 +582,7 @@ def draw_E(rec, idx):
 
     name = "%s_%s_E_%svs%svs%s.png" % (rec["日期"][5:], rec["时点"].replace(":", ""),
                                       rec["车A"], rec["车B"], rec["车C"])
-    path = os.path.join(C.IMGDIR, name)
+    path = prepare_image_target(image_dir(), name)
     stamp(im, color=(220, 230, 235)).save(path)
     # 落参数行坐标 sidecar，供视频「逐行弹出」动画对齐
     meta = os.path.splitext(path)[0] + ".rows.json"

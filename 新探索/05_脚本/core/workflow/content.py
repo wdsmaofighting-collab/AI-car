@@ -92,17 +92,31 @@ def _decode_stream(value):
     return str(value)
 
 
+def _strict_timeout(value):
+    """严格解析超时：只接受真正的整数秒。
+
+    拒绝 bool（True 是 int 子类，会被当成 1 秒）、浮点（7200.9 会被截断成 7200，
+    掩盖调用方传错单位）、字符串（"7200" 与 7200 的来源不同，混用难追查）。
+    """
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise HumanInterventionRequired(
+            "预检超时必须是整数秒，收到 %s：%r" % (type(value).__name__, value)
+        )
+    if not 1 <= value <= PREFLIGHT_TIMEOUT_MAX:
+        raise HumanInterventionRequired(
+            "预检超时必须落在 1..%d 秒内：%d" % (PREFLIGHT_TIMEOUT_MAX, value)
+        )
+    return value
+
+
 def run_preflight(cmd, cwd, timeout):
     """执行预检子进程。超时转人工闸门并保留现场，不无限等待。
 
     传入的 timeout 必须已在 1..PREFLIGHT_TIMEOUT_MAX 内；越界直接拒绝，
     避免调用方绕过 preflight_timeout() 传入无上限值。
+    类型校验发生在启动子进程之前：不合规的入参不会白跑一次预检。
     """
-    timeout = int(timeout)
-    if not 1 <= timeout <= PREFLIGHT_TIMEOUT_MAX:
-        raise HumanInterventionRequired(
-            "预检超时必须落在 1..%d 秒内：%d" % (PREFLIGHT_TIMEOUT_MAX, timeout)
-        )
+    timeout = _strict_timeout(timeout)
     try:
         return subprocess.run(
             cmd, cwd=cwd, capture_output=True, text=True,
@@ -265,6 +279,8 @@ def _paths(payload, rec):
         "cover_path": cover_path,
         "schedule_path": payload["schedule_path"],
         "key": payload["key"],
+        "period": roots.get("period") or payload.get("period") or "",
+        "week": roots.get("week") or payload.get("week") or "",
     }
 
 
@@ -314,6 +330,8 @@ def build_content_steps(store):
             "cover_path": paths["cover_path"],
             "schedule_path": paths["schedule_path"],
             "key": paths["key"],
+            "period": paths["period"],
+            "week": paths["week"],
         }
 
     def render_image(ctx):
@@ -345,12 +363,22 @@ def build_content_steps(store):
                     "已有成图无法读取，不自动覆盖：%s" % exc
                 )
         else:
-            produced = image_api.render(rec, idx=index)
+            from core.paths import ImageTargetExists
+
+            roots = frozen_output_paths(ctx["payload"])
+            try:
+                produced = image_api.render(rec, idx=index, imgdir=roots["imgdir"])
+            except ImageTargetExists as exc:
+                raise HumanInterventionRequired(
+                    "目标成图已存在，拒绝覆盖（也没有删除）：%s；"
+                    "确认可复用后执行 resolve-human 授权。" % exc.path
+                )
             if not produced or not os.path.isfile(produced):
                 raise RuntimeError("形态插件未生成成图")
             if os.path.abspath(produced) != os.path.abspath(path):
                 if os.path.exists(path):
                     raise HumanInterventionRequired("目标成图已存在，拒绝覆盖")
+                os.makedirs(os.path.dirname(path), exist_ok=True)
                 os.replace(produced, path)
             with Image.open(path) as im:
                 im.verify()
@@ -535,9 +563,29 @@ def build_content_steps(store):
             metadata={"mode": "new", "key": meta["key"]},
             fence=ctx.get("fence"),
         )
+        # 发布回执：只有本任务、本条视频、这份报告，才能让发布脚本放行。
+        from core import publish_gate
+
+        receipt = publish_gate.write_receipt(
+            task_id=ctx["task_id"],
+            period=meta.get("period") or ctx["payload"].get("period") or "本周",
+            week=meta.get("week") or ctx["payload"].get("week") or "",
+            key=meta["key"],
+            video_path=meta["video_path"],
+            report_path=report,
+            passed=True,
+            frame_checked=not bool(meta.get("no_frame")),
+        )
+        store.add_artifact(
+            ctx["task_id"], "publish_receipt", receipt,
+            step_name="quality_gate",
+            metadata={"mode": "new", "key": meta["key"]},
+            fence=ctx.get("fence"),
+        )
         return {
             "quality": "passed",
             "quality_report": report,
+            "publish_receipt": receipt,
             "publish_state": "awaiting_user_confirmation",
             "note": "生产与预检完成；最终发布仍需用户确认。",
         }

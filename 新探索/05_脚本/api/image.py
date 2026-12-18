@@ -18,13 +18,17 @@ if _PARENT not in sys.path:
 
 import week_config as C  # noqa: E402
 import forms  # noqa: E402
+from core.paths import image_dir_scope, safe_image_target  # noqa: E402
 
 
-def _settle(path, out_name):
-    """把脚本落盘的名字改成调用方要的名字（台账「成图」列就是唯一真源）"""
+def _settle(path, out_name=None, imgdir=None):
+    """把脚本落盘的名字改成调用方要的名字（台账「成图」列就是唯一真源）
+
+    目标已存在则抛 ImageTargetExists（fail closed），不做覆盖、不删旧文件。
+    """
     if not out_name or os.path.basename(path) == out_name:
         return path
-    dst = os.path.join(C.IMGDIR, out_name)
+    dst = safe_image_target(imgdir or os.path.dirname(path) or C.IMGDIR, out_name)
     os.replace(path, dst)
     # 逐行动效的 sidecar 跟着改名，否则视频层按新名找不到行坐标，只能整图揭幕
     side_src = os.path.splitext(path)[0] + ".rows.json"
@@ -47,18 +51,25 @@ def _form_of(rec):
     return forms.get_form((rec.get("形态") or "compare").strip().lower())
 
 
-def render(rec, mode=None, out_name=None, idx=None):
+def render(rec, mode=None, out_name=None, idx=None, imgdir=None):
     """出一条形态图，返回绝对路径。
 
     rec      : 台账行 dict
     mode     : 旧口径对比方式（A/C/D/E/G），由 compare 插件内部使用
     out_name : 指定落盘文件名（台账「成图」列），默认按脚本规则命名
     idx      : 变体序号；不给则按台账行序号定位
+    imgdir   : 本次出图的目标目录（绝对路径）。任务工作流传任务冻结目录；
+               省略时回落到 C.IMGDIR，仅用于无任务上下文的临时调用。
     """
     if idx is None:
         idx = _index_of(rec)
-    path = _form_of(rec).render(rec, idx)
-    return _settle(path, out_name or rec.get("成图"))
+    if imgdir:
+        # 用作用域声明目标目录，避免临时改全局配置造成并发串扰。
+        with image_dir_scope(os.path.abspath(imgdir)):
+            path = _form_of(rec).render(rec, idx)
+    else:
+        path = _form_of(rec).render(rec, idx)
+    return _settle(path, out_name or rec.get("成图"), imgdir)
 
 
 # 台账把这些字段写成 JSON 串（rows/items 是渲染用的结构化数据，left/right 是双栏卡），
@@ -109,9 +120,9 @@ def list_keys(sched=None):
     return [key_of(r) for r in load_rows(sched)]
 
 
-def render_by_key(key, sched=None, mode=None):
+def render_by_key(key, sched=None, mode=None, imgdir=None):
     """按台账 key（如 2026-11-15_0700）出图"""
     for i, rec in enumerate(load_rows(sched)):
         if key_of(rec) == key:
-            return render(rec, mode=mode, idx=i)
+            return render(rec, mode=mode, idx=i, imgdir=imgdir)
     raise KeyError("台账里没有 %s" % key)

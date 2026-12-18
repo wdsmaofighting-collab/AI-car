@@ -311,10 +311,29 @@ def build_week_steps(store, child_steps_factory=None):
             step_name="week_quality_gate",
             metadata={"items": 21, "mode": "new", "partial": False},
         )
+        # 21 条各自写一份发布回执：父任务只出一次全周预检，但发布是逐条做的，
+        # 每条都要能独立证明"这条视频通过了本任务的全周预检"。
+        from core import publish_gate
+        from api import image as image_api
+
+        receipts = []
+        for row in _load_week(payload):
+            video = os.path.join(outdir, (row.get("视频文件名") or "").strip())
+            receipts.append(publish_gate.write_receipt(
+                task_id=ctx["task_id"],
+                period=payload.get("period") or "本周",
+                week=payload["week"],
+                key=image_api.key_of(row),
+                video_path=video,
+                report_path=report,
+                passed=True,
+                frame_checked=True,
+            ))
         return {
             "quality": "passed",
             "items": 21,
             "quality_report": report,
+            "publish_receipts": receipts,
             "publish_state": "awaiting_user_confirmation",
         }
 

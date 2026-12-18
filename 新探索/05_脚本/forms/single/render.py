@@ -12,6 +12,7 @@ import re
 
 import make_vs_modes as m
 from core import config as C
+from core.paths import image_dir, prepare_image_target
 
 ENERGY_SHORT = {"插电式混合动力": "插混", "纯电动": "纯电", "油电混动": "混动"}
 
@@ -250,8 +251,7 @@ def render_card(rec, idx=0):
     ld.text((W - 44 - int(tw), 1822), "AI评车", font=lf, fill=(220, 230, 235, 128))
     im = m.Image.alpha_composite(im.convert("RGBA"), lay).convert("RGB")
 
-    os.makedirs(C.IMGDIR, exist_ok=True)
-    out = os.path.join(C.IMGDIR, rec.get("成图") or ("单车速览_%s.png" % car))
+    out = prepare_image_target(image_dir(), rec.get("成图") or ("单车速览_%s.png" % car))
     im.save(out)
     # 落分组卡片坐标 sidecar，供视频「逐行弹出」动画对齐
     meta = os.path.splitext(out)[0] + ".rows.json"
