@@ -227,3 +227,41 @@ AI评车 2.0 不重写现有视频生产链，而是在现有生产能力上增�
 8. 中途强制终止后，恢复任务且不重复已成功步骤。
 
 满足以上条件，才算第一阶段的自动生产底座完成。
+
+
+---
+
+## 9. 第一轮代码实施进度（2026-12-18）
+
+已在 `feat/ai-car-2.0-phase1-audit` 分支建立第一版基础设施，尚未合并 main：
+
+| 模块 | 文件 | 当前能力 |
+|---|---|---|
+| 任务模型 | `core/tasks/models.py` | 任务/步骤状态、状态迁移、工作流步骤定义、人工闸门异常 |
+| 任务存储 | `core/tasks/store.py` | SQLite 任务、步骤、事件、产物、证据持久化 |
+| 工作流执行 | `core/workflow/runner.py` | 顺序执行、成功步骤跳过、失败重试、失败恢复、人工暂停 |
+| 证据校验 | `core/evidence/validate.py` | 来源/采集时间/统计口径/证据状态校验 |
+| 运维入口 | `tools/taskctl.py` | 创建任务、查看状态、列出任务 |
+| 单元测试 | `tests/test_task_engine.py` | 生命周期、重试、断点恢复、人工闸门、证据追溯、非法状态迁移 |
+| CI | `.github/workflows/task-engine-tests.yml` | Python 3.10/3.11/3.12 矩阵测试配置 |
+
+### 本地试用命令
+
+在 `新探索/05_脚本` 目录执行：
+
+```powershell
+& $py -m unittest discover -s tests -v
+& $py tools\taskctl.py create --kind manual --payload-json '{\"topic\":\"SUV销量观察\"}'
+& $py tools\taskctl.py list
+```
+
+数据库默认保存在 `~/.ai-car/runtime/tasks.sqlite3`；也可通过 `AI_CAR_TASK_DB` 或 CLI 的 `--db` 指定路径，不会把运行数据库写进仓库。
+
+### 当前验证状态与边界
+
+- 代码已写入 GitHub 分支，并配置了标准库 unittest。
+- GitHub Actions workflow 文件已登记为 active；由于当前 GitHub 写入连接产生的提交未返回关联 workflow run，本轮不能宣称 CI 测试已通过。
+- 尚未在用户 Windows 本机的项目虚拟环境运行测试。
+- 尚未接入真实周生产、TTS、FFmpeg 或视频号发布流程。
+- 工作流执行器采用 at-least-once 语义：如果外部副作用完成后、结果落库前进程崩溃，恢复时会再次调用该步骤。接入下载、生成、上传等副作用时，handler 必须按上下文中的稳定 `idempotency_key` 做幂等保护。
+- 当前 CLI 只负责任务管理；生产工作流注册和现有脚本适配是下一步，不能把“任务中心已建成”误报成“全自动视频生产已打通”。
