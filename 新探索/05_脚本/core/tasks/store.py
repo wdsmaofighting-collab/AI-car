@@ -1,0 +1,351 @@
+# -*- coding: utf-8 -*-
+"""SQLite 任务存储：任务、步骤、产物和事件统一持久化。"""
+import hashlib
+import json
+import os
+import sqlite3
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+
+from core.tasks.models import (
+    TASK_STATUSES, TASK_TRANSITIONS, STEP_STATUSES,
+    TASK_PENDING, STEP_PENDING,
+)
+
+
+def utc_now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def default_db_path():
+    """默认放在用户配置目录，避免任务数据库、日志和缓存进入 Git。"""
+    override = os.environ.get("AI_CAR_TASK_DB", "").strip()
+    if override:
+        return os.path.abspath(os.path.expanduser(override))
+    return str(Path.home() / ".ai-car" / "runtime" / "tasks.sqlite3")
+
+
+def _json_dump(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), default=str)
+
+
+def _json_load(value, fallback=None):
+    if value in (None, ""):
+        return fallback
+    try:
+        return json.loads(value)
+    except (TypeError, ValueError):
+        return fallback
+
+
+class TaskStore:
+    """每次操作独立连接 SQLite，适合当前单机、低并发生产机。"""
+
+    def __init__(self, db_path=None, timeout=30):
+        self.db_path = os.path.abspath(os.path.expanduser(db_path or default_db_path()))
+        self.timeout = timeout
+        Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
+        self.initialize()
+
+    def _connect(self):
+        conn = sqlite3.connect(self.db_path, timeout=self.timeout)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys=ON")
+        conn.execute("PRAGMA busy_timeout=%d" % int(self.timeout * 1000))
+        return conn
+
+    def initialize(self):
+        with self._connect() as conn:
+            conn.executescript("""
+                CREATE TABLE IF NOT EXISTS tasks (
+                    task_id TEXT PRIMARY KEY,
+                    kind TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    payload_json TEXT NOT NULL,
+                    result_json TEXT,
+                    error TEXT,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    started_at TEXT,
+                    finished_at TEXT
+                );
+                CREATE INDEX IF NOT EXISTS idx_tasks_status_created
+                    ON tasks(status, created_at);
+
+                CREATE TABLE IF NOT EXISTS task_steps (
+                    task_id TEXT NOT NULL,
+                    step_name TEXT NOT NULL,
+                    step_order INTEGER NOT NULL,
+                    status TEXT NOT NULL,
+                    idempotency_key TEXT NOT NULL,
+                    input_json TEXT,
+                    output_json TEXT,
+                    attempts INTEGER NOT NULL DEFAULT 0,
+                    error TEXT,
+                    started_at TEXT,
+                    finished_at TEXT,
+                    updated_at TEXT NOT NULL,
+                    PRIMARY KEY(task_id, step_name),
+                    FOREIGN KEY(task_id) REFERENCES tasks(task_id) ON DELETE CASCADE
+                );
+
+                CREATE TABLE IF NOT EXISTS artifacts (
+                    artifact_id TEXT PRIMARY KEY,
+                    task_id TEXT NOT NULL,
+                    step_name TEXT,
+                    kind TEXT NOT NULL,
+                    path TEXT NOT NULL,
+                    metadata_json TEXT,
+                    created_at TEXT NOT NULL,
+                    UNIQUE(task_id, kind, path),
+                    FOREIGN KEY(task_id) REFERENCES tasks(task_id) ON DELETE CASCADE
+                );
+                CREATE INDEX IF NOT EXISTS idx_artifacts_task
+                    ON artifacts(task_id);
+
+                CREATE TABLE IF NOT EXISTS task_events (
+                    event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    task_id TEXT NOT NULL,
+                    step_name TEXT,
+                    event_type TEXT NOT NULL,
+                    message TEXT,
+                    details_json TEXT,
+                    created_at TEXT NOT NULL,
+                    FOREIGN KEY(task_id) REFERENCES tasks(task_id) ON DELETE CASCADE
+                );
+                CREATE INDEX IF NOT EXISTS idx_events_task
+                    ON task_events(task_id, event_id);
+            """)
+            conn.execute("PRAGMA user_version=1")
+
+    def create_task(self, kind, payload=None, task_id=None):
+        if not kind or not str(kind).strip():
+            raise ValueError("任务 kind 不能为空")
+        task_id = task_id or uuid.uuid4().hex
+        now = utc_now()
+        with self._connect() as conn:
+            conn.execute(
+                """INSERT INTO tasks
+                   (task_id, kind, status, payload_json, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (task_id, str(kind), TASK_PENDING, _json_dump(payload or {}), now, now),
+            )
+            self._event(conn, task_id, None, "task_created", "任务已创建",
+                        {"kind": str(kind)})
+        return self.get_task(task_id)
+
+    def get_task(self, task_id, include_steps=True):
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM tasks WHERE task_id=?", (task_id,)).fetchone()
+            if row is None:
+                return None
+            result = dict(row)
+            result["payload"] = _json_load(result.pop("payload_json"), {})
+            result["result"] = _json_load(result.pop("result_json"), None)
+            if include_steps:
+                rows = conn.execute(
+                    "SELECT * FROM task_steps WHERE task_id=? ORDER BY step_order, step_name",
+                    (task_id,),
+                ).fetchall()
+                result["steps"] = [self._decode_step(x) for x in rows]
+            return result
+
+    def list_tasks(self, status=None, limit=50):
+        limit = max(1, min(int(limit), 500))
+        with self._connect() as conn:
+            if status:
+                if status not in TASK_STATUSES:
+                    raise ValueError("未知任务状态：%s" % status)
+                rows = conn.execute(
+                    "SELECT * FROM tasks WHERE status=? ORDER BY created_at DESC LIMIT ?",
+                    (status, limit),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM tasks ORDER BY created_at DESC LIMIT ?", (limit,)
+                ).fetchall()
+            out = []
+            for row in rows:
+                item = dict(row)
+                item["payload"] = _json_load(item.pop("payload_json"), {})
+                item["result"] = _json_load(item.pop("result_json"), None)
+                out.append(item)
+            return out
+
+    def set_task_status(self, task_id, status, error=None, result=None):
+        if status not in TASK_STATUSES:
+            raise ValueError("未知任务状态：%s" % status)
+        now = utc_now()
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT status FROM tasks WHERE task_id=?", (task_id,)
+            ).fetchone()
+            if row is None:
+                raise KeyError("任务不存在：%s" % task_id)
+            old = row["status"]
+            if status != old and status not in TASK_TRANSITIONS[old]:
+                raise ValueError("非法任务状态迁移：%s -> %s" % (old, status))
+            started = now if status == "running" and old != "running" else None
+            finished = now if status in ("completed", "failed", "needs_human") else None
+            conn.execute(
+                """UPDATE tasks SET status=?, error=?, result_json=COALESCE(?, result_json),
+                   updated_at=?, started_at=COALESCE(started_at, ?),
+                   finished_at=? WHERE task_id=?""",
+                (status, error, _json_dump(result) if result is not None else None,
+                 now, started, finished, task_id),
+            )
+            self._event(conn, task_id, None, "task_status",
+                        "%s -> %s" % (old, status), {"error": error} if error else {})
+        return self.get_task(task_id)
+
+    def ensure_step(self, task_id, step_name, step_order, version="1", input_data=None):
+        idem = hashlib.sha256(
+            ("%s:%s:%s" % (task_id, step_name, version)).encode("utf-8")
+        ).hexdigest()
+        now = utc_now()
+        with self._connect() as conn:
+            conn.execute(
+                """INSERT OR IGNORE INTO task_steps
+                   (task_id, step_name, step_order, status, idempotency_key,
+                    input_json, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                (task_id, step_name, int(step_order), STEP_PENDING, idem,
+                 _json_dump(input_data or {}), now),
+            )
+            row = conn.execute(
+                "SELECT * FROM task_steps WHERE task_id=? AND step_name=?",
+                (task_id, step_name),
+            ).fetchone()
+            if row["idempotency_key"] != idem:
+                raise ValueError(
+                    "步骤版本已变化，请使用新的 step name 或显式迁移：%s" % step_name
+                )
+            return self._decode_step(row)
+
+    def start_step(self, task_id, step_name):
+        now = utc_now()
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT status, attempts FROM task_steps WHERE task_id=? AND step_name=?",
+                (task_id, step_name),
+            ).fetchone()
+            if row is None:
+                raise KeyError("步骤不存在：%s" % step_name)
+            if row["status"] == "succeeded":
+                return self.get_step(task_id, step_name)
+            conn.execute(
+                """UPDATE task_steps SET status='running', attempts=attempts+1,
+                   error=NULL, started_at=?, finished_at=NULL, updated_at=?
+                   WHERE task_id=? AND step_name=?""",
+                (now, now, task_id, step_name),
+            )
+            self._event(conn, task_id, step_name, "step_started",
+                        "步骤开始，第 %d 次尝试" % (row["attempts"] + 1), {})
+        return self.get_step(task_id, step_name)
+
+    def finish_step(self, task_id, step_name, output=None):
+        now = utc_now()
+        with self._connect() as conn:
+            cur = conn.execute(
+                """UPDATE task_steps SET status='succeeded', output_json=?, error=NULL,
+                   finished_at=?, updated_at=?
+                   WHERE task_id=? AND step_name=?""",
+                (_json_dump(output), now, now, task_id, step_name),
+            )
+            if cur.rowcount != 1:
+                raise KeyError("步骤不存在：%s" % step_name)
+            self._event(conn, task_id, step_name, "step_succeeded", "步骤完成", {})
+        return self.get_step(task_id, step_name)
+
+    def fail_step(self, task_id, step_name, error, needs_human=False):
+        status = "needs_human" if needs_human else "failed"
+        now = utc_now()
+        with self._connect() as conn:
+            cur = conn.execute(
+                """UPDATE task_steps SET status=?, error=?, finished_at=?, updated_at=?
+                   WHERE task_id=? AND step_name=?""",
+                (status, str(error), now, now, task_id, step_name),
+            )
+            if cur.rowcount != 1:
+                raise KeyError("步骤不存在：%s" % step_name)
+            self._event(conn, task_id, step_name, "step_%s" % status,
+                        str(error), {})
+        return self.get_step(task_id, step_name)
+
+    def get_step(self, task_id, step_name):
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM task_steps WHERE task_id=? AND step_name=?",
+                (task_id, step_name),
+            ).fetchone()
+            return self._decode_step(row) if row else None
+
+    def add_artifact(self, task_id, kind, path, step_name=None, metadata=None):
+        artifact_id = uuid.uuid4().hex
+        now = utc_now()
+        with self._connect() as conn:
+            conn.execute(
+                """INSERT INTO artifacts
+                   (artifact_id, task_id, step_name, kind, path, metadata_json, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?)
+                   ON CONFLICT(task_id, kind, path) DO UPDATE SET
+                     step_name=excluded.step_name,
+                     metadata_json=excluded.metadata_json""",
+                (artifact_id, task_id, step_name, str(kind), str(path),
+                 _json_dump(metadata or {}), now),
+            )
+            row = conn.execute(
+                "SELECT * FROM artifacts WHERE task_id=? AND kind=? AND path=?",
+                (task_id, str(kind), str(path)),
+            ).fetchone()
+            self._event(conn, task_id, step_name, "artifact_registered",
+                        "%s: %s" % (kind, path), metadata or {})
+            return self._decode_artifact(row)
+
+    def list_artifacts(self, task_id):
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM artifacts WHERE task_id=? ORDER BY created_at, artifact_id",
+                (task_id,),
+            ).fetchall()
+            return [self._decode_artifact(x) for x in rows]
+
+    def add_event(self, task_id, event_type, message="", step_name=None, details=None):
+        with self._connect() as conn:
+            self._event(conn, task_id, step_name, event_type, message, details or {})
+
+    def list_events(self, task_id):
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM task_events WHERE task_id=? ORDER BY event_id",
+                (task_id,),
+            ).fetchall()
+            out = []
+            for row in rows:
+                item = dict(row)
+                item["details"] = _json_load(item.pop("details_json"), {})
+                out.append(item)
+            return out
+
+    @staticmethod
+    def _event(conn, task_id, step_name, event_type, message, details):
+        conn.execute(
+            """INSERT INTO task_events
+               (task_id, step_name, event_type, message, details_json, created_at)
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (task_id, step_name, event_type, message, _json_dump(details), utc_now()),
+        )
+
+    @staticmethod
+    def _decode_step(row):
+        item = dict(row)
+        item["input"] = _json_load(item.pop("input_json"), {})
+        item["output"] = _json_load(item.pop("output_json"), None)
+        return item
+
+    @staticmethod
+    def _decode_artifact(row):
+        item = dict(row)
+        item["metadata"] = _json_load(item.pop("metadata_json"), {})
+        return item
