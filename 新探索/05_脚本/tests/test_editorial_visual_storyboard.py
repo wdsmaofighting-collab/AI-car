@@ -76,6 +76,11 @@ class VisualStoryboardTests(unittest.TestCase):
         with self.assertRaisesRegex(VisualAssetError, "不得伪装绑定"):
             build_visual_storyboard(self.plan, shots)
 
+    def test_rejects_unknown_photo_motion(self):
+        shots = [dict(self.shots[0], motion="spin")]
+        with self.assertRaisesRegex(VisualAssetError, "photo motion 不支持"):
+            build_visual_storyboard(self.plan, shots)
+
     def test_rejects_bool_duration(self):
         shots = [dict(row) for row in self.shots]
         shots[0]["duration_ms"] = True
