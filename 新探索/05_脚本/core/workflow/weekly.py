@@ -227,6 +227,7 @@ def build_week_steps(store):
             cmd, cwd=script_dir, capture_output=True, text=True,
             encoding="utf-8", errors="replace", timeout=600,
         )
+        ctx["renew_lease"]()
         report = os.path.join(outdir, "_preflight.json")
         _assert_schedule_unchanged(
             payload["schedule_path"],
