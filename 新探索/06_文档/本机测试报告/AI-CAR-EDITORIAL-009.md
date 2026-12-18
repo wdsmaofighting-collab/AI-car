@@ -220,3 +220,32 @@ $py = "D:\work\副业\ai_-car\.venv\Scripts\python.exe"
   --sched "D:\work\wt_out\009\排期台账_实验009.csv" --outdir "D:\work\wt_out\009" `
   --report "D:\work\wt_out\009\_preflight_009.json"
 ```
+
+---
+
+## 八、提交、CI 与远端状态
+
+提交（普通快进推送，未强推、未合并 PR、未动 main）：
+
+| SHA | 内容 |
+| --- | --- |
+| c3917ef | docs：009 任务文件 + 当前任务指针 + 执行中心 README 工作区条款 |
+| 44a36f5 | feat：core/editorial + core/motion + tools/editorial_lab.py |
+| e255573 | test：39 项新增测试 |
+| 2b08cb4 | docs：本机测试报告 |
+| e9ce6b8 | fix：中文字体候选跨平台化 + CI 补装 CJK 字体与 numpy |
+
+远端最终 SHA：`e9ce6b8`（`feat/ai-car-2.0-phase1-audit`），与远端基线 `88389b6` 相比为快进。
+
+**CI 首次实跑是红的，如实记录**：`2b08cb4` 的 push 与 PR 两个 run 在 4 个 Python 版本（3.10~3.13）
+上全部失败，失败点统一为 `core.motion.theme.FontError: 找不到可用的中文字体（bold）`。
+原因是字体候选只写了 Windows 路径，ubuntu runner 上一个都不存在。
+按「不放宽标准、不跳过用例」处理：补 Linux/macOS 字体候选（Windows 仍优先微软雅黑），
+CI 侧安装 `fonts-noto-cjk` 与 numpy，让渲染用例在 Linux 上真跑，而不是 skip。
+
+修复后 `e9ce6b8`：push run 与 PR run 均 **success**，4 个 job 全绿，
+3.13 环境日志 `Ran 205 tests in 19.135s / OK`（与本地 205 项一致）。
+工作流地址：https://github.com/wdsmaofighting-collab/AI-car/actions/runs/50279892122
+
+注：本报告自身的文档提交不改代码，不在 CI 触发路径内（workflow 只对 `core/**`、`tests/**`
+等代码路径生效），因此它之后不会再产生新的 run，这不影响 `e9ce6b8` 的全绿结论。
