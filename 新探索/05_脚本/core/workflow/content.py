@@ -63,7 +63,8 @@ def _paths(payload, rec):
 
     image_name = (rec.get("成图") or "").strip()
     video_name = (rec.get("视频文件名") or "").strip()
-    if not image_name or os.path.basename(image_name) != image_name:
+    if (not image_name or os.path.basename(image_name) != image_name
+            or "/" in image_name or "\\" in image_name):
         raise HumanInterventionRequired("台账「成图」字段为空或包含路径穿越")
     if (not video_name or os.path.basename(video_name) != video_name
             or not video_name.lower().endswith(".mp4")):
