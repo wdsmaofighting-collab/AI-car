@@ -104,6 +104,25 @@ class TaskStore:
                 CREATE INDEX IF NOT EXISTS idx_artifacts_task
                     ON artifacts(task_id);
 
+                CREATE TABLE IF NOT EXISTS evidence (
+                    evidence_id TEXT PRIMARY KEY,
+                    task_id TEXT NOT NULL,
+                    step_name TEXT,
+                    metric TEXT NOT NULL,
+                    value_json TEXT NOT NULL,
+                    unit TEXT,
+                    source_ref TEXT NOT NULL,
+                    observed_at TEXT NOT NULL,
+                    period TEXT,
+                    definition TEXT,
+                    status TEXT NOT NULL,
+                    metadata_json TEXT,
+                    created_at TEXT NOT NULL,
+                    FOREIGN KEY(task_id) REFERENCES tasks(task_id) ON DELETE CASCADE
+                );
+                CREATE INDEX IF NOT EXISTS idx_evidence_task
+                    ON evidence(task_id, metric);
+
                 CREATE TABLE IF NOT EXISTS task_events (
                     event_id INTEGER PRIMARY KEY AUTOINCREMENT,
                     task_id TEXT NOT NULL,
@@ -311,6 +330,82 @@ class TaskStore:
             ).fetchall()
             return [self._decode_artifact(x) for x in rows]
 
+    def add_evidence(self, task_id, metric, value, source_ref, observed_at,
+                     period="", unit="", definition="", status="verified",
+                     step_name=None, metadata=None):
+        """登记一条可追溯证据；source_ref 可以是 URL 或仓库内/本地来源文件。"""
+        if not str(metric or "").strip():
+            raise ValueError("证据 metric 不能为空")
+        if not str(source_ref or "").strip():
+            raise ValueError("证据 source_ref 不能为空")
+        if not str(observed_at or "").strip():
+            raise ValueError("证据 observed_at 不能为空")
+        if status not in ("verified", "provisional", "conflict", "rejected"):
+            raise ValueError("未知证据状态：%s" % status)
+        evidence_id = uuid.uuid4().hex
+        now = utc_now()
+        with self._connect() as conn:
+            conn.execute(
+                """INSERT INTO evidence
+                   (evidence_id, task_id, step_name, metric, value_json, unit,
+                    source_ref, observed_at, period, definition, status,
+                    metadata_json, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (evidence_id, task_id, step_name, str(metric), _json_dump(value),
+                 str(unit or ""), str(source_ref), str(observed_at), str(period or ""),
+                 str(definition or ""), status, _json_dump(metadata or {}), now),
+            )
+            self._event(conn, task_id, step_name, "evidence_registered",
+                        "%s 来源已登记" % metric,
+                        {"source_ref": source_ref, "status": status})
+            row = conn.execute(
+                "SELECT * FROM evidence WHERE evidence_id=?", (evidence_id,)
+            ).fetchone()
+            return self._decode_evidence(row)
+
+    def list_evidence(self, task_id, include_rejected=True):
+        with self._connect() as conn:
+            if include_rejected:
+                rows = conn.execute(
+                    "SELECT * FROM evidence WHERE task_id=? ORDER BY created_at, evidence_id",
+                    (task_id,),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM evidence WHERE task_id=? AND status!='rejected' "
+                    "ORDER BY created_at, evidence_id", (task_id,),
+                ).fetchall()
+            return [self._decode_evidence(x) for x in rows]
+
+    def resolve_human_step(self, task_id, step_name, resolution=None):
+        """人工处理完成后显式解锁该步骤；不会自动绕过人工闸门。"""
+        now = utc_now()
+        with self._connect() as conn:
+            task = conn.execute(
+                "SELECT status FROM tasks WHERE task_id=?", (task_id,)
+            ).fetchone()
+            step = conn.execute(
+                "SELECT status FROM task_steps WHERE task_id=? AND step_name=?",
+                (task_id, step_name),
+            ).fetchone()
+            if task is None or step is None:
+                raise KeyError("任务或步骤不存在")
+            if task["status"] != "needs_human" or step["status"] != "needs_human":
+                raise ValueError("只有 needs_human 状态的步骤可以人工解锁")
+            conn.execute(
+                """UPDATE task_steps SET status='pending', error=NULL,
+                   finished_at=NULL, updated_at=? WHERE task_id=? AND step_name=?""",
+                (now, task_id, step_name),
+            )
+            conn.execute(
+                """UPDATE tasks SET status='pending', error=NULL, finished_at=NULL,
+                   updated_at=? WHERE task_id=?""", (now, task_id)
+            )
+            self._event(conn, task_id, step_name, "human_gate_resolved",
+                        "人工处理完成，允许重新执行",
+                        resolution or {})
+        return self.get_task(task_id)
+
     def add_event(self, task_id, event_type, message="", step_name=None, details=None):
         with self._connect() as conn:
             self._event(conn, task_id, step_name, event_type, message, details or {})
@@ -342,6 +437,13 @@ class TaskStore:
         item = dict(row)
         item["input"] = _json_load(item.pop("input_json"), {})
         item["output"] = _json_load(item.pop("output_json"), None)
+        return item
+
+    @staticmethod
+    def _decode_evidence(row):
+        item = dict(row)
+        item["value"] = _json_load(item.pop("value_json"), None)
+        item["metadata"] = _json_load(item.pop("metadata_json"), {})
         return item
 
     @staticmethod
