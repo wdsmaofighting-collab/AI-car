@@ -103,7 +103,8 @@
 
 | 项目 | 结果 |
 |---|---|
-| 全量 unittest（`discover -s tests -p "test_*.py"`） | **Ran 259 tests, OK**（失败 0，跳过 0，本机 41.5s） |
+| 全量 unittest（`discover -s tests -p "test_*.py"`） | **Ran 259 tests, OK**（失败 0，跳过 0，本机 41.6s） |
+| 跨平台复核 | Linux 云主机 Python 3.12.11 + psutil，同一命令 **Ran 259 tests, OK** |
 | 新增 R2 用例 | `tests/test_editorial_r2.py` 22 条（要求 ≥13） |
 | 原 R1 用例 | 已按新语义同步更新（重复档位整组隔离、`_reuse_verified` 新签名、`_verify_sample` 新签名） |
 | selfcheck 隔离回归 | 12/12 OK；17 个产物；仓库 0 写入 |
@@ -156,4 +157,43 @@ R2 的授权范围是工程修订，未要求重新联网核验数据，因此�
 
 ## 六、提交与推送
 
-待推送后由后续提交补记（任务 / 代码 / 测试 / 报告 分开提交，快进推送）。
+| 分组 | 提交 | 内容 |
+|---|---|---|
+| 任务文档 | `f040196` | `任务_AI-CAR-EDITORIAL-009-R2.md` 新建 + `当前任务.md` 指针切 R2（R1 移入历史） |
+| 代码 | `870623b` | `core/motion/render.py`、`core/motion/review.py`、`core/editorial/{loader,topics}.py`、`tools/editorial_lab.py`、`tools/selfcheck_isolated.py`、CI `paths` |
+| 测试 | `36446ad` | `tests/test_editorial_r2.py`（22 条）+ 两个旧用例文件同步 |
+| 报告 | `1b6abee` | 本文件初版 |
+| CI 修复 | `27ed595` | `.github/workflows/task-engine-tests.yml` 补装 psutil；`_stop` 断言改为实例字典校验 |
+
+推送：`git push github HEAD:feat/ai-car-2.0-phase1-audit`，`9c15077..1b6abee`、`1b6abee..27ed595` 两次均为普通快进。
+推送前用 GitHub API 核对远端 HEAD 与预期一致（分别为 `9c15077`、`1b6abee`）。
+
+## 七、GitHub CI 实况
+
+首推 `1b6abee` 时 4 个 Python 版本**全部红**。本次运行日志接口返回
+`403 Must have admin rights to Repository`，拿不到原始日志，于是改用两条可复核路径定位：
+
+1. 注解接口显示失败步是 `Run task engine tests`；
+2. 在 Linux 云主机按 CI 同样命令（`python -m unittest discover -s tests`，Python 3.12.11）
+   复现，得到**同样两条失败**：
+   - `test_stop_event_not_shadow_thread_stop`：`hasattr(s, "_stop")` 在 3.10~3.12 恒为真，
+     因为 `threading.Thread` 自带 `_stop()` 方法——**断言写错了**，不是代码错了；
+   - `test_sampler_stopped_after_success`：采样线程 `run()` 里 `import psutil` 失败直接返回，
+     CI 的 `pip install` 只装了 pillow/numpy，**没装 psutil**，样本数为 0。
+
+修复（`27ed595`）：
+- CI 依赖补 `psutil`（渲染采样本来就是产品代码的既有依赖，本机为 7.2.2）；
+- 断言改为 `"_stop" not in vars(s)` 且实例上的 `_stop` 不可调用，保留「不许覆盖父类方法」的原意。
+
+修复后在 Linux 云主机以同一命令复跑：**Ran 259 tests, OK**；Windows 本机同样
+**Ran 259 tests, OK**（41.6s）。
+
+修复后 CI（`27ed595`，push 与 pull_request 两个事件各一轮）：
+
+| 运行 | 事件 | 3.10 | 3.11 | 3.12 | 3.13 | 结论 |
+|---|---|---|---|---|---|---|
+| 50300694506 | push | success | success | success | success | 绿 |
+| 50300701684 | pull_request | success | success | success | success | 绿 |
+
+本报告在 CI 转绿之后补记，补记提交只改 Markdown、不落在 CI `paths` 里，不会触发新运行；
+代码与测试的验证结论以 `27ed595` 的这两轮运行为准。
