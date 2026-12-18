@@ -102,6 +102,18 @@ class VisualPlanTests(unittest.TestCase):
                 "required_roles": ["exterior_front"],
             }])
 
+    def test_empty_subjects_rejected(self):
+        with self.assertRaisesRegex(VisualAssetError, "subjects 不能为空"):
+            build_visual_plan(self.manifest, [])
+
+    def test_duplicate_required_roles_rejected(self):
+        with self.assertRaisesRegex(VisualAssetError, "required_roles 不允许重复"):
+            build_visual_plan(self.manifest, [{
+                "subject_id": "main-car", "car": "吉利银河星愿", "year": "2026款",
+                "trim": "310km乘风版",
+                "required_roles": ["exterior_front", "exterior_front"],
+            }])
+
     def test_string_subject_list_rejected(self):
         with self.assertRaisesRegex(VisualAssetError, "subjects 必须是主体对象列表"):
             build_visual_plan(self.manifest, "not-a-list")
