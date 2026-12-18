@@ -53,7 +53,9 @@ class WorkflowRunner:
                     output = step.handler(context)
                     # 先确保输出可以 JSON 序列化，再写入完成状态。
                     import json
-                    json.dumps(output, ensure_ascii=False, default=str)
+                    output = json.loads(
+                        json.dumps(output, ensure_ascii=False, default=str)
+                    )
                     self.store.finish_step(task_id, step.name, output)
                     outputs[step.name] = output
                     last_error = None
