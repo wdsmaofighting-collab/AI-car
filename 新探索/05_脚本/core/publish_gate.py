@@ -78,23 +78,8 @@ def _atomic_write_json(path, payload):
     os.replace(tmp, path)
 
 
-def enable_mechanism(runtime=None, enabled_at=None):
-    """幂等写入机制启用标记（写回执前调用）。已存在且合法则不重写。"""
-    path = mechanism_path(runtime)
-    if mechanism_state(runtime) == "enabled":
-        return path
-    _atomic_write_json(path, {
-        "schema": MECHANISM_SCHEMA,
-        "mechanism": "publish-receipt",
-        "enabled": True,
-        "enabled_at": enabled_at or datetime.datetime.now(
-            datetime.timezone.utc).isoformat(timespec="seconds"),
-    })
-    return path
-
-
-def mechanism_state(runtime=None):
-    """返回 enabled / missing / invalid（未知 schema、损坏、显式关闭都算 invalid）。"""
+def _mechanism_state_unlocked(runtime=None):
+    """调用方持有机制锁时读取状态。"""
     path = mechanism_path(runtime)
     if not os.path.exists(path):
         return "missing"
@@ -111,6 +96,31 @@ def mechanism_state(runtime=None):
         return "invalid"
     return "enabled"
 
+
+def enable_mechanism(runtime=None, enabled_at=None):
+    """跨进程幂等初始化机制标记；检查与写入必须处于同一把锁内。"""
+    path = mechanism_path(runtime)
+    with _key_lock(path, runtime):
+        state = _mechanism_state_unlocked(runtime)
+        if state == "enabled":
+            return path
+        if state == "invalid":
+            raise RuntimeError("回执机制标记损坏，拒绝自动覆盖")
+        _atomic_write_json(path, {
+            "schema": MECHANISM_SCHEMA,
+            "mechanism": "publish-receipt",
+            "enabled": True,
+            "enabled_at": enabled_at or datetime.datetime.now(
+                datetime.timezone.utc).isoformat(timespec="seconds"),
+        })
+    return path
+
+
+def mechanism_state(runtime=None):
+    """读取与初始化/替换互斥，避免 Windows 共享冲突。"""
+    path = mechanism_path(runtime)
+    with _key_lock(path, runtime):
+        return _mechanism_state_unlocked(runtime)
 
 def receipt_path(period, week, key, runtime=None):
     return os.path.join(
