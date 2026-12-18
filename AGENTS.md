@@ -286,6 +286,10 @@ $py='D:\\work\\副业\\ai_-car\\.venv\\Scripts\\python.exe'
 # 明确执行成图、成片和单条预检
 & $py tools\\run_content_task.py --week '2026-12-21至12-27' --key '2026-12-21_0700' --run
 
+# 整周 21 条：默认 dry-run，确认后才传 --run
+& $py tools\\run_week_task.py --week '2026-12-21至12-27'
+& $py tools\\run_week_task.py --week '2026-12-21至12-27' --run
+
 # 查询任务、查看产物/事件、恢复中断任务
 & $py tools\\taskctl.py status <task_id>
 & $py tools\\taskctl.py artifacts <task_id>
@@ -302,7 +306,7 @@ $py='D:\\work\\副业\\ai_-car\\.venv\\Scripts\\python.exe'
 1. 该试点只读取现有排期，不自动抓取或更新素材/参数，不修改台账。
 2. 只生产单条内容，不代表整周 21 条生产已打通。
 3. 生产复用插件和 `video_kit`，通过 `preflight.py --new` 后任务才完成。
-4. 任务完成只表示生产和质检通过；视频号最终发布仍必须用户确认。
+4. 整周入口 `tools/run_week_task.py` 使用父任务 + 21 个子任务，完成前会执行全周预检；任务完成只表示生产和质检通过，视频号最终发布仍必须用户确认。
 5. 工作流对外部副作用是 at-least-once，handler 必须使用稳定幂等键，不能假设 exactly-once。
 6. `tools/render_forms.py` 是形态样张工具，`tools/video_all.py` 是专题候选池批量出片工具；二者都不是完整 21 条周台账调度器。不要直接将它们拼成周级无人值守流水线。
 7. 本机回归仍须按本节后续自测规范执行；GitHub Actions 未显示成功记录前，不得宣称 CI 通过。
