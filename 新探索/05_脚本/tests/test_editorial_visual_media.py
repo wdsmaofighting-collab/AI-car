@@ -107,7 +107,7 @@ class VisualMediaTests(unittest.TestCase):
             trim="310km乘风版", role="driving", media_type="video",
             path=self.image_path, source="test", rights="user_owned",
             rights_evidence="test")
-        with self.assertRaisesRegex(VisualAssetError, "已解析的 VisualAsset"):
+        with self.assertRaisesRegex(VisualAssetError, "只支持 image"):
             open_image_asset(video)
 
     def test_open_image_asset_rejects_pixel_limit(self):
