@@ -177,5 +177,59 @@ def cover_crop(image: Image.Image, size: Tuple[int, int]) -> Image.Image:
     return resized.crop((left, top, left + target_w, top + target_h))
 
 
+def photo_motion_frame(
+    image: Image.Image,
+    size: Tuple[int, int],
+    progress: float,
+    *,
+    motion: str = "push_in",
+) -> Image.Image:
+    """生成单帧轻量 Ken Burns 运镜；只做裁切/缩放，不改变车辆内容。
+
+    motion: static / push_in / pull_out / pan_left / pan_right / drift_up。
+    progress 必须在 [0, 1]；调用方按镜头时间逐帧传入。
+    """
+    import math
+
+    if not isinstance(image, Image.Image):
+        raise VisualAssetError("image 必须是 PIL Image")
+    if (not isinstance(size, tuple) or len(size) != 2
+            or any(type(value) is not int or value <= 0 for value in size)):
+        raise VisualAssetError("size 必须是正整数宽高元组")
+    if isinstance(progress, bool) or not isinstance(progress, (int, float)):
+        raise VisualAssetError("progress 必须是 [0, 1] 数值")
+    if not math.isfinite(float(progress)) or not 0.0 <= float(progress) <= 1.0:
+        raise VisualAssetError("progress 必须在 [0, 1]")
+    motions = ("static", "push_in", "pull_out", "pan_left", "pan_right", "drift_up")
+    if motion not in motions:
+        raise VisualAssetError("不支持的 photo motion：%s" % motion)
+
+    t = float(progress)
+    if motion == "push_in":
+        zoom = 1.0 + 0.12 * t
+    elif motion == "pull_out":
+        zoom = 1.12 - 0.12 * t
+    else:
+        zoom = 1.08 if motion in ("pan_left", "pan_right", "drift_up") else 1.0
+
+    source = image.convert("RGB")
+    target_w, target_h = size
+    cover = max(target_w / float(source.width), target_h / float(source.height))
+    scaled_w = max(target_w, int(math.ceil(source.width * cover * zoom)))
+    scaled_h = max(target_h, int(math.ceil(source.height * cover * zoom)))
+    resized = source.resize((scaled_w, scaled_h), getattr(Image, "Resampling", Image).LANCZOS)
+    max_left, max_top = scaled_w - target_w, scaled_h - target_h
+    center_x = center_y = 0.5
+    if motion == "pan_left":
+        center_x = 0.68 - 0.36 * t
+    elif motion == "pan_right":
+        center_x = 0.32 + 0.36 * t
+    elif motion == "drift_up":
+        center_y = 0.68 - 0.36 * t
+    left = min(max_left, max(0, int(round(max_left * center_x))))
+    top = min(max_top, max(0, int(round(max_top * center_y))))
+    return resized.crop((left, top, left + target_w, top + target_h))
+
+
 __all__ = ["resolve_plan_assets", "open_image_asset", "cover_crop",
-           "paste_photo_panel", "DEFAULT_MAX_IMAGE_PIXELS"]
+           "paste_photo_panel", "photo_motion_frame", "DEFAULT_MAX_IMAGE_PIXELS"]
