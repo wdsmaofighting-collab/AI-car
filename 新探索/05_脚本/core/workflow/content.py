@@ -4,11 +4,28 @@
 只消费已存在的排期台账，不抓取/刷新数据，不改台账，不执行发布。
 输出必须通过现有 preflight.py --new 闸门。
 """
+import hashlib
 import os
 import subprocess
 import sys
 
 from core.tasks.models import WorkflowStep, HumanInterventionRequired
+
+
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _assert_schedule_unchanged(schedule_path, expected_hash):
+    actual = file_sha256(schedule_path)
+    if actual != expected_hash:
+        raise HumanInterventionRequired(
+            "任务执行期间排期台账发生变化；为避免图文错配，已暂停。"
+        )
 
 
 def _load_record(payload):
@@ -72,6 +89,7 @@ def build_content_steps(store):
         from forms import get_form
 
         index, rec = _load_record(ctx["payload"])
+        schedule_hash = file_sha256(ctx["payload"]["schedule_path"])
         form_id = (rec.get("形态") or "compare").strip().lower()
         plugin = get_form(form_id)
         problems = plugin.check(rec, None)
@@ -83,10 +101,14 @@ def build_content_steps(store):
         store.add_artifact(
             ctx["task_id"], "schedule", paths["schedule_path"],
             step_name="validate_input",
-            metadata={"key": paths["key"], "form_id": form_id, "row_index": index},
+            metadata={
+                "key": paths["key"], "form_id": form_id,
+                "row_index": index, "schedule_sha256": schedule_hash,
+            },
         )
         return {
             "index": index, "form_id": form_id,
+            "schedule_sha256": schedule_hash,
             "title": rec.get("标题") or rec.get("短标题") or "",
             "image_path": paths["image_path"],
             "video_dir": paths["video_dir"],
@@ -101,8 +123,11 @@ def build_content_steps(store):
         from forms import get_form
         from PIL import Image
 
-        index, rec = _load_record(ctx["payload"])
         meta = ctx["outputs"]["validate_input"]
+        _assert_schedule_unchanged(
+            meta["schedule_path"], meta["schedule_sha256"]
+        )
+        index, rec = _load_record(ctx["payload"])
         path = meta["image_path"]
         if os.path.exists(path):
             approved = (
@@ -155,8 +180,11 @@ def build_content_steps(store):
         from forms._kit import video_kit
         from core import config as C
 
-        index, rec = _load_record(ctx["payload"])
         meta = ctx["outputs"]["validate_input"]
+        _assert_schedule_unchanged(
+            meta["schedule_path"], meta["schedule_sha256"]
+        )
+        index, rec = _load_record(ctx["payload"])
         target = meta["video_path"]
         generated = meta["generated_video"]
         os.makedirs(meta["video_dir"], exist_ok=True)
@@ -245,6 +273,9 @@ def build_content_steps(store):
 
     def quality_gate(ctx):
         meta = ctx["outputs"]["validate_input"]
+        _assert_schedule_unchanged(
+            meta["schedule_path"], meta["schedule_sha256"]
+        )
         script_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         preflight = os.path.join(script_dir, "preflight.py")
         cmd = [
