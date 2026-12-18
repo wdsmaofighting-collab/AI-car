@@ -36,6 +36,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Compile new modules
+        working-directory: 新探索/05_脚本
+        run: python -m compileall -q core/tasks core/workflow core/evidence tools/taskctl.py tools/run_content_task.py
       - name: Run task engine tests
         working-directory: 新探索/05_脚本
         run: python -m unittest discover -s tests -v
