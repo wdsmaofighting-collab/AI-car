@@ -131,34 +131,44 @@ ai_-car/
 
 ---
 
-## 五、每周标准作业（照抄即可跑）
+## 五、每周标准作业（AI评车 2.0）
+
+以下流程以**已批准的排期台账**为输入。生成/更新台账属于参数更新，只有用户明确要求时才执行；不允许把数据刷新和排期生成挂成无人值守任务。
 
 ```powershell
-Set-Location 'D:\work\副业\ai_-car\新探索\05_脚本'
-$py='D:\work\副业\ai_-car\.venv\Scripts\python.exe'
-$env:PYTHONPATH='D:\work\副业\ai_-car\新探索\05_脚本'
+Set-Location 'D:\\work\\副业\\ai_-car\\新探索\\05_脚本'
+$py='D:\\work\\副业\\ai_-car\\.venv\\Scripts\\python.exe'
+$env:PYTHONPATH='D:\\work\\副业\\ai_-car\\新探索\\05_脚本'
 $env:CAR_PERIOD='本周'; $env:CAR_WEEK='2026-12-21至12-27'
 
-# 1) 生成周台账（21 槽分槽 + 各形态取数 + 文案）。PLAN 表在 gen_week_forms.py 最上方
-& $py 'tools\gen_week_forms.py' --start 2026-12-21 --dry   # 先看
-& $py 'tools\gen_week_forms.py' --start 2026-12-21         # 真写，旧台账自动备份
+# 1) 只有用户明确要求生成/更新排期时才运行；先 dry，确认后再真写
+& $py 'tools\\gen_week_forms.py' --start 2026-12-21 --dry
+# 经明确授权后：
+# & $py 'tools\\gen_week_forms.py' --start 2026-12-21
 
-# 2) 出图（21 张 PNG → 03_对比方案\本周_<周次>\）
-& $py 'tools\render_forms.py'
+# 2) AI评车 2.0 整周只读检查：验证 21 条、形态、日期、文件命名和已有产物
+& $py 'tools\\run_week_task.py' --week '2026-12-21至12-27'
 
-# 3) 出片（21 条 mp4 + 封面 → 04_成片\本周_<周次>\新形态\）
-& $py 'tools\video_all.py'
+# 3) 明确执行 21 条生产、单条恢复和最终全周 preflight
+& $py 'tools\\run_week_task.py' --week '2026-12-21至12-27' --run
 
-# 4) 发布前闸门（必须 21/0 红才允许上传）
-& $py 'preflight.py' --sched '02_参数库\排期台账_2026-12-21至12-27.csv' `
-     --outdir '04_成片\本周_2026-12-21至12-27\新形态' --new
+# 只有确认所有已有成图/成片都与当前台账一致时，才加 --reuse-existing
+# & $py 'tools\\run_week_task.py' --week '2026-12-21至12-27' --run --reuse-existing
 
-# 5) 单条重做（改了一条文案/版式后）
-& $py 'rebuild_one.py' --list
-& $py 'rebuild_one.py' --key 2026-12-21_0700 --what img,video,cover
+# 4) 单条任务 dry-run / 正式生产
+& $py 'tools\\run_content_task.py' --week '2026-12-21至12-27' --key '2026-12-21_0700'
+# & $py 'tools\\run_content_task.py' --week '2026-12-21至12-27' --key '2026-12-21_0700' --run
+
+# 5) 任务状态、事件、产物与恢复
+& $py 'tools\\taskctl.py' status <task_id>
+& $py 'tools\\taskctl.py' events <task_id>
+& $py 'tools\\taskctl.py' artifacts <task_id>
+& $py 'tools\\run_week_task.py' --resume <parent_task_id>
 ```
 
-> `--new` 是**新形态口径开关**：时长 7.5~9.9、短标题≥4 字、封面从 `_cover\<成图名>_封面.png` 找、放行「销量榜」等同质化词。旧周次不加 `--new`，两套判据互不污染。**不许为了变绿去改阈值。**
+> **旧命令职责说明：** `tools/render_forms.py` 是形态样张工具；`tools/video_all.py` 遍历专题候选池，不是完整 21 条周台账调度器。不要再把二者当作整周生产入口。整周 2.0 工作流会复用现有形态插件和 `video_kit`，并在最后执行一次完整 21 条 `preflight.py --new`。默认不覆盖、不复用历史产物；复用必须明确授权。
+
+> `--new` 是**新形态口径开关**：时长 7.5~9.9、短标题≥4 字、封面从 `_cover\\<成图名>_封面.png` 找、放行「销量榜」等同质化词。旧周次不加 `--new`，两套判据互不污染。**不许为了变绿去改阈值。**
 
 ### 发布到视频号
 
