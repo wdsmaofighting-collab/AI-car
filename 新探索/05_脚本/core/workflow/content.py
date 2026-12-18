@@ -98,6 +98,11 @@ def build_content_steps(store):
         from forms import get_form
 
         schedule_hash = file_sha256(ctx["payload"]["schedule_path"])
+        expected_hash = ctx["payload"].get("schedule_sha256")
+        if expected_hash and schedule_hash != expected_hash:
+            raise HumanInterventionRequired(
+                "排期台账与创建任务时的快照不一致，拒绝使用新旧混合数据。"
+            )
         index, rec = _load_record_checked(ctx["payload"], schedule_hash)
         form_id = (rec.get("形态") or "compare").strip().lower()
         plugin = get_form(form_id)
