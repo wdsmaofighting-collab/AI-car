@@ -6,6 +6,7 @@
 """
 import hashlib
 import os
+import re
 import subprocess
 import sys
 
@@ -31,40 +32,91 @@ def _assert_schedule_unchanged(schedule_path, expected_hash):
 
 
 DEFAULT_CONTENT_PREFLIGHT_TIMEOUT = 900
+# 硬上限：单条与整周共用。任何来源的超时值都不得超过它，避免“配置一个巨大值”
+# 退化成事实上的无限等待。7200 秒 = 2 小时，已远超机械硬盘整周预检的实测需要。
+PREFLIGHT_TIMEOUT_MAX = 7200
+_TIMEOUT_DIGITS = re.compile(r"^[0-9]+$")
 
 
 def preflight_timeout(default_seconds):
-    """预检超时可配置；非法值直接拒绝，避免无上限等待。"""
-    raw = (os.environ.get("AI_CAR_PREFLIGHT_TIMEOUT") or "").strip()
-    if not raw:
-        return int(default_seconds)
+    """解析预检超时（秒）。
+
+    规则：
+    - 默认值由调用方给出，且必须落在 1..PREFLIGHT_TIMEOUT_MAX 内；
+    - 环境变量必须是严格十进制正整数：不接受小数、科学计数法、正负号、
+      内嵌空白或首尾空白，一律报错，不做截断或静默修正；
+    - 解析结果不超过硬上限。
+    """
     try:
-        value = int(float(raw))
+        default_value = int(default_seconds)
     except (TypeError, ValueError):
         raise HumanInterventionRequired(
-            "AI_CAR_PREFLIGHT_TIMEOUT 必须是正整数秒：" + raw
+            "预检默认超时必须是整数秒：%r" % (default_seconds,)
         )
-    if value <= 0:
+    if isinstance(default_seconds, bool) or default_value != default_seconds:
         raise HumanInterventionRequired(
-            "AI_CAR_PREFLIGHT_TIMEOUT 必须大于 0：" + raw
+            "预检默认超时必须是整数秒：%r" % (default_seconds,)
+        )
+    if not 1 <= default_value <= PREFLIGHT_TIMEOUT_MAX:
+        raise HumanInterventionRequired(
+            "预检默认超时必须在 1..%d 秒内：%r" % (PREFLIGHT_TIMEOUT_MAX, default_seconds)
+        )
+
+    if "AI_CAR_PREFLIGHT_TIMEOUT" not in os.environ:
+        return default_value
+    raw = os.environ.get("AI_CAR_PREFLIGHT_TIMEOUT")
+    if not _TIMEOUT_DIGITS.match(raw or ""):
+        raise HumanInterventionRequired(
+            "AI_CAR_PREFLIGHT_TIMEOUT 必须是十进制正整数秒（不接受小数、科学计数法、"
+            "正负号或空白）：%r" % (raw,)
+        )
+    value = int(raw)
+    if value < 1:
+        raise HumanInterventionRequired(
+            "AI_CAR_PREFLIGHT_TIMEOUT 必须大于 0：%r" % (raw,)
+        )
+    if value > PREFLIGHT_TIMEOUT_MAX:
+        raise HumanInterventionRequired(
+            "AI_CAR_PREFLIGHT_TIMEOUT 超过硬上限 %d 秒：%r"
+            % (PREFLIGHT_TIMEOUT_MAX, raw)
         )
     return value
 
 
+def _decode_stream(value):
+    """TimeoutExpired 的 stdout/stderr 在 Windows 上可能是 bytes，统一安全解码。"""
+    if value is None:
+        return ""
+    if isinstance(value, bytes):
+        return value.decode("utf-8", "replace")
+    return str(value)
+
+
 def run_preflight(cmd, cwd, timeout):
-    """执行预检子进程。超时转人工闸门并保留现场，不无限等待。"""
+    """执行预检子进程。超时转人工闸门并保留现场，不无限等待。
+
+    传入的 timeout 必须已在 1..PREFLIGHT_TIMEOUT_MAX 内；越界直接拒绝，
+    避免调用方绕过 preflight_timeout() 传入无上限值。
+    """
+    timeout = int(timeout)
+    if not 1 <= timeout <= PREFLIGHT_TIMEOUT_MAX:
+        raise HumanInterventionRequired(
+            "预检超时必须落在 1..%d 秒内：%d" % (PREFLIGHT_TIMEOUT_MAX, timeout)
+        )
     try:
         return subprocess.run(
             cmd, cwd=cwd, capture_output=True, text=True,
             encoding="utf-8", errors="replace", timeout=timeout,
         )
     except subprocess.TimeoutExpired as exc:
-        out = exc.stdout if isinstance(exc.stdout, str) else ""
-        err = exc.stderr if isinstance(exc.stderr, str) else ""
+        # text=True 也不保证是 str：Windows + Python 3.13 上实测可能拿到 bytes。
+        out = _decode_stream(exc.stdout)
+        err = _decode_stream(exc.stderr)
         raise HumanInterventionRequired(
-            "预检超时（%s 秒，可用 AI_CAR_PREFLIGHT_TIMEOUT 调整），已停止等待并保留现场。"
-            "命令：%s；stdout 尾部：%s；stderr 尾部：%s" %
-            (timeout, " ".join(str(x) for x in cmd), (out or "")[-1500:], (err or "")[-1500:])
+            "预检超时（%s 秒，上限 %d 秒，可用 AI_CAR_PREFLIGHT_TIMEOUT 调整），"
+            "已停止等待并保留现场。命令：%s；stdout 尾部：%s；stderr 尾部：%s" %
+            (timeout, PREFLIGHT_TIMEOUT_MAX, " ".join(str(x) for x in cmd),
+             out[-1500:], err[-1500:])
         )
 
 
