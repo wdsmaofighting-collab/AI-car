@@ -323,3 +323,39 @@ $py='D:\\work\\副业\\ai_-car\\.venv\\Scripts\\python.exe'
 - 17 形态通用成片能力在 `forms/_kit/video_kit.py`，日更插件也可能有各自的 `compose_video` 适配器。
 
 因此本轮只开放单条内容适配器作为安全试点，不把这些命令直接拼成无人值守周生产。下一步应基于统一任务引擎实现真正读取 21 条台账的周级编排，并先 dry-run 对齐路径、命名和质检规则，再接整周生产。
+
+
+## 11. 整周 21 条编排（代码试点）
+
+已增加父子任务式周级编排：
+
+- `core/workflow/weekly.py`：先验证 21 条台账、连续 7 天和每日 3 个时点；再按每条内容创建稳定 ID 的子任务；最后执行一次完整的 21 条 `preflight.py --new`。
+- `tools/run_week_task.py`：整周 dry-run、正式执行和恢复入口。
+- 父任务记录每条子任务 ID；单条失败/需人工处理时可定位、单独恢复；已完成子任务在周任务恢复时会跳过。
+- 排期文件在任务开始时计算 SHA-256；生产期间任何变更都会暂停，避免中途修改台账导致图文错配。
+- 周任务完成前必须通过完整周预检，不能仅凭 21 次单条预检就进入发布队列。
+
+### 整周运行命令
+
+```powershell
+# 默认只读检查：验证 21 条台账、形态、日期、文件命名和已有产物数量
+& $py tools\\run_week_task.py --week '2026-12-21至12-27'
+
+# 实际生产 21 条。默认不复用旧产物；遇到已有成图/成片会暂停。
+& $py tools\\run_week_task.py --week '2026-12-21至12-27' --run
+
+# 只有确认现有成图/成片均与当前台账一致时，才显式授权复用
+& $py tools\\run_week_task.py --week '2026-12-21至12-27' --run --reuse-existing
+
+# 查询、定位子任务、恢复周任务
+& $py tools\\taskctl.py status <parent_task_id>
+& $py tools\\taskctl.py events <parent_task_id>
+& $py tools\\run_week_task.py --resume <parent_task_id>
+```
+
+### 当前限制
+
+- 周级编排代码已建立，但本轮没有用户 Windows 环境和素材库，尚未执行 dry-run 或真实周生产。
+- 整周运行仍只消费用户已批准的排期，不自动刷新数据、不改台账、不自动发布。
+- 默认对历史文件采取 fail-closed；`--reuse-existing` 是显式复用授权，不代表对旧文件内容正确性的自动证明。最终仍需完整 preflight。
+- 父任务遇到某条子任务 `needs_human` 时，先通过父任务事件查到 child task ID；处理并解锁子任务后，再解锁父任务的 `produce_week` 步骤并恢复。
