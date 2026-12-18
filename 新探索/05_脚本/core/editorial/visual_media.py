@@ -39,8 +39,9 @@ def resolve_plan_assets(
     if plan.get("ready") is not True:
         raise VisualAssetError("visual plan 未就绪，禁止解析渲染素材")
     subjects = plan.get("subjects")
-    if not isinstance(subjects, list) or not subjects:
-        raise VisualAssetError("visual plan subjects 必须是非空数组")
+    if (not isinstance(subjects, list) or not subjects
+            or plan.get("subject_count") != len(subjects)):
+        raise VisualAssetError("visual plan subjects 必须是非空数组且数量一致")
 
     asset_root, current_assets = load_manifest(manifest_path)
     by_id = {asset.asset_id: asset for asset in current_assets}
@@ -83,6 +84,10 @@ def resolve_plan_assets(
                     "%s 素材身份与当前 manifest 不一致：%s" % (where, asset_id))
             if entry.get("media_type") != asset.media_type:
                 raise VisualAssetError("%s 素材媒体类型已变化：%s" % (where, asset_id))
+            if (entry.get("sha256") != asset.sha256
+                    or entry.get("source") != asset.source
+                    or entry.get("rights") != asset.rights):
+                raise VisualAssetError("%s 素材证据元数据已变化：%s" % (where, asset_id))
             if entry.get("path") != os.path.relpath(
                     asset.path, asset_root).replace(os.sep, "/"):
                 raise VisualAssetError("%s 素材相对路径已变化：%s" % (where, asset_id))
