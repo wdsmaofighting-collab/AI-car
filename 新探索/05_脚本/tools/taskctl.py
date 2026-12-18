@@ -8,6 +8,7 @@
   python tools/taskctl.py events <task_id>
   python tools/taskctl.py artifacts <task_id>
   python tools/taskctl.py evidence <task_id>
+  python tools/taskctl.py resolve-human <task_id> --step verify_data
 """
 import argparse
 import json
@@ -48,6 +49,11 @@ def main(argv=None):
     evidence = sub.add_parser("evidence", help="查看任务证据")
     evidence.add_argument("task_id")
 
+    resolve = sub.add_parser("resolve-human", help="人工处理后解锁指定步骤")
+    resolve.add_argument("task_id")
+    resolve.add_argument("--step", required=True)
+    resolve.add_argument("--resolution-json", default="{}")
+
     args = parser.parse_args(argv)
     store = TaskStore(args.db)
     if args.command == "create":
@@ -70,6 +76,14 @@ def main(argv=None):
         result = store.list_artifacts(args.task_id)
     elif args.command == "evidence":
         result = store.list_evidence(args.task_id)
+    elif args.command == "resolve-human":
+        try:
+            resolution = json.loads(args.resolution_json)
+        except ValueError as exc:
+            parser.error("resolution-json 不是合法 JSON：%s" % exc)
+        if not isinstance(resolution, dict):
+            parser.error("resolution-json 顶层必须是 JSON object")
+        result = store.resolve_human_step(args.task_id, args.step, resolution)
     else:
         result = store.list_tasks(status=args.status, limit=args.limit)
     print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
