@@ -13,15 +13,19 @@ if SCRIPTS not in sys.path:
 
 from core.tasks.models import (
     WorkflowStep, TASK_COMPLETED, TASK_FAILED, TASK_NEEDS_HUMAN,
-    HumanInterventionRequired, TaskStateConflict, LeaseLost,
+    HumanInterventionRequired, TaskStateConflict, LeaseLost, StepInputConflict,
 )
 from core.tasks.store import TaskStore
 from core.workflow.runner import WorkflowRunner, LeaseHeartbeat
 from core.evidence.validate import require_publishable_evidence
 from core.workflow import content as content_module
-from core.workflow.content import build_content_steps, file_sha256
+from core.workflow.content import (
+    build_content_steps, file_sha256, frozen_output_paths, preflight_timeout,
+    run_preflight, evaluate_failed_compose, _paths,
+)
 from core.workflow.weekly import build_week_steps, produce_week
 from core.workflow.ids import content_task_id, weekly_task_id
+from core.workflow.snapshot import output_roots, rebuild_salt, snapshot_salt
 
 
 class TaskEngineTests(unittest.TestCase):
@@ -600,7 +604,11 @@ class WeeklyChildGateTests(unittest.TestCase):
         steps = self._steps(executed, calls)
         parent = self.store.create_task(
             "weekly_production",
-            {"schedule_path": self.schedule, "week": self.week, "period": "本周"},
+            {"schedule_path": self.schedule, "week": self.week, "period": "本周",
+             "output_paths": {
+                 "imgdir": os.path.join(self.temp.name, "imgs"),
+                 "outdir": os.path.join(self.temp.name, "videos"),
+             }},
         )
         parent_id = parent["task_id"]
 
@@ -671,7 +679,7 @@ class MigrationTests(unittest.TestCase):
         store = TaskStore(self.db_path)
         with store._connect() as check:
             self.assertEqual(
-                check.execute("PRAGMA user_version").fetchone()[0], 2
+                check.execute("PRAGMA user_version").fetchone()[0], 3
             )
             task_columns = {
                 row["name"] for row in check.execute("PRAGMA table_info(tasks)")
@@ -679,8 +687,12 @@ class MigrationTests(unittest.TestCase):
             lease_columns = {
                 row["name"] for row in check.execute("PRAGMA table_info(task_leases)")
             }
+            step_columns = {
+                row["name"] for row in check.execute("PRAGMA table_info(task_steps)")
+            }
         self.assertIn("lease_generation", task_columns)
         self.assertIn("generation", lease_columns)
+        self.assertIn("input_digest", step_columns)
         self.assertEqual(store.get_task("legacy-task")["status"], "pending")
 
         lease = store.acquire_lease("legacy-task")
@@ -692,6 +704,376 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(
             store.get_task_lease("legacy-task")["owner_token"], lease.token
         )
+
+
+class ProductionSafetyTests(unittest.TestCase):
+    """F7/F9/F10/F11/F12/F13：快照、冻结路径、报告位置、失败现场、输入摘要、超时。"""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = self.temp.name
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    # ---- F12：步骤输入摘要 ----
+    def test_same_step_input_is_reusable(self):
+        store = TaskStore(os.path.join(self.root, "t.sqlite3"))
+        task = store.create_task("content_production", {"k": 1})
+        first = store.ensure_step(task["task_id"], "render_image", 1,
+                                  input_data={"a": 1, "b": [1, 2]})
+        again = store.ensure_step(task["task_id"], "render_image", 1,
+                                  input_data={"b": [1, 2], "a": 1})
+        self.assertEqual(first["input_digest"], again["input_digest"])
+
+    def test_changed_step_input_is_rejected(self):
+        store = TaskStore(os.path.join(self.root, "t.sqlite3"))
+        task = store.create_task("content_production", {"k": 1})
+        store.ensure_step(task["task_id"], "render_image", 1,
+                          input_data={"form_id": "compare"})
+        with self.assertRaises(StepInputConflict):
+            store.ensure_step(task["task_id"], "render_image", 1,
+                              input_data={"form_id": "recall"})
+
+    def test_legacy_step_without_digest_is_backfilled_once(self):
+        store = TaskStore(os.path.join(self.root, "t.sqlite3"))
+        task = store.create_task("content_production", {"k": 1})
+        with store._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute(
+                """INSERT INTO task_steps
+                   (task_id, step_name, step_order, status, idempotency_key,
+                    input_json, input_digest, updated_at)
+                   VALUES (?, 'render_image', 1, 'pending', ?, '{}', '', '2026-12-18')""",
+                (task["task_id"], __import__("hashlib").sha256(
+                    ("%s:render_image:1" % task["task_id"]).encode("utf-8")
+                ).hexdigest()),
+            )
+        step = store.ensure_step(task["task_id"], "render_image", 1,
+                                 input_data={"form_id": "compare"})
+        self.assertTrue(step["input_digest"])
+        with self.assertRaises(StepInputConflict):
+            store.ensure_step(task["task_id"], "render_image", 1,
+                              input_data={"form_id": "recall"})
+
+    def test_legacy_completed_step_without_digest_needs_human(self):
+        store = TaskStore(os.path.join(self.root, "t.sqlite3"))
+        task = store.create_task("content_production", {"k": 1})
+        with store._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute(
+                """INSERT INTO task_steps
+                   (task_id, step_name, step_order, status, idempotency_key,
+                    input_json, input_digest, output_json, updated_at)
+                   VALUES (?, 'compose_video', 2, 'done', ?, '{}', '',
+                           '{"mp4": "old.mp4"}', '2026-12-18')""",
+                (task["task_id"], __import__("hashlib").sha256(
+                    ("%s:compose_video:1" % task["task_id"]).encode("utf-8")
+                ).hexdigest()),
+            )
+        with self.assertRaises(HumanInterventionRequired):
+            store.ensure_step(task["task_id"], "compose_video", 2,
+                              input_data={"form_id": "compare"})
+
+    # ---- F7：快照不可原地改写 ----
+    def test_rebuild_requires_explicit_confirmation(self):
+        digest = "a" * 64
+
+        class Args(object):
+            rebuild_task = True
+            confirm_snapshot = None
+
+        with self.assertRaises(SystemExit):
+            rebuild_salt(Args(), digest)
+
+        Args.confirm_snapshot = "b" * 64
+        with self.assertRaises(SystemExit):
+            rebuild_salt(Args(), digest)
+
+        Args.confirm_snapshot = digest
+        self.assertEqual(rebuild_salt(Args(), digest), snapshot_salt(digest))
+
+    def test_confirm_snapshot_without_rebuild_is_refused(self):
+        class Args(object):
+            rebuild_task = False
+            confirm_snapshot = "a" * 64
+
+        with self.assertRaises(SystemExit):
+            rebuild_salt(Args(), "a" * 64)
+
+    def test_snapshot_salt_yields_new_task_id_and_keeps_old(self):
+        plain = content_task_id("本周", "2026-12-21至12-27", "2026-12-21_0700")
+        salted = content_task_id("本周", "2026-12-21至12-27", "2026-12-21_0700",
+                                 snapshot="abcdef123456")
+        self.assertNotEqual(plain, salted)
+        self.assertEqual(
+            weekly_task_id("本周", "w", snapshot="abcdef123456"),
+            weekly_task_id("本周", "w", snapshot="abcdef123456"),
+        )
+        self.assertNotEqual(weekly_task_id("本周", "w"),
+                            weekly_task_id("本周", "w", snapshot="abcdef123456"))
+
+    # ---- F9：产物根目录冻结 ----
+    def test_frozen_output_paths_required(self):
+        with self.assertRaises(HumanInterventionRequired):
+            frozen_output_paths({"key": "k"})
+        with self.assertRaises(HumanInterventionRequired):
+            frozen_output_paths({"output_paths": {"imgdir": "rel", "outdir": "rel"}})
+
+    def test_paths_ignore_environment_period(self):
+        payload = {
+            "key": "k", "schedule_path": "s.csv",
+            "output_paths": {
+                "imgdir": os.path.join(self.root, "imgs"),
+                "outdir": os.path.join(self.root, "videos"),
+            },
+        }
+        rec = {"成图": "a.png", "视频文件名": "a.mp4"}
+        old_period = os.environ.get("CAR_PERIOD")
+        old_week = os.environ.get("CAR_WEEK")
+        try:
+            os.environ["CAR_PERIOD"] = "下周"
+            os.environ["CAR_WEEK"] = "2099-01-01至01-07"
+            paths = _paths(payload, rec)
+        finally:
+            for name, value in (("CAR_PERIOD", old_period), ("CAR_WEEK", old_week)):
+                if value is None:
+                    os.environ.pop(name, None)
+                else:
+                    os.environ[name] = value
+        self.assertEqual(paths["image_path"],
+                         os.path.join(self.root, "imgs", "a.png"))
+        self.assertEqual(paths["video_path"],
+                         os.path.join(self.root, "videos", "新形态", "a.mp4"))
+        self.assertNotIn("2099", paths["video_path"])
+
+    def test_output_roots_are_absolute(self):
+        roots = output_roots(self.root, "本周", "2026-12-21至12-27")
+        self.assertTrue(os.path.isabs(roots["imgdir"]))
+        self.assertTrue(os.path.isabs(roots["outdir"]))
+        self.assertIn("03_对比方案", roots["imgdir"])
+        self.assertIn("04_成片", roots["outdir"])
+
+    # ---- F10：预检报告不进仓库 ----
+    def test_task_report_path_is_outside_repository(self):
+        from core import config as C
+
+        old = os.environ.get("AI_CAR_RUNTIME_DIR")
+        try:
+            os.environ["AI_CAR_RUNTIME_DIR"] = os.path.join(self.root, "runtime")
+            path = C.task_report_path("abc123", "preflight.json")
+        finally:
+            if old is None:
+                os.environ.pop("AI_CAR_RUNTIME_DIR", None)
+            else:
+                os.environ["AI_CAR_RUNTIME_DIR"] = old
+        self.assertTrue(path.startswith(os.path.join(self.root, "runtime")))
+        self.assertNotIn("_preflight.json", path)
+        self.assertTrue(path.endswith(os.path.join("reports", "abc123", "preflight.json")))
+
+    def test_task_report_path_rejects_path_traversal(self):
+        from core import config as C
+
+        with self.assertRaises(ValueError):
+            C.task_report_path("../../etc", "preflight.json")
+        with self.assertRaises(ValueError):
+            C.task_report_path("", "preflight.json")
+
+    def test_preflight_report_argument_writes_given_path(self):
+        import subprocess
+        scripts = SCRIPTS
+        sched = os.path.join(self.root, "empty.csv")
+        outdir = os.path.join(self.root, "out")
+        os.makedirs(outdir)
+        with open(sched, "w", encoding="utf-8") as handle:
+            handle.write("日期,时点,形态\n")
+        report = os.path.join(self.root, "reports", "x", "preflight.json")
+        proc = subprocess.run(
+            [sys.executable, os.path.join(scripts, "preflight.py"),
+             "--sched", sched, "--outdir", outdir, "--new", "--report", report],
+            cwd=scripts, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=120,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertTrue(os.path.isfile(report))
+        self.assertFalse(os.path.exists(os.path.join(outdir, "_preflight.json")))
+
+    # ---- F11：失败现场永不自动删除 ----
+    def test_failed_compose_never_deletes_files(self):
+        path = os.path.join(self.root, "small.mp4")
+        with open(path, "wb") as handle:
+            handle.write(b"x" * 10)
+        scene = evaluate_failed_compose(path)
+        self.assertTrue(os.path.isfile(path))
+        self.assertTrue(scene["needs_human"])
+        self.assertEqual(scene["bytes"], 10)
+
+    def test_failed_compose_missing_file(self):
+        scene = evaluate_failed_compose(os.path.join(self.root, "missing.mp4"))
+        self.assertFalse(scene["needs_human"])
+        self.assertEqual(scene["bytes"], 0)
+
+    # ---- F13：预检超时 ----
+    def test_preflight_timeout_env(self):
+        old = os.environ.get("AI_CAR_PREFLIGHT_TIMEOUT")
+        try:
+            os.environ.pop("AI_CAR_PREFLIGHT_TIMEOUT", None)
+            self.assertEqual(preflight_timeout(900), 900)
+            os.environ["AI_CAR_PREFLIGHT_TIMEOUT"] = "30"
+            self.assertEqual(preflight_timeout(900), 30)
+            os.environ["AI_CAR_PREFLIGHT_TIMEOUT"] = "abc"
+            with self.assertRaises(HumanInterventionRequired):
+                preflight_timeout(900)
+            os.environ["AI_CAR_PREFLIGHT_TIMEOUT"] = "0"
+            with self.assertRaises(HumanInterventionRequired):
+                preflight_timeout(900)
+        finally:
+            if old is None:
+                os.environ.pop("AI_CAR_PREFLIGHT_TIMEOUT", None)
+            else:
+                os.environ["AI_CAR_PREFLIGHT_TIMEOUT"] = old
+
+    def test_run_preflight_timeout_becomes_human_gate(self):
+        cmd = [sys.executable, "-c", "import time; time.sleep(10)"]
+        started = time.time()
+        with self.assertRaises(HumanInterventionRequired):
+            run_preflight(cmd, self.root, 1)
+        self.assertLess(time.time() - started, 9)
+
+
+class WeeklyFrozenOutputTests(unittest.TestCase):
+    """F9：整周生产必须把冻结的输出目录传给子任务，不用执行时环境变量。"""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.store = TaskStore(os.path.join(self.temp.name, "t.sqlite3"))
+        self.runner = WorkflowRunner(self.store)
+        self.schedule = os.path.join(self.temp.name, "s.csv")
+        with open(self.schedule, "wb") as handle:
+            handle.write(b"date,time\n")
+        self.digest = file_sha256(self.schedule)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_child_payload_carries_frozen_roots(self):
+        roots = output_roots(self.temp.name, "本周", "2026-12-21至12-27")
+        seen = []
+
+        def factory(store):
+            def record(ctx):
+                seen.append(dict(ctx["payload"]["output_paths"]))
+                return {"ok": True}
+            return [WorkflowStep("first", record, max_attempts=1)]
+
+        steps = [
+            WorkflowStep("validate_week", lambda ctx: {
+                "items": 1, "keys": ["k1"], "schedule_sha256": self.digest,
+            }, max_attempts=1),
+            WorkflowStep("produce_week",
+                         lambda ctx: produce_week(self.store, ctx, factory),
+                         max_attempts=1),
+        ]
+        parent = self.store.create_task("weekly_production", {
+            "schedule_path": self.schedule, "week": "2026-12-21至12-27",
+            "period": "本周", "output_paths": roots,
+        })
+        result = self.runner.run(parent["task_id"], steps)
+        self.assertEqual(result.status, TASK_COMPLETED)
+        self.assertEqual(seen, [roots])
+
+    def test_weekly_without_frozen_roots_is_blocked(self):
+        steps = [
+            WorkflowStep("validate_week", lambda ctx: {
+                "items": 1, "keys": ["k1"], "schedule_sha256": self.digest,
+            }, max_attempts=1),
+            WorkflowStep("produce_week",
+                         lambda ctx: produce_week(self.store, ctx, None),
+                         max_attempts=1),
+        ]
+        parent = self.store.create_task("weekly_production", {
+            "schedule_path": self.schedule, "week": "2026-12-21至12-27",
+            "period": "本周",
+        })
+        result = self.runner.run(parent["task_id"], steps)
+        self.assertEqual(result.status, TASK_NEEDS_HUMAN)
+        self.assertIn("输出目录", result.error)
+
+
+class ScheduleSnapshotGuardTests(unittest.TestCase):
+    """F7：排期快照不可原地改写；执行中/恢复时变化都必须停下转人工。"""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.schedule = os.path.join(self.temp.name, "s.csv")
+        with open(self.schedule, "wb") as handle:
+            handle.write(b"date,time\n2026-12-21,07:00\n")
+        self.digest = file_sha256(self.schedule)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def _mutate(self):
+        with open(self.schedule, "wb") as handle:
+            handle.write(b"date,time\n2026-12-21,11:00\n")
+
+    def test_execution_detects_schedule_change(self):
+        from core.workflow.content import _assert_schedule_unchanged
+
+        _assert_schedule_unchanged(self.schedule, self.digest)
+        self._mutate()
+        with self.assertRaises(HumanInterventionRequired) as ctx:
+            _assert_schedule_unchanged(self.schedule, self.digest)
+        self.assertIn("--rebuild-task", str(ctx.exception))
+
+    def test_resume_after_schedule_change_blocks(self):
+        step = build_week_steps(TaskStore(
+            os.path.join(self.temp.name, "t.sqlite3")
+        ))[0]
+        self._mutate()
+        ctx = {
+            "task_id": "t", "payload": {
+                "schedule_path": self.schedule,
+                "schedule_sha256": self.digest,
+                "week": "2026-12-21至12-27",
+            },
+        }
+        with self.assertRaises(HumanInterventionRequired):
+            step.handler(ctx)
+
+    def test_path_traversal_is_rejected(self):
+        payload = {
+            "key": "k", "schedule_path": "s.csv",
+            "output_paths": {
+                "imgdir": os.path.join(self.temp.name, "imgs"),
+                "outdir": os.path.join(self.temp.name, "videos"),
+            },
+        }
+        for rec in ({"成图": "../x.png", "视频文件名": "a.mp4"},
+                    {"成图": "a.png", "视频文件名": "..\\a.mp4"},
+                    {"成图": "a.jpg", "视频文件名": "a.mp4"}):
+            with self.assertRaises(HumanInterventionRequired):
+                _paths(payload, rec)
+
+
+class PreflightReportIsolationTests(unittest.TestCase):
+    """F10：质量报告不写进仓库，也不覆盖受跟踪的 _preflight.json。"""
+
+    def test_content_workflow_writes_report_outside_repo(self):
+        source = open(content_module.__file__, "r", encoding="utf-8").read()
+        try:
+            self.assertIn("--report", source)
+            self.assertNotIn('os.path.join(meta["video_dir"], "_preflight.json")', source)
+        finally:
+            source = None
+
+    def test_weekly_workflow_writes_report_outside_repo(self):
+        from core.workflow import weekly as weekly_module
+
+        with open(weekly_module.__file__, "r", encoding="utf-8") as handle:
+            source = handle.read()
+        self.assertIn("--report", source)
+        self.assertNotIn('os.path.join(outdir, "_preflight.json")', source)
 
 
 if __name__ == "__main__":
