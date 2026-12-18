@@ -4,7 +4,9 @@
 只消费已有排期 CSV；不抓取/刷新数据、不写台账、不执行平台发布。
 """
 import collections
+import datetime
 import os
+import re
 import subprocess
 import sys
 import uuid
@@ -36,6 +38,20 @@ def _load_week(payload):
 
     per_day = collections.defaultdict(list)
     problems = []
+    span = re.match(r"^(\\d{4}-\\d{2}-\\d{2})至\\d{2}-\\d{2}$", payload.get("week", ""))
+    if not span:
+        raise HumanInterventionRequired("week 参数格式应为 YYYY-MM-DD至MM-DD")
+    start_date = datetime.datetime.strptime(span.group(1), "%Y-%m-%d").date()
+    expected_dates = [
+        (start_date + datetime.timedelta(days=offset)).isoformat()
+        for offset in range(7)
+    ]
+    actual_dates = sorted(set((row.get("日期") or "").strip() for row in rows))
+    if actual_dates != expected_dates:
+        problems.append(
+            "台账日期与期次标签不一致；期次应为 %s 至 %s，实际为 %s" %
+            (expected_dates[0], expected_dates[-1], actual_dates)
+        )
     from forms import get_form
     for row in rows:
         per_day[row.get("日期", "")].append(row.get("时点", ""))
