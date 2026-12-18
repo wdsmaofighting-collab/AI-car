@@ -85,6 +85,8 @@ def main(argv=None):
         BASE, "新探索", "02_参数库",
         "排期台账_%s.csv" % args.week
     )
+    if not os.path.isabs(schedule):
+        schedule = os.path.join(BASE, schedule)
     schedule = os.path.abspath(schedule)
     payload = {
         "schedule_path": schedule,
