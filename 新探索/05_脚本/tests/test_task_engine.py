@@ -29,6 +29,20 @@ class TaskEngineTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
+    def test_task_execution_lease_prevents_parallel_runs(self):
+        task = self.store.create_task("lease_test", {})
+        token = self.store.acquire_task_lease(task["task_id"])
+        with self.assertRaises(RuntimeError):
+            self.store.acquire_task_lease(task["task_id"])
+        self.store.renew_task_lease(task["task_id"], token)
+        self.assertEqual(
+            self.store.get_task_lease(task["task_id"])["owner_token"], token
+        )
+        self.assertTrue(self.store.release_task_lease(task["task_id"], token))
+        token2 = self.store.acquire_task_lease(task["task_id"])
+        self.assertTrue(self.store.force_release_task_lease(task["task_id"]))
+        self.assertFalse(self.store.release_task_lease(task["task_id"], token2))
+
     def test_task_lifecycle_and_artifact(self):
         task = self.store.create_task("unit_test", {"topic": "销量观察"})
         self.assertEqual(task["status"], "pending")
