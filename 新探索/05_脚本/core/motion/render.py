@@ -12,6 +12,7 @@
 """
 import json
 import os
+import shutil
 import subprocess
 import threading
 import time
@@ -22,8 +23,8 @@ from PIL import Image
 from core import paths as P
 from core.motion import theme as T
 
-FFMPEG = os.environ.get("AI_CAR_FFMPEG") or r"C:\ffmpeg\bin\ffmpeg.exe"
-FFPROBE = os.environ.get("AI_CAR_FFPROBE") or r"C:\ffmpeg\bin\ffprobe.exe"
+FFMPEG = os.environ.get("AI_CAR_FFMPEG") or shutil.which("ffmpeg") or r"C:\ffmpeg\bin\ffmpeg.exe"
+FFPROBE = os.environ.get("AI_CAR_FFPROBE") or shutil.which("ffprobe") or r"C:\ffmpeg\bin\ffprobe.exe"
 
 
 class _Sampler(threading.Thread):

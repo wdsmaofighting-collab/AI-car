@@ -26,6 +26,11 @@ from core import paths as P  # noqa: E402
 _HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import tools.editorial_lab as lab  # noqa: E402
 
+
+def _ffmpeg_ready():
+    """CI 上若没装 ffmpeg，渲染用例应显式跳过，而不是伪装通过。"""
+    return bool(R.FFMPEG) and (os.path.exists(R.FFMPEG) or shutil.which("ffmpeg"))
+
 _REPO = os.path.abspath(os.path.join(_HERE, "..", ".."))
 _MASTER = os.path.join(_HERE, "..", "02_参数库", "车型配置总表.csv")
 
@@ -162,6 +167,7 @@ class OutputSafetyTests(unittest.TestCase):
         finally:
             shutil.rmtree(d, ignore_errors=True)
 
+    @unittest.skipUnless(_ffmpeg_ready(), "本机/CI 没有 ffmpeg，跳过真实渲染用例")
     def test_existing_video_not_overwritten(self):
         d = tempfile.mkdtemp(prefix="r1_vid_")
         try:
@@ -176,6 +182,7 @@ class OutputSafetyTests(unittest.TestCase):
         finally:
             shutil.rmtree(d, ignore_errors=True)
 
+    @unittest.skipUnless(_ffmpeg_ready(), "本机/CI 没有 ffmpeg，跳过真实渲染用例")
     def test_render_leaves_no_temp_files(self):
         d = tempfile.mkdtemp(prefix="r1_tmp_")
         try:
@@ -189,6 +196,7 @@ class OutputSafetyTests(unittest.TestCase):
         finally:
             shutil.rmtree(d, ignore_errors=True)
 
+    @unittest.skipUnless(_ffmpeg_ready(), "本机/CI 没有 ffmpeg，跳过真实渲染用例")
     def test_render_failure_leaves_nothing(self):
         d = tempfile.mkdtemp(prefix="r1_fail_")
         try:
