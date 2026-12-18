@@ -297,6 +297,8 @@ $py='D:\\work\\副业\\ai_-car\\.venv\\Scripts\\python.exe'
 & $py tools\\run_content_task.py --resume <task_id>
 # 若状态为 needs_human，先修复问题，再解锁暂停步骤
 & $py tools\\taskctl.py resolve-human <task_id> --step quality_gate --resolution-json '{"reviewed":true}'
+# 仅当已检查确认要复用历史成图/成片时，才传 reuse_existing=true
+& $py tools\\taskctl.py resolve-human <task_id> --step render_image --resolution-json '{"reuse_existing":true}'
 & $py tools\\run_content_task.py --resume <task_id>
 ```
 
@@ -305,7 +307,7 @@ $py='D:\\work\\副业\\ai_-car\\.venv\\Scripts\\python.exe'
 ### 安全行为
 
 - 只读取已有排期台账；不自动抓数、不更新车型参数、不改排期。
-- 已有成图/视频不会被静默覆盖；尺寸异常、命名冲突或中间视频异常会暂停。
+- 已有成图/视频不会被静默覆盖或默认复用；首次发现历史产物会暂停，检查后需用 `resolve-human --resolution-json '{"reuse_existing":true}'` 明确授权复用。进程中断留下的本任务中间产物可通过步骤状态恢复。
 - 生产复用 `forms/<id>` 插件与 `forms/_kit/video_kit.py`，不另写一套渲染和 TTS。
 - 视频文件名以台账「视频文件名」列为准，内部生成的图片 stem 视频会在目标不存在时对齐到台账名。
 - 只有单条 preflight 全绿才将任务标为完成；任务结果标记 `awaiting_user_confirmation`，不执行视频号发表。
