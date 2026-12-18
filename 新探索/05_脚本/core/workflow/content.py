@@ -50,6 +50,13 @@ def _load_record(payload):
             )
     return index, rec
 
+def _load_record_checked(payload, expected_hash):
+    _assert_schedule_unchanged(payload["schedule_path"], expected_hash)
+    result = _load_record(payload)
+    _assert_schedule_unchanged(payload["schedule_path"], expected_hash)
+    return result
+
+
 
 def _paths(payload, rec):
     from core import config as C
@@ -88,8 +95,8 @@ def build_content_steps(store):
     def validate_input(ctx):
         from forms import get_form
 
-        index, rec = _load_record(ctx["payload"])
         schedule_hash = file_sha256(ctx["payload"]["schedule_path"])
+        index, rec = _load_record_checked(ctx["payload"], schedule_hash)
         form_id = (rec.get("形态") or "compare").strip().lower()
         plugin = get_form(form_id)
         problems = plugin.check(rec, None)
@@ -127,7 +134,7 @@ def build_content_steps(store):
         _assert_schedule_unchanged(
             meta["schedule_path"], meta["schedule_sha256"]
         )
-        index, rec = _load_record(ctx["payload"])
+        index, rec = _load_record_checked(ctx["payload"], meta["schedule_sha256"])
         path = meta["image_path"]
         if os.path.exists(path):
             approved = (
@@ -184,7 +191,7 @@ def build_content_steps(store):
         _assert_schedule_unchanged(
             meta["schedule_path"], meta["schedule_sha256"]
         )
-        index, rec = _load_record(ctx["payload"])
+        index, rec = _load_record_checked(ctx["payload"], meta["schedule_sha256"])
         target = meta["video_path"]
         generated = meta["generated_video"]
         os.makedirs(meta["video_dir"], exist_ok=True)
@@ -290,6 +297,9 @@ def build_content_steps(store):
             encoding="utf-8", errors="replace", timeout=300,
         )
         report = os.path.join(meta["video_dir"], "_preflight.json")
+        _assert_schedule_unchanged(
+            meta["schedule_path"], meta["schedule_sha256"]
+        )
         if proc.returncode != 0:
             detail = (proc.stdout or "") + "\n" + (proc.stderr or "")
             raise HumanInterventionRequired(
