@@ -67,6 +67,7 @@ def _paths(payload, rec):
             or "/" in image_name or "\\" in image_name):
         raise HumanInterventionRequired("台账「成图」字段为空或包含路径穿越")
     if (not video_name or os.path.basename(video_name) != video_name
+            or "/" in video_name or "\\" in video_name
             or not video_name.lower().endswith(".mp4")):
         raise HumanInterventionRequired("台账「视频文件名」字段不合法")
     video_dir = os.path.join(C.OUTDIR, "新形态")
