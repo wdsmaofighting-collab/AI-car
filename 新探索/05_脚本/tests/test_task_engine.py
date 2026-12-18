@@ -16,6 +16,7 @@ from core.tasks.models import (
 from core.tasks.store import TaskStore
 from core.workflow.runner import WorkflowRunner
 from core.evidence.validate import require_publishable_evidence
+from core.workflow.content import build_content_steps
 
 
 class TaskEngineTests(unittest.TestCase):
@@ -162,6 +163,14 @@ class TaskEngineTests(unittest.TestCase):
         ]
         with self.assertRaises(ValueError):
             self.runner.run(task["task_id"], steps)
+
+    def test_content_workflow_step_contract(self):
+        steps = build_content_steps(self.store)
+        self.assertEqual(
+            [step.name for step in steps],
+            ["validate_input", "render_image", "compose_video", "quality_gate"],
+        )
+        self.assertEqual([step.max_attempts for step in steps], [1, 1, 2, 1])
 
     def test_illegal_transition_is_rejected(self):
         task = self.store.create_task("transition_test", {})
