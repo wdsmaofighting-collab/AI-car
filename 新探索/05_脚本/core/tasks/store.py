@@ -5,7 +5,7 @@ import json
 import os
 import sqlite3
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from core.tasks.models import (
@@ -122,6 +122,14 @@ class TaskStore:
                 );
                 CREATE INDEX IF NOT EXISTS idx_evidence_task
                     ON evidence(task_id, metric);
+
+                CREATE TABLE IF NOT EXISTS task_leases (
+                    task_id TEXT PRIMARY KEY,
+                    owner_token TEXT NOT NULL,
+                    expires_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    FOREIGN KEY(task_id) REFERENCES tasks(task_id) ON DELETE CASCADE
+                );
 
                 CREATE TABLE IF NOT EXISTS task_events (
                     event_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -415,6 +423,79 @@ class TaskStore:
                         "人工处理完成，允许重新执行",
                         resolution)
         return self.get_task(task_id)
+
+    def acquire_task_lease(self, task_id, lease_seconds=3600):
+        """原子获取单任务执行租约，阻止两个进程同时生产同一任务。"""
+        now_dt = datetime.now(timezone.utc)
+        now = now_dt.isoformat(timespec="seconds")
+        expires = (now_dt + timedelta(seconds=max(60, int(lease_seconds)))).isoformat(
+            timespec="seconds"
+        )
+        token = uuid.uuid4().hex
+        with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            exists = conn.execute(
+                "SELECT 1 FROM tasks WHERE task_id=?", (task_id,)
+            ).fetchone()
+            if exists is None:
+                raise KeyError("任务不存在：%s" % task_id)
+            row = conn.execute(
+                "SELECT owner_token, expires_at FROM task_leases WHERE task_id=?",
+                (task_id,),
+            ).fetchone()
+            if row and row["expires_at"] > now:
+                raise RuntimeError(
+                    "任务正在由另一个进程执行，租约到期时间：%s" % row["expires_at"]
+                )
+            conn.execute(
+                """INSERT INTO task_leases(task_id, owner_token, expires_at, updated_at)
+                   VALUES (?, ?, ?, ?)
+                   ON CONFLICT(task_id) DO UPDATE SET
+                     owner_token=excluded.owner_token,
+                     expires_at=excluded.expires_at,
+                     updated_at=excluded.updated_at""",
+                (task_id, token, expires, now),
+            )
+        return token
+
+    def renew_task_lease(self, task_id, owner_token, lease_seconds=3600):
+        now_dt = datetime.now(timezone.utc)
+        now = now_dt.isoformat(timespec="seconds")
+        expires = (now_dt + timedelta(seconds=max(60, int(lease_seconds)))).isoformat(
+            timespec="seconds"
+        )
+        with self._connect() as conn:
+            cur = conn.execute(
+                """UPDATE task_leases SET expires_at=?, updated_at=?
+                   WHERE task_id=? AND owner_token=?""",
+                (expires, now, task_id, owner_token),
+            )
+            if cur.rowcount != 1:
+                raise RuntimeError("任务执行租约已丢失，停止继续生产")
+        return expires
+
+    def release_task_lease(self, task_id, owner_token):
+        with self._connect() as conn:
+            cur = conn.execute(
+                "DELETE FROM task_leases WHERE task_id=? AND owner_token=?",
+                (task_id, owner_token),
+            )
+            return cur.rowcount == 1
+
+    def force_release_task_lease(self, task_id):
+        """仅在确认原生产进程已退出后使用。"""
+        with self._connect() as conn:
+            cur = conn.execute(
+                "DELETE FROM task_leases WHERE task_id=?", (task_id,)
+            )
+            return cur.rowcount == 1
+
+    def get_task_lease(self, task_id):
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM task_leases WHERE task_id=?", (task_id,)
+            ).fetchone()
+            return dict(row) if row else None
 
     def add_event(self, task_id, event_type, message="", step_name=None, details=None):
         with self._connect() as conn:
