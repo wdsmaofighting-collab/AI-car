@@ -9,10 +9,10 @@ import unittest
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from core.editorial.visual_assets import VisualAssetError, load_manifest
+from core.editorial.visual_assets import VisualAsset, VisualAssetError, load_manifest
 from core.editorial.visual_plan import build_visual_plan
 from core.editorial.visual_media import (
-    cover_crop, open_image_asset, resolve_plan_assets,
+    cover_crop, open_image_asset, paste_photo_panel, resolve_plan_assets,
 )
 
 
@@ -96,9 +96,11 @@ class VisualMediaTests(unittest.TestCase):
             open_image_asset(broken)
 
     def test_open_image_asset_rejects_video(self):
-        video = type("Asset", (), {
-            "media_type": "video", "asset_id": "clip", "path": self.image_path,
-        })()
+        video = VisualAsset(
+            asset_id="clip", car="吉利银河星愿", year="2026款",
+            trim="310km乘风版", role="driving", media_type="video",
+            path=self.image_path, source="test", rights="user_owned",
+            rights_evidence="test")
         with self.assertRaisesRegex(VisualAssetError, "已解析的 VisualAsset"):
             open_image_asset(video)
 
@@ -112,6 +114,19 @@ class VisualMediaTests(unittest.TestCase):
         result = cover_crop(source, (1080, 1920))
         self.assertEqual(result.size, (1080, 1920))
         self.assertEqual(result.mode, "RGB")
+
+    def test_paste_photo_panel_composites_photo_inside_box(self):
+        canvas = Image.new("RGB", (200, 160), (0, 0, 0))
+        photo = Image.new("RGB", (100, 100), (240, 10, 20))
+        result = paste_photo_panel(canvas, photo, (20, 30, 180, 130), radius=12)
+        self.assertIs(result, canvas)
+        self.assertEqual(canvas.getpixel((100, 80)), (240, 10, 20))
+        self.assertEqual(canvas.getpixel((0, 0)), (0, 0, 0))
+
+    def test_paste_photo_panel_rejects_out_of_bounds(self):
+        canvas = Image.new("RGB", (20, 20))
+        with self.assertRaisesRegex(VisualAssetError, "超出画布"):
+            paste_photo_panel(canvas, Image.new("RGB", (5, 5)), (10, 10, 30, 30))
 
     def test_cover_crop_rejects_invalid_size(self):
         with self.assertRaisesRegex(VisualAssetError, "size 必须"):
