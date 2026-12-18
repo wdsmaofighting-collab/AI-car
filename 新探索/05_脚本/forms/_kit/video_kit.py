@@ -95,7 +95,9 @@ def _load_svk():
 
 
 def video_dir():
-    d = os.path.join(C.OUTDIR, "新形态")
+    from core.paths import video_dir as _video_dir
+
+    d = _video_dir()
     os.makedirs(d, exist_ok=True)
     return d
 
@@ -294,16 +296,28 @@ def _pick_bgm(pool, form_id, idx):
 
 
 def compose(img_path, copy, bgm=None, mode=None, force=False, speaker=None,
-            form_id=None, idx=0, card_lead=0.0):
+            form_id=None, idx=0, card_lead=0.0, out_dir=None):
     """成图 + 文案 → mp4。
 
     copy: {"标题", "短标题", "配音", "描述"}，口播取「配音」。
     mode: 不传则按 form_id 分派（见 MODES_BY_FORM）。
     force: 已存在同名 mp4 时是否重做。
     card_lead: 片头全图时长（老形态发布版首帧当缩略图，取 0.3s；专题片不需要）
+    out_dir: 成片目录（绝对路径）。任务工作流传冻结目录；不传则取 video_dir()
+             （作用域 > 历史默认 <OUTDIR>/新形态）。
     """
     if not img_path or not os.path.exists(img_path):
         return {"ok": False, "reason": "成图不存在：%s" % img_path}
+
+    # 目标冲突最先判定：不加载重依赖、不发起配音，直接 fail closed
+    stem = os.path.splitext(os.path.basename(img_path))[0]
+    out_dir = out_dir or video_dir()
+    out = os.path.join(out_dir, stem + ".mp4")
+    if os.path.exists(out) and not force:
+        # 已存在即 fail closed：不能把"文件存在"当成"这条已经做好"，
+        # 复用必须由人工授权并校验摘要（工作流侧走 resolve-human）。
+        return {"ok": False, "mp4": out,
+                "reason": "目标成片已存在，拒绝静默复用：%s（需人工授权或 force 重做）" % out}
 
     try:
         m = _load_svk()
@@ -313,12 +327,6 @@ def compose(img_path, copy, bgm=None, mode=None, force=False, speaker=None,
     text = ((copy or {}).get("配音") or (copy or {}).get("标题") or "").strip()
     if len(text) < 8:
         return {"ok": False, "reason": "口播文本过短（%d 字）" % len(text)}
-
-    stem = os.path.splitext(os.path.basename(img_path))[0]
-    out_dir = video_dir()
-    out = os.path.join(out_dir, stem + ".mp4")
-    if os.path.exists(out) and not force:
-        return {"ok": True, "mp4": out, "skipped": True, "reason": "已存在，跳过（force=True 可重做）"}
 
     mode = mode or pick_mode(form_id, idx)
 
@@ -344,13 +352,27 @@ def compose(img_path, copy, bgm=None, mode=None, force=False, speaker=None,
     except Exception:  # noqa: BLE001
         bgm_path = None
 
-    # 3) 合成
+    # 3) 合成：先原子占位目标文件（O_EXCL），避免两个进程同时判"不存在"后互相覆盖
+    from core.paths import ImageTargetExists, discard_target, reserve_video_target
+
+    reserved = False
+    if not force:
+        try:
+            reserve_video_target(out_dir, stem + ".mp4")
+            reserved = True
+        except ImageTargetExists:
+            return {"ok": False, "mp4": out,
+                    "reason": "目标成片已存在，拒绝覆盖：%s" % out}
     try:
         code, err = _render(img_path, vp, out, bgm_path, mode, cfg, card_lead)
     except Exception as e:  # noqa: BLE001
+        if reserved:
+            discard_target(out)
         return {"ok": False, "reason": "合成异常 %s: %s" % (type(e).__name__, e)}
 
     if code != 0 or not os.path.exists(out):
+        if reserved:
+            discard_target(out)
         return {"ok": False, "reason": "ffmpeg 失败（code=%s）%s" % (code, (err or "")[:160])}
 
     # 4) 封面
@@ -377,7 +399,7 @@ def compose(img_path, copy, bgm=None, mode=None, force=False, speaker=None,
 
 
 def compose_by_rec(form_id, rec, idx=0, force=False, bgm=None, mode=None, imgdir=None,
-                   card_lead=None):
+                   card_lead=None, out_dir=None):
     """老形态（日更三槽）用：成图由各自 render 出好，只接管文案与合成。
 
     与 recipes.video 的区别：不走 recipes.render（老形态有自己的版式与渲染模块），
@@ -393,7 +415,8 @@ def compose_by_rec(form_id, rec, idx=0, force=False, bgm=None, mode=None, imgdir
     if card_lead is None:
         card_lead = getattr(C, "CARD_LEAD", 0.3)
     res = compose(img, {"配音": voice.speak(form_id, rec)}, bgm=bgm, mode=mode,
-                  force=force, form_id=form_id, idx=idx, card_lead=card_lead)
+                  force=force, form_id=form_id, idx=idx, card_lead=card_lead,
+                  out_dir=out_dir)
     # 老流水线（api/pipeline）按 r["out"] 取产物名，这里对齐
     if isinstance(res, dict) and res.get("ok"):
         res["out"] = res.get("mp4")

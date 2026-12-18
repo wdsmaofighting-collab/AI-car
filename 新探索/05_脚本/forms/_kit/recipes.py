@@ -7,17 +7,19 @@ import json
 import os
 
 from core import config as C
+from core.paths import image_dir, open_image_target
 
 from . import draw, theme
 from . import check as check_mod
 from . import voice
 
 
-def _save(im, rec):
+def _save(im, rec, imgdir=None):
     name = rec.get("成图") or ("%s.png" % abs(hash(rec.get("标题", ""))))
-    os.makedirs(C.IMGDIR, exist_ok=True)
-    out = os.path.join(C.IMGDIR, name)
-    theme.footer(im).save(out)
+    # 目标目录来自任务作用域（显式 imgdir 优先）；O_EXCL 独占创建，已存在即 fail closed，
+    # 不存在"先检查再写"的竞争窗口。
+    with open_image_target(imgdir or image_dir(), name) as (out, fp):
+        theme.footer(im).save(fp, format="PNG")
     # 行坐标 sidecar，供视频逐行动效对齐
     n = len(rec.get("rows") or [])
     if rec.get("版式") == "rank" and n:
@@ -28,7 +30,7 @@ def _save(im, rec):
     return out
 
 
-def render(form_id, rec, idx=0):
+def render(form_id, rec, idx=0, imgdir=None):
     im, d = theme.new_card()
     theme.header(d, im, rec["标题"], rec.get("副标"), rec.get("标签"))
     kind = rec.get("版式")
@@ -67,7 +69,7 @@ def render(form_id, rec, idx=0):
     else:
         raise ValueError("未知版式：%s" % kind)
     theme.note_lines(d, rec.get("notes", []))
-    return _save(im, rec)
+    return _save(im, rec, imgdir)
 
 
 def _voice(rec, form_id=""):

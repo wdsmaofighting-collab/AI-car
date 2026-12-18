@@ -131,7 +131,9 @@ ai_-car/
 
 ---
 
-## 五、每周标准作业（照抄即可跑）
+## 五、每周标准作业（AI评车 2.0）
+
+以下流程以**已批准的排期台账**为输入。生成/更新台账属于参数更新，只有用户明确要求时才执行；不允许把数据刷新和排期生成挂成无人值守任务。
 
 ```powershell
 Set-Location 'D:\work\副业\ai_-car\新探索\05_脚本'
@@ -139,24 +141,32 @@ $py='D:\work\副业\ai_-car\.venv\Scripts\python.exe'
 $env:PYTHONPATH='D:\work\副业\ai_-car\新探索\05_脚本'
 $env:CAR_PERIOD='本周'; $env:CAR_WEEK='2026-12-21至12-27'
 
-# 1) 生成周台账（21 槽分槽 + 各形态取数 + 文案）。PLAN 表在 gen_week_forms.py 最上方
-& $py 'tools\gen_week_forms.py' --start 2026-12-21 --dry   # 先看
-& $py 'tools\gen_week_forms.py' --start 2026-12-21         # 真写，旧台账自动备份
+# 1) 只有用户明确要求生成/更新排期时才运行；先 dry，确认后再真写
+& $py 'tools\gen_week_forms.py' --start 2026-12-21 --dry
+# 经明确授权后：
+# & $py 'tools\gen_week_forms.py' --start 2026-12-21
 
-# 2) 出图（21 张 PNG → 03_对比方案\本周_<周次>\）
-& $py 'tools\render_forms.py'
+# 2) AI评车 2.0 整周只读检查：验证 21 条、形态、日期、文件命名和已有产物
+& $py 'tools\run_week_task.py' --week '2026-12-21至12-27'
 
-# 3) 出片（21 条 mp4 + 封面 → 04_成片\本周_<周次>\新形态\）
-& $py 'tools\video_all.py'
+# 3) 明确执行 21 条生产、单条恢复和最终全周 preflight
+& $py 'tools\run_week_task.py' --week '2026-12-21至12-27' --run
 
-# 4) 发布前闸门（必须 21/0 红才允许上传）
-& $py 'preflight.py' --sched '02_参数库\排期台账_2026-12-21至12-27.csv' `
-     --outdir '04_成片\本周_2026-12-21至12-27\新形态' --new
+# 只有确认所有已有成图/成片都与当前台账一致时，才加 --reuse-existing
+# & $py 'tools\run_week_task.py' --week '2026-12-21至12-27' --run --reuse-existing
 
-# 5) 单条重做（改了一条文案/版式后）
-& $py 'rebuild_one.py' --list
-& $py 'rebuild_one.py' --key 2026-12-21_0700 --what img,video,cover
+# 4) 单条任务 dry-run / 正式生产
+& $py 'tools\run_content_task.py' --week '2026-12-21至12-27' --key '2026-12-21_0700'
+# & $py 'tools\run_content_task.py' --week '2026-12-21至12-27' --key '2026-12-21_0700' --run
+
+# 5) 任务状态、事件、产物与恢复
+& $py 'tools\taskctl.py' status <task_id>
+& $py 'tools\taskctl.py' events <task_id>
+& $py 'tools\taskctl.py' artifacts <task_id>
+& $py 'tools\run_week_task.py' --resume <parent_task_id>
 ```
+
+> **旧命令职责说明：** `tools/render_forms.py` 是形态样张工具；`tools/video_all.py` 遍历专题候选池，不是完整 21 条周台账调度器。不要再把二者当作整周生产入口。整周 2.0 工作流会复用现有形态插件和 `video_kit`，并在最后执行一次完整 21 条 `preflight.py --new`。默认不覆盖、不复用历史产物；复用必须明确授权。
 
 > `--new` 是**新形态口径开关**：时长 7.5~9.9、短标题≥4 字、封面从 `_cover\<成图名>_封面.png` 找、放行「销量榜」等同质化词。旧周次不加 `--new`，两套判据互不污染。**不许为了变绿去改阈值。**
 
@@ -258,3 +268,55 @@ print(__import__("publish_lib").do_one(rec))   # 一个 cell 只发一条
 | `新探索\06_文档\同级别定义与对比配对规则.md` | 什么车能和什么车比 |
 | `新探索\05_脚本\README.md` | 主干说明、加新形态的 4 步、成片链路参数 |
 | `新探索\06_文档\排期_<周次>.md` | 当周 21 条排期与选题理由 |
+
+
+---
+
+## 十、AI评车 2.0 任务中心（新增）
+
+AI评车 2.0 在现有 17 形态生产体系上新增任务中心，代码位于：
+
+- `新探索/05_脚本/core/tasks/`：SQLite 任务、步骤、事件、产物和证据存储；
+- `新探索/05_脚本/core/workflow/`：工作流执行器与单条内容适配器；
+- `新探索/05_脚本/core/evidence/`：数据证据校验；
+- `新探索/05_脚本/tools/taskctl.py`：任务查询与人工闸门解锁；
+- `新探索/05_脚本/tools/run_content_task.py`：单条内容生产入口。
+
+### 单条生产试点
+
+必须先确认排期 CSV 已存在且已由用户批准。该工具默认 dry-run：
+
+```powershell
+Set-Location 'D:\\work\\副业\\ai_-car\\新探索\\05_脚本'
+$py='D:\\work\\副业\\ai_-car\\.venv\\Scripts\\python.exe'
+
+# 只读检查
+& $py tools\\run_content_task.py --week '2026-12-21至12-27' --key '2026-12-21_0700'
+
+# 明确执行成图、成片和单条预检
+& $py tools\\run_content_task.py --week '2026-12-21至12-27' --key '2026-12-21_0700' --run
+
+# 整周 21 条：默认 dry-run，确认后才传 --run
+& $py tools\\run_week_task.py --week '2026-12-21至12-27'
+& $py tools\\run_week_task.py --week '2026-12-21至12-27' --run
+
+# 查询任务、查看产物/事件、恢复中断任务
+& $py tools\\taskctl.py status <task_id>
+& $py tools\\taskctl.py artifacts <task_id>
+& $py tools\\taskctl.py events <task_id>
+& $py tools\\run_content_task.py --resume <task_id>
+```
+
+任务数据库默认位于用户目录 `~/.ai-car/runtime/tasks.sqlite3`，可用 `AI_CAR_TASK_DB` 或 `--db` 指定。不要把 SQLite 数据库复制进 Git。同一任务有 SQLite 执行租约，不要并发启动同一任务；进程被强制结束后，确认没有原进程再用 `taskctl.py unlock-lease <task_id> --confirm-no-process` 清理遗留锁。
+
+若任务进入 `needs_human`，必须先人工处理异常，再用 `taskctl.py resolve-human <task_id> --step <step_name>` 显式解锁；不得自动跳过证据冲突或质量闸门。历史成图/成片默认不复用；确认文件确实对应当前台账后，才可在解锁时传 `--resolution-json '{"reuse_existing":true}'`。
+
+### 重要边界
+
+1. 该试点只读取现有排期，不自动抓取或更新素材/参数，不修改台账。
+2. 只生产单条内容，不代表整周 21 条生产已打通。
+3. 生产复用插件和 `video_kit`，通过 `preflight.py --new` 后任务才完成。
+4. 整周入口 `tools/run_week_task.py` 使用父任务 + 21 个子任务，完成前会执行全周预检；任务完成只表示生产和质检通过，视频号最终发布仍必须用户确认。
+5. 工作流对外部副作用是 at-least-once，handler 必须使用稳定幂等键，不能假设 exactly-once。
+6. `tools/render_forms.py` 是形态样张工具，`tools/video_all.py` 是专题候选池批量出片工具；二者都不是完整 21 条周台账调度器。不要直接将它们拼成周级无人值守流水线。
+7. 本机回归仍须按本节后续自测规范执行；GitHub Actions 未显示成功记录前，不得宣称 CI 通过。

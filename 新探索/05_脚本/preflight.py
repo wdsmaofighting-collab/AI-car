@@ -500,6 +500,9 @@ def main():
     ap.add_argument("--new", action="store_true",
                     help="新形态链路口径：时长 7.5~9.9s、帧数按时长推、命名允许中文、封面认成图名")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--report", default=None,
+                    help="预检报告写入路径；默认 <outdir>/_preflight.json。"
+                         "工作流调用时必须指向仓库外的任务运行时目录，避免覆盖受跟踪文件")
     a = ap.parse_args()
 
     sched = pick_sched(a.sched)
@@ -556,10 +559,13 @@ def main():
                "frame_checked": not a.no_frame,
                "items": results}
     os.makedirs(outdir, exist_ok=True)
-    jpath = os.path.join(outdir, "_preflight.json")
+    jpath = os.path.abspath(a.report) if a.report else os.path.join(outdir, "_preflight.json")
+    # --report 指向仓库外运行时目录时只写本次结果，不与旧报告合并；
+    # 默认写 <outdir>/_preflight.json 时保留原单条合并语义。
+    merge_single = bool(a.key) and not a.report
     # --key 单条检查只更新这一条，绝不能把整份闸门文件覆盖成 1 条
     # （那样其余条目全变成「不在预检清单」，批量发布会被整批拦掉）
-    if a.key:
+    if merge_single:
         try:
             with open(jpath, encoding="utf-8") as f:
                 old = json.load(f)
@@ -569,6 +575,9 @@ def main():
             payload["merged_from"] = old.get("generated")
         except Exception:
             pass
+    parent = os.path.dirname(jpath)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
     with open(jpath, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=1)
     print("写入 %s" % jpath)

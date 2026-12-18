@@ -13,6 +13,7 @@ import urllib.request
 from PIL import Image, ImageDraw, ImageFont
 
 from core import config as C
+from core.paths import image_dir, open_image_target
 from forms.rank import snapshot
 
 W, H = 1080, 1920
@@ -185,9 +186,8 @@ def render_card(rec, idx=0):
     ld.text((W - 44 - int(tw), 1854), "AI评车", font=lf, fill=(220, 235, 230, 128))
     im = Image.alpha_composite(im.convert("RGBA"), lay).convert("RGB")
 
-    os.makedirs(C.IMGDIR, exist_ok=True)
-    out = os.path.join(C.IMGDIR, rec.get("成图") or ("榜单_%s.png" % idx))
-    im.save(out)
+    with open_image_target(image_dir(), rec.get("成图") or ("榜单_%s.png" % idx)) as (out, fp):
+        im.save(fp, format="PNG")
     # 落榜单行坐标 sidecar，供视频「逐行弹出」动画对齐
     meta = os.path.splitext(out)[0] + ".rows.json"
     with open(meta, "w", encoding="utf-8") as f:
