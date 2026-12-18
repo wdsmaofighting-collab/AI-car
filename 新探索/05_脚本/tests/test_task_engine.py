@@ -150,7 +150,9 @@ class TaskEngineTests(unittest.TestCase):
         def interrupted(ctx):
             calls["count"] += 1
             if calls["count"] == 1:
+                self.assertFalse(ctx["recovered_from_running"])
                 raise KeyboardInterrupt()
+            self.assertTrue(ctx["recovered_from_running"])
             return {"recovered": True}
         steps = [WorkflowStep("render", interrupted, max_attempts=2)]
         with self.assertRaises(KeyboardInterrupt):
