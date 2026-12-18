@@ -309,15 +309,7 @@ def compose(img_path, copy, bgm=None, mode=None, force=False, speaker=None,
     if not img_path or not os.path.exists(img_path):
         return {"ok": False, "reason": "成图不存在：%s" % img_path}
 
-    try:
-        m = _load_svk()
-    except Exception as e:  # noqa: BLE001
-        return {"ok": False, "reason": str(e)}
-
-    text = ((copy or {}).get("配音") or (copy or {}).get("标题") or "").strip()
-    if len(text) < 8:
-        return {"ok": False, "reason": "口播文本过短（%d 字）" % len(text)}
-
+    # 目标冲突最先判定：不加载重依赖、不发起配音，直接 fail closed
     stem = os.path.splitext(os.path.basename(img_path))[0]
     out_dir = out_dir or video_dir()
     out = os.path.join(out_dir, stem + ".mp4")
@@ -326,6 +318,15 @@ def compose(img_path, copy, bgm=None, mode=None, force=False, speaker=None,
         # 复用必须由人工授权并校验摘要（工作流侧走 resolve-human）。
         return {"ok": False, "mp4": out,
                 "reason": "目标成片已存在，拒绝静默复用：%s（需人工授权或 force 重做）" % out}
+
+    try:
+        m = _load_svk()
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "reason": str(e)}
+
+    text = ((copy or {}).get("配音") or (copy or {}).get("标题") or "").strip()
+    if len(text) < 8:
+        return {"ok": False, "reason": "口播文本过短（%d 字）" % len(text)}
 
     mode = mode or pick_mode(form_id, idx)
 
