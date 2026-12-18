@@ -27,6 +27,8 @@ def require_publishable_evidence(records):
     for index, record in enumerate(records, 1):
         for problem in validate_evidence(record):
             problems.append("证据 #%d：%s" % (index, problem))
+        if not isinstance(record, dict):
+            continue
         if record.get("status") != "verified":
             problems.append(
                 "证据 #%d 状态为 %s，不能自动发布" %
