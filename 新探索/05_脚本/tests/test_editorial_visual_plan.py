@@ -58,6 +58,17 @@ class VisualPlanTests(unittest.TestCase):
         self.assertFalse(os.path.isabs(asset_path))
         self.assertNotIn(self.tmp.name, repr(plan))
 
+    def test_plan_declares_manifest_asset_root_as_path_base(self):
+        plan = build_visual_plan(self.manifest, [{
+            "subject_id": "main-car", "car": "吉利银河星愿", "year": "2026款",
+            "trim": "310km乘风版", "required_roles": ["exterior_front"],
+        }])
+        self.assertEqual(plan["asset_root_ref"], "manifest.asset_root")
+        self.assertEqual(plan["asset_path_base"], "manifest_asset_root")
+        path = plan["subjects"][0]["assets"]["exterior_front"]["path"]
+        self.assertNotIn("\\\\", path)
+        self.assertEqual(path, "wish.jpg")
+
     def test_mixed_subject_readiness_is_false(self):
         plan = build_visual_plan(self.manifest, [
             {"subject_id": "ready", "car": "吉利银河星愿", "year": "2026款",
