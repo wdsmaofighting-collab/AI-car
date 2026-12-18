@@ -80,7 +80,7 @@ def build_visual_plan(
                 role: {
                     "asset_id": asset.asset_id,
                     "media_type": asset.media_type,
-                    "path": os.path.relpath(asset.path, asset_root),
+                    "path": os.path.relpath(asset.path, asset_root).replace(os.sep, "/"),
                     "sha256": asset.sha256,
                     "source": asset.source,
                     "rights": asset.rights,
@@ -93,6 +93,8 @@ def build_visual_plan(
 
     return {
         "schema_version": 1,
+        "asset_root_ref": "manifest.asset_root",
+        "asset_path_base": "manifest_asset_root",
         "ready": all(item["ready"] for item in planned),
         "subject_count": len(planned),
         "subjects": planned,
