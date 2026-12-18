@@ -941,6 +941,145 @@ class ProductionSafetyTests(unittest.TestCase):
         self.assertLess(time.time() - started, 9)
 
 
+class PreflightTimeoutLimitTests(unittest.TestCase):
+    """F13 补齐：严格正整数解析、硬上限、bytes 诊断保留。"""
+
+    ENV = "AI_CAR_PREFLIGHT_TIMEOUT"
+
+    def setUp(self):
+        self._old = os.environ.get(self.ENV)
+        os.environ.pop(self.ENV, None)
+
+    def tearDown(self):
+        if self._old is None:
+            os.environ.pop(self.ENV, None)
+        else:
+            os.environ[self.ENV] = self._old
+
+    def test_defaults_and_cap_constant(self):
+        from core.workflow.content import DEFAULT_CONTENT_PREFLIGHT_TIMEOUT, PREFLIGHT_TIMEOUT_MAX
+        from core.workflow.weekly import DEFAULT_WEEK_PREFLIGHT_TIMEOUT
+
+        self.assertEqual(PREFLIGHT_TIMEOUT_MAX, 7200)
+        self.assertEqual(DEFAULT_CONTENT_PREFLIGHT_TIMEOUT, 900)
+        self.assertEqual(DEFAULT_WEEK_PREFLIGHT_TIMEOUT, 1800)
+        self.assertEqual(preflight_timeout(DEFAULT_CONTENT_PREFLIGHT_TIMEOUT), 900)
+        self.assertEqual(preflight_timeout(DEFAULT_WEEK_PREFLIGHT_TIMEOUT), 1800)
+
+    def test_valid_integers(self):
+        for raw, expected in (("1", 1), ("60", 60), ("7200", 7200)):
+            os.environ[self.ENV] = raw
+            self.assertEqual(preflight_timeout(900), expected)
+
+    def test_boundary_max_accepted(self):
+        os.environ[self.ENV] = "7200"
+        self.assertEqual(preflight_timeout(900), 7200)
+
+    def test_over_max_rejected(self):
+        os.environ[self.ENV] = "7201"
+        with self.assertRaises(HumanInterventionRequired) as ctx:
+            preflight_timeout(900)
+        self.assertIn("7200", str(ctx.exception))
+
+    def test_zero_and_negative_rejected(self):
+        for raw in ("0", "-1", "-7200"):
+            os.environ[self.ENV] = raw
+            with self.assertRaises(HumanInterventionRequired):
+                preflight_timeout(900)
+
+    def test_decimal_and_scientific_rejected(self):
+        for raw in ("60.5", "60.0", "0.5", "1e3", "7.2E3", "1E+3"):
+            os.environ[self.ENV] = raw
+            with self.assertRaises(HumanInterventionRequired):
+                preflight_timeout(900)
+
+    def test_whitespace_and_sign_rejected(self):
+        for raw in (" 60", "60 ", "", "   ", "+60", "6 0"):
+            os.environ[self.ENV] = raw
+            with self.assertRaises(HumanInterventionRequired):
+                preflight_timeout(900)
+
+    def test_non_numeric_rejected(self):
+        for raw in ("abc", "60s", "0x20", "７２００"):
+            os.environ[self.ENV] = raw
+            with self.assertRaises(HumanInterventionRequired):
+                preflight_timeout(900)
+
+    def test_invalid_default_rejected(self):
+        for value in (0, -1, 7201, 60.5, True):
+            with self.assertRaises(HumanInterventionRequired):
+                preflight_timeout(value)
+
+    def test_run_preflight_rejects_timeout_above_cap(self):
+        started = time.time()
+        with self.assertRaises(HumanInterventionRequired) as ctx:
+            run_preflight([sys.executable, "-c", "pass"], os.getcwd(), 7201)
+        self.assertLess(time.time() - started, 5, "越界超时应在启动子进程前被拒绝")
+        self.assertIn("7200", str(ctx.exception))
+
+    def test_run_preflight_rejects_zero_timeout(self):
+        with self.assertRaises(HumanInterventionRequired):
+            run_preflight([sys.executable, "-c", "pass"], os.getcwd(), 0)
+
+    def test_timeout_message_keeps_bytes_output_tail(self):
+        import subprocess as sp
+        from unittest import mock
+
+        exc = sp.TimeoutExpired(
+            cmd=["preflight.py"], timeout=2,
+            output=b"row 3 red: duration 10.4s",
+            stderr=b"ffmpeg: moov atom not found",
+        )
+        with mock.patch("core.workflow.content.subprocess.run", side_effect=exc):
+            with self.assertRaises(HumanInterventionRequired) as ctx:
+                run_preflight(["preflight.py"], os.getcwd(), 2)
+        message = str(ctx.exception)
+        self.assertIn("duration 10.4s", message)
+        self.assertIn("moov atom not found", message)
+
+    def test_decode_stream_handles_bytes_and_str(self):
+        from core.workflow.content import _decode_stream
+
+        self.assertEqual(_decode_stream(b"ok"), "ok")
+        self.assertEqual(_decode_stream(b"\xff\xfeabc"), "\ufffd\ufffdabc")
+        self.assertEqual(_decode_stream("ok"), "ok")
+        self.assertEqual(_decode_stream(None), "")
+
+
+class WeeklyPreflightTimeoutTests(unittest.TestCase):
+    """单条与整周共用同一上限逻辑。"""
+
+    ENV = "AI_CAR_PREFLIGHT_TIMEOUT"
+
+    def setUp(self):
+        self._old = os.environ.get(self.ENV)
+        os.environ.pop(self.ENV, None)
+
+    def tearDown(self):
+        if self._old is None:
+            os.environ.pop(self.ENV, None)
+        else:
+            os.environ[self.ENV] = self._old
+
+    def test_weekly_default_goes_through_same_resolver(self):
+        from core.workflow.weekly import DEFAULT_WEEK_PREFLIGHT_TIMEOUT
+
+        os.environ[self.ENV] = "1800"
+        self.assertEqual(preflight_timeout(DEFAULT_WEEK_PREFLIGHT_TIMEOUT), 1800)
+        os.environ[self.ENV] = "7201"
+        with self.assertRaises(HumanInterventionRequired):
+            preflight_timeout(DEFAULT_WEEK_PREFLIGHT_TIMEOUT)
+
+    def test_weekly_module_uses_shared_helpers(self):
+        from core.workflow import weekly as weekly_module
+
+        with open(weekly_module.__file__, "r", encoding="utf-8") as handle:
+            source = handle.read()
+        self.assertIn("preflight_timeout(", source)
+        self.assertIn("run_preflight(", source)
+        self.assertIn("DEFAULT_WEEK_PREFLIGHT_TIMEOUT", source)
+
+
 class WeeklyFrozenOutputTests(unittest.TestCase):
     """F9：整周生产必须把冻结的输出目录传给子任务，不用执行时环境变量。"""
 
