@@ -8,6 +8,7 @@ from core.editorial.visual_assets import VisualAssetError
 from core.editorial.visual_plan import build_visual_plan
 from core.editorial.visual_media import (
     open_image_asset,
+    photo_motion_frame,
     resolve_plan_assets,
 )
 from core.editorial.visual_storyboard import build_visual_storyboard
@@ -55,4 +56,35 @@ def build_visual_package(
     }
 
 
-__all__ = ["build_visual_package"]
+def render_photo_shot_frame(
+    package: Mapping[str, Any],
+    shot_id: str,
+    progress: float,
+    size: tuple,
+):
+    """按分镜 motion preset 生成照片镜头指定进度的 RGB 帧。"""
+    if not isinstance(package, Mapping) or package.get("ready") is not True:
+        raise VisualAssetError("visual package 未就绪")
+    storyboard = package.get("storyboard")
+    images = package.get("images")
+    if not isinstance(storyboard, Mapping) or not isinstance(images, Mapping):
+        raise VisualAssetError("visual package 缺少 storyboard/images")
+    shots = storyboard.get("shots")
+    if not isinstance(shots, list):
+        raise VisualAssetError("visual package shots 无效")
+    matches = [shot for shot in shots if isinstance(shot, Mapping)
+               and shot.get("shot_id") == shot_id]
+    if len(matches) != 1:
+        raise VisualAssetError("找不到唯一镜头：%s" % shot_id)
+    shot = matches[0]
+    if shot.get("visual_mode") != "photo":
+        raise VisualAssetError("指定镜头不是 photo 镜头：%s" % shot_id)
+    asset_id = shot.get("asset_id")
+    image = images.get(asset_id)
+    if not isinstance(image, Image.Image):
+        raise VisualAssetError("镜头照片未在 package 中解码：%s" % shot_id)
+    return photo_motion_frame(
+        image, size, progress, motion=shot.get("motion", "push_in"))
+
+
+__all__ = ["build_visual_package", "render_photo_shot_frame"]
