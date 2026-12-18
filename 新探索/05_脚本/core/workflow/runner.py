@@ -41,6 +41,7 @@ class WorkflowRunner:
                 continue
 
             last_error = None
+            initial_step_status = row["status"]
             for attempt in range(step.max_attempts):
                 row = self.store.start_step(task_id, step.name)
                 context = {
@@ -51,6 +52,9 @@ class WorkflowRunner:
                     "step_name": step.name,
                     "step_attempt": row["attempts"],
                     "idempotency_key": row["idempotency_key"],
+                    "recovered_from_running": (
+                        initial_step_status == "running" and attempt == 0
+                    ),
                 }
                 try:
                     output = step.handler(context)
