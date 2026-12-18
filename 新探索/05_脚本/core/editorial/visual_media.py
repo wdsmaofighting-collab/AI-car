@@ -171,7 +171,7 @@ def cover_crop(image: Image.Image, size: Tuple[int, int]) -> Image.Image:
     resized = source.resize((
         max(target_w, int(round(source.width * scale))),
         max(target_h, int(round(source.height * scale))),
-    ), Image.Resampling.LANCZOS)
+    ), getattr(Image, "Resampling", Image).LANCZOS)
     left = (resized.width - target_w) // 2
     top = (resized.height - target_h) // 2
     return resized.crop((left, top, left + target_w, top + target_h))
