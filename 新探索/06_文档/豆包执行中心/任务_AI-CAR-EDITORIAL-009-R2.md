@@ -2,12 +2,14 @@
 
 - 任务编号：AI-CAR-EDITORIAL-009-R2
 - 上游授权：AI-CAR-EDITORIAL-009 → 009-R1 → 本 R2
-- 状态：执行中 → 完成待审查（不得自行宣布 009 验收完成，不得启动 010）
+- 状态：**完成待审查**（本机与 CI 全绿，等 ChatGPT 复核；不得自行宣布 009 验收完成，不得启动 010）
 - 目标分支：`feat/ai-car-2.0-phase1-audit`
 - 基线：`9c15077b9e3caac1480136f54fb9aaa4cb176697`（GitHub API 核对，与任务给定一致）
 - 工作区：仓库外 detached worktree `D:\work\wt\009r2`
 - 产物根：`D:\work\wt_out\009r2*`
 - 报告：`新探索/06_文档/本机测试报告/AI-CAR-EDITORIAL-009-R2.md`
+- 提交：任务 `f040196` / 代码 `870623b` / 测试 `36446ad` / 报告 `1b6abee` / CI 修复 `27ed595` / 报告补记 `db4bd8f`
+- 远端最终 SHA：`db4bd8f185f575d825c26d38c0f5476354dc56fd`（CI 验证对象为 `27ed595`，两轮 4/4 全绿）
 
 ## 一、ChatGPT 二次审查结论
 
