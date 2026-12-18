@@ -7,7 +7,7 @@ import json
 import os
 
 from core import config as C
-from core.paths import image_dir, prepare_image_target
+from core.paths import image_dir, open_image_target
 
 from . import draw, theme
 from . import check as check_mod
@@ -16,9 +16,10 @@ from . import voice
 
 def _save(im, rec, imgdir=None):
     name = rec.get("成图") or ("%s.png" % abs(hash(rec.get("标题", ""))))
-    # 目标目录来自任务作用域（显式 imgdir 优先），已存在同名文件则 fail closed。
-    out = prepare_image_target(imgdir or image_dir(), name)
-    theme.footer(im).save(out)
+    # 目标目录来自任务作用域（显式 imgdir 优先）；O_EXCL 独占创建，已存在即 fail closed，
+    # 不存在"先检查再写"的竞争窗口。
+    with open_image_target(imgdir or image_dir(), name) as (out, fp):
+        theme.footer(im).save(fp, format="PNG")
     # 行坐标 sidecar，供视频逐行动效对齐
     n = len(rec.get("rows") or [])
     if rec.get("版式") == "rank" and n:

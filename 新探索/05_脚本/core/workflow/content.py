@@ -160,7 +160,15 @@ def frozen_output_paths(payload):
             raise HumanInterventionRequired(
                 "任务输出目录 %s 不是绝对路径，拒绝使用：%s" % (label, value)
             )
-    return {"imgdir": os.path.normpath(imgdir), "outdir": os.path.normpath(outdir)}
+    result = {"imgdir": os.path.normpath(imgdir), "outdir": os.path.normpath(outdir)}
+    videodir = str(roots.get("videodir") or "").strip()
+    if videodir:
+        if not os.path.isabs(videodir):
+            raise HumanInterventionRequired(
+                "任务视频目录不是绝对路径，拒绝使用：%s" % videodir
+            )
+        result["videodir"] = os.path.normpath(videodir)
+    return result
 
 
 def evaluate_existing_artifact(store, task_id, step_name, payload, kind, path):
@@ -261,7 +269,8 @@ def _paths(payload, rec):
             or not video_name.lower().endswith(".mp4")):
         raise HumanInterventionRequired("台账「视频文件名」字段不合法")
     roots = frozen_output_paths(payload)
-    video_dir = os.path.join(roots["outdir"], "新形态")
+    # 视频目录优先用任务冻结的 videodir；旧任务快照没有该键时按 outdir/新形态 推导（仍来自 payload）
+    video_dir = roots.get("videodir") or os.path.join(roots["outdir"], "新形态")
     image_path = os.path.join(roots["imgdir"], image_name)
     video_path = os.path.join(video_dir, video_name)
     cover_path = os.path.join(
@@ -363,23 +372,20 @@ def build_content_steps(store):
                     "已有成图无法读取，不自动覆盖：%s" % exc
                 )
         else:
-            from core.paths import ImageTargetExists
+            from core.paths import ImageTargetExists, settle_target
 
             roots = frozen_output_paths(ctx["payload"])
             try:
                 produced = image_api.render(rec, idx=index, imgdir=roots["imgdir"])
+                if not produced or not os.path.isfile(produced):
+                    raise RuntimeError("形态插件未生成成图")
+                if os.path.abspath(produced) != os.path.abspath(path):
+                    settle_target(produced, path)
             except ImageTargetExists as exc:
                 raise HumanInterventionRequired(
                     "目标成图已存在，拒绝覆盖（也没有删除）：%s；"
                     "确认可复用后执行 resolve-human 授权。" % exc.path
                 )
-            if not produced or not os.path.isfile(produced):
-                raise RuntimeError("形态插件未生成成图")
-            if os.path.abspath(produced) != os.path.abspath(path):
-                if os.path.exists(path):
-                    raise HumanInterventionRequired("目标成图已存在，拒绝覆盖")
-                os.makedirs(os.path.dirname(path), exist_ok=True)
-                os.replace(produced, path)
             with Image.open(path) as im:
                 im.verify()
             with Image.open(path) as im:
@@ -435,29 +441,42 @@ def build_content_steps(store):
                 )
             if os.path.exists(target):
                 raise HumanInterventionRequired("目标视频已存在，拒绝覆盖")
-            os.replace(generated, target)
+            from core.paths import ImageTargetExists, atomic_move_no_overwrite
+
+            try:
+                atomic_move_no_overwrite(generated, target)
+            except ImageTargetExists as exc:
+                raise HumanInterventionRequired(
+                    "目标视频已存在，拒绝覆盖：%s" % exc.path
+                )
             result = {"mp4": target, "recovered": True}
         else:
             plugin = get_form(meta["form_id"])
             compose_impl = getattr(type(plugin), "compose_video", None)
-            if compose_impl not in (FormPlugin.compose_video, KitPlugin.compose_video):
-                # 日更形态可能有专属 voice/video 适配器，必须遵循插件自己的成片实现。
-                ctx["renew_lease"]()
-                result = video_api.compose_one(rec, index, force=False)
-                ctx["renew_lease"]()
-            else:
-                # 通用形态直接调用 video_kit，避免 recipes.video 再次重绘已有成图。
-                copy = plugin.compose_copy(rec, index)
-                if not (copy or {}).get("配音"):
-                    raise HumanInterventionRequired("插件没有生成有效口播")
-                bgm = video_api.bgm_for(index, (rec.get("BGM") or "").strip())
-                ctx["renew_lease"]()
-                result = video_kit.compose(
-                    meta["image_path"], copy, bgm=bgm,
-                    form_id=meta["form_id"], idx=index,
-                    force=False, card_lead=getattr(C, "CARD_LEAD", 0.3),
-                )
-                ctx["renew_lease"]()
+            from core.paths import video_dir_scope
+
+            # 成片目录由任务冻结上下文决定：插件内部再取 video_dir() 也落在同一处，
+            # 不再依据 CAR_PERIOD/CAR_WEEK 推导。
+            with video_dir_scope(meta["video_dir"]):
+                if compose_impl not in (FormPlugin.compose_video, KitPlugin.compose_video):
+                    # 日更形态可能有专属 voice/video 适配器，必须遵循插件自己的成片实现。
+                    ctx["renew_lease"]()
+                    result = video_api.compose_one(rec, index, force=False)
+                    ctx["renew_lease"]()
+                else:
+                    # 通用形态直接调用 video_kit，避免 recipes.video 再次重绘已有成图。
+                    copy = plugin.compose_copy(rec, index)
+                    if not (copy or {}).get("配音"):
+                        raise HumanInterventionRequired("插件没有生成有效口播")
+                    bgm = video_api.bgm_for(index, (rec.get("BGM") or "").strip())
+                    ctx["renew_lease"]()
+                    result = video_kit.compose(
+                        meta["image_path"], copy, bgm=bgm,
+                        form_id=meta["form_id"], idx=index,
+                        force=False, card_lead=getattr(C, "CARD_LEAD", 0.3),
+                        out_dir=meta["video_dir"],
+                    )
+                    ctx["renew_lease"]()
             if not result.get("ok"):
                 # 失败现场一律保留：不按体积/文件名判断“可删”，交由人工处置。
                 scene = evaluate_failed_compose(generated)
@@ -479,9 +498,14 @@ def build_content_steps(store):
             if not produced or not os.path.isfile(produced):
                 raise RuntimeError("视频合成返回成功但找不到 MP4")
             if os.path.abspath(produced) != os.path.abspath(target):
-                if os.path.exists(target):
-                    raise HumanInterventionRequired("目标视频已存在，拒绝覆盖")
-                os.replace(produced, target)
+                from core.paths import ImageTargetExists, atomic_move_no_overwrite
+
+                try:
+                    atomic_move_no_overwrite(produced, target)
+                except ImageTargetExists as exc:
+                    raise HumanInterventionRequired(
+                        "目标视频已存在，拒绝覆盖：%s" % exc.path
+                    )
             result["mp4"] = target
 
         if os.path.getsize(target) < 1000000:

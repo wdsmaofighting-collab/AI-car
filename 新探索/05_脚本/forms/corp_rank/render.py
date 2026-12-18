@@ -12,7 +12,7 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 
 from core import config as C
-from core.paths import image_dir, prepare_image_target
+from core.paths import image_dir, open_image_target
 from forms.corp_rank import assets, snapshot
 
 W, H = 1080, 1920
@@ -106,8 +106,8 @@ def _paste_fallback(d, d_img, logo, rep_img, box, name):
 
 
 def _save(im, out_name, row_rects):
-    out = prepare_image_target(image_dir(), out_name)
-    im.save(out)
+    with open_image_target(image_dir(), out_name) as (out, fp):
+        im.save(fp, format="PNG")
     meta = os.path.splitext(out)[0] + ".rows.json"
     with open(meta, "w", encoding="utf-8") as f:
         json.dump({"rows": row_rects}, f, ensure_ascii=False)

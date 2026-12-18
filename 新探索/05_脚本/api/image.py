@@ -18,23 +18,30 @@ if _PARENT not in sys.path:
 
 import week_config as C  # noqa: E402
 import forms  # noqa: E402
-from core.paths import image_dir_scope, safe_image_target  # noqa: E402
+from core.paths import (  # noqa: E402
+    ImageTargetExists, image_dir_scope, settle_target,
+)
 
 
 def _settle(path, out_name=None, imgdir=None):
     """把脚本落盘的名字改成调用方要的名字（台账「成图」列就是唯一真源）
 
     目标已存在则抛 ImageTargetExists（fail closed），不做覆盖、不删旧文件。
+    改名走硬链接/独占复制，不用可覆盖既有文件的 os.replace。
     """
     if not out_name or os.path.basename(path) == out_name:
         return path
-    dst = safe_image_target(imgdir or os.path.dirname(path) or C.IMGDIR, out_name)
-    os.replace(path, dst)
+    target_dir = imgdir or os.path.dirname(path) or C.IMGDIR
+    dst = settle_target(path, os.path.join(target_dir, out_name))
     # 逐行动效的 sidecar 跟着改名，否则视频层按新名找不到行坐标，只能整图揭幕
     side_src = os.path.splitext(path)[0] + ".rows.json"
     side_dst = os.path.splitext(dst)[0] + ".rows.json"
     if os.path.exists(side_src) and os.path.abspath(side_src) != os.path.abspath(side_dst):
-        os.replace(side_src, side_dst)
+        try:
+            settle_target(side_src, side_dst)
+        except ImageTargetExists:
+            # sidecar 冲突不影响主图；保留旧 sidecar，只记录不覆盖
+            pass
     return dst
 
 

@@ -9,19 +9,30 @@
 
 回执设计：
 - 位置：`<runtime>/gates/<period>_<week>/<key>.json`（一个内容一条，最新覆盖）；
-- 身份：task_id + period + week + key；
+- 机制启用标记：`<runtime>/gates/_mechanism.json`（原子写入，显式版本）；
+- 身份：task_id + period + week + key + 视频绝对路径；
 - 内容证据：视频文件 SHA256 + 报告文件 SHA256（报告内容一变即失效）；
 - 时效：`generated_at` 超过 TTL（默认 72 小时）即视为过期；
 - 失败一律 fail closed，调用方不得把"文件存在"当作"检查通过"。
+
+为什么需要显式启用标记：
+上一版用"gates 目录下是否存在任意 .json"推断机制是否启用。写入中断只留下
+`.tmp` 时，会被误判成"机制没启用"，从而回退到旧的 `_preflight.json`。
+现在改为：标记文件缺省 = 机制未启用 = 默认拒绝；只有显式传入
+`allow_legacy=True`（由发布端读取 `AI_CAR_PUBLISH_LEGACY_GATE=1` 决定）时，
+才允许对**没有回执**的历史周次走旧闸门。
 """
 import datetime
 import hashlib
 import json
 import os
+import uuid
 
 from core.config import runtime_dir
 
 SCHEMA = 1
+MECHANISM_SCHEMA = 1
+MECHANISM_FILE = "_mechanism.json"
 TTL_HOURS = 72
 
 
@@ -41,10 +52,61 @@ def _safe(value, label):
     return safe
 
 
+def gates_root(runtime=None):
+    return os.path.join(runtime or runtime_dir(), "gates")
+
+
+def mechanism_path(runtime=None):
+    return os.path.join(gates_root(runtime), MECHANISM_FILE)
+
+
+def _atomic_write_json(path, payload):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = "%s.%s.tmp" % (path, uuid.uuid4().hex)
+    with open(tmp, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, ensure_ascii=False, indent=1)
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(tmp, path)
+
+
+def enable_mechanism(runtime=None, enabled_at=None):
+    """幂等写入机制启用标记（写回执前调用）。已存在且合法则不重写。"""
+    path = mechanism_path(runtime)
+    if mechanism_state(runtime) == "enabled":
+        return path
+    _atomic_write_json(path, {
+        "schema": MECHANISM_SCHEMA,
+        "mechanism": "publish-receipt",
+        "enabled": True,
+        "enabled_at": enabled_at or datetime.datetime.now(
+            datetime.timezone.utc).isoformat(timespec="seconds"),
+    })
+    return path
+
+
+def mechanism_state(runtime=None):
+    """返回 enabled / missing / invalid（未知 schema、损坏、显式关闭都算 invalid）。"""
+    path = mechanism_path(runtime)
+    if not os.path.exists(path):
+        return "missing"
+    try:
+        with open(path, encoding="utf-8") as handle:
+            data = json.load(handle)
+    except Exception:  # noqa: BLE001
+        return "invalid"
+    if not isinstance(data, dict):
+        return "invalid"
+    if data.get("schema") != MECHANISM_SCHEMA or data.get("enabled") is not True:
+        return "invalid"
+    if data.get("mechanism") != "publish-receipt":
+        return "invalid"
+    return "enabled"
+
+
 def receipt_path(period, week, key, runtime=None):
-    base = runtime or runtime_dir()
     return os.path.join(
-        base, "gates", "%s_%s" % (_safe(period, "period"), _safe(week, "week")),
+        gates_root(runtime), "%s_%s" % (_safe(period, "period"), _safe(week, "week")),
         _safe(key, "key") + ".json",
     )
 
@@ -58,6 +120,7 @@ def write_receipt(task_id, period, week, key, video_path, report_path,
         raise FileNotFoundError("回执视频不存在：%s" % video_path)
     if not os.path.isfile(report_path):
         raise FileNotFoundError("回执报告不存在：%s" % report_path)
+    enable_mechanism(runtime)
     payload = {
         "schema": SCHEMA,
         "task_id": task_id,
@@ -74,11 +137,7 @@ def write_receipt(task_id, period, week, key, video_path, report_path,
             datetime.timezone.utc).isoformat(timespec="seconds"),
     }
     path = receipt_path(period, week, key, runtime)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as handle:
-        json.dump(payload, handle, ensure_ascii=False, indent=1)
-    os.replace(tmp, path)
+    _atomic_write_json(path, payload)
     return path
 
 
@@ -93,24 +152,29 @@ def _parse_time(text):
 
 
 def check_receipt(key, period, week, video_path, runtime=None,
-                  now=None, ttl_hours=None):
+                  now=None, ttl_hours=None, allow_legacy=False):
     """校验回执，返回 (state, reason)。
 
     state:
-      "ok"       可以发布（当前任务、当前视频、当前报告、未过期、预检通过）
-      "missing"  该期次根本没有回执目录（回执机制上线前的历史周次），
-                 调用方可回落到 `<out>/_preflight.json` 旧闸门
-      "invalid"  有回执目录但本条没有回执，或回执不可用，必须 fail closed
+      "ok"       可以发布（当前任务、当前视频路径与哈希、当前报告、未过期、预检通过）
+      "missing"  仅当机制从未启用 **且** 调用方显式 allow_legacy 时返回，
+                 表示这是历史周次，可回落 `<out>/_preflight.json`
+      "invalid"  其余所有情况：机制已启用缺回执、标记损坏、身份/内容/时效不符
     """
+    state = mechanism_state(runtime)
     path = receipt_path(period, week, key, runtime)
-    if not os.path.exists(path):
-        base = os.path.join(runtime or runtime_dir(), "gates")
-        if not os.path.isdir(base) or not any(
-            name.endswith(".json") for _, _, files in os.walk(base) for name in files
-        ):
-            return "missing", "本机没有任何任务回执（历史周次），按旧闸门判断"
-        return "invalid", "已有任务回执机制，但本条 %s 在 %s_%s 下没有回执" % (
+    exists = os.path.exists(path)
+
+    if state == "invalid":
+        return "invalid", "回执机制标记缺失或损坏，拒绝发布"
+    if not exists:
+        if state == "missing" and allow_legacy:
+            return "missing", "回执机制未启用（历史周次，允许按旧闸门判断）"
+        if state == "missing":
+            return "invalid", "回执机制未启用且未显式放行历史周次，拒绝发布"
+        return "invalid", "回执机制已启用，但本条 %s 在 %s_%s 下没有回执" % (
             key, period, week)
+
     try:
         with open(path, encoding="utf-8") as handle:
             data = json.load(handle)
@@ -148,6 +212,10 @@ def check_receipt(key, period, week, video_path, runtime=None,
         return "invalid", "预检报告本条未通过：%s" % "；".join(
             str(x) for x in (item.get("fails") or ["未知原因"]))
 
+    receipt_video = str(data.get("video_path") or "")
+    if os.path.abspath(receipt_video) != os.path.abspath(video_path):
+        return "invalid", "回执视频路径与本次待传视频不一致：回执 %s / 本次 %s" % (
+            receipt_video, os.path.abspath(video_path))
     if not os.path.isfile(video_path):
         return "invalid", "待发布视频不存在：%s" % video_path
     if _sha256(video_path) != data.get("video_sha256"):
@@ -168,7 +236,11 @@ def check_receipt(key, period, week, video_path, runtime=None,
     return "ok", "回执有效（task_id=%s）" % data.get("task_id")
 
 
-def home_receipt_path(period, week, key, runtime=None):
-    """预检报告与回执放在同一 runtime 树下：`<runtime>/gates/...`
-    报告路径由 content/weekly 传入，这里只做目录定位辅助。"""
-    return os.path.dirname(receipt_path(period, week, key, runtime))
+def receipt_history_path(period, week, key, generated_at=None, runtime=None):
+    """同 key 重跑的历史归档路径（只写不改，写入失败不影响当前判定）。"""
+    root = os.path.join(gates_root(runtime), "_history",
+                        "%s_%s" % (_safe(period, "period"), _safe(week, "week")))
+    stamp = (generated_at or datetime.datetime.now(
+        datetime.timezone.utc).isoformat(timespec="seconds"))
+    stem = "".join(ch if ch.isalnum() else "-" for ch in str(stamp))
+    return os.path.join(root, "%s_%s.json" % (_safe(key, "key"), stem))

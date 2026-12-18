@@ -11,7 +11,7 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 
 from core import config as C
-from core.paths import image_dir, prepare_image_target
+from core.paths import image_dir, open_image_target
 from forms.review_rank import snapshot, selector
 
 W, H = 1080, 1920
@@ -211,8 +211,8 @@ def render_card(rec, idx=0):
     ld.text((W - 44 - int(tw), 1854), "AI评车", font=lf, fill=(220, 235, 230, 128))
     im = Image.alpha_composite(im.convert("RGBA"), lay).convert("RGB")
 
-    out = prepare_image_target(image_dir(), rec.get("成图") or ("测评榜_%s.png" % idx))
-    im.save(out)
+    with open_image_target(image_dir(), rec.get("成图") or ("测评榜_%s.png" % idx)) as (out, fp):
+        im.save(fp, format="PNG")
     meta = os.path.splitext(out)[0] + ".rows.json"
     with open(meta, "w", encoding="utf-8") as f:
         json.dump({"rows": row_rects}, f, ensure_ascii=False)

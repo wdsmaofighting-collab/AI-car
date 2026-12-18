@@ -13,9 +13,12 @@ def output_roots(workspace_base, period, week):
     """产物根目录。只由期次标签决定，不受执行时环境变量影响。"""
     base = os.path.join(workspace_base, "新探索")
     period_week = "%s_%s" % (period, week)
+    outdir = os.path.abspath(os.path.join(base, "04_成片", period_week))
     return {
         "imgdir": os.path.abspath(os.path.join(base, "03_对比方案", period_week)),
-        "outdir": os.path.abspath(os.path.join(base, "04_成片", period_week)),
+        "outdir": outdir,
+        # 视频目录同样冻结：新形态成片落在 <周目录>/新形态/，发布与预检都读这里
+        "videodir": os.path.abspath(os.path.join(outdir, "新形态")),
     }
 
 

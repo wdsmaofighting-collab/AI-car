@@ -69,7 +69,7 @@ class ImageTargetGuardTests(unittest.TestCase):
 
 
 class RenderSiteStaticTests(unittest.TestCase):
-    """F9：五个形态渲染器 + _kit 落盘点都必须走 prepare_image_target。"""
+    """F9：五个形态渲染器 + _kit 落盘点都必须走独占创建（原子占位）。"""
 
     FILES = (
         os.path.join("forms", "_kit", "recipes.py"),
@@ -87,15 +87,17 @@ class RenderSiteStaticTests(unittest.TestCase):
         for rel in self.FILES:
             with open(os.path.join(self.root, rel), encoding="utf-8") as handle:
                 text = handle.read()
-            self.assertIn("prepare_image_target(", text, rel)
+            self.assertIn("open_image_target(", text, rel)
             self.assertNotIn("os.path.join(C.IMGDIR", text, rel)
+            self.assertNotIn(".save(out)", text, rel)
 
     def test_api_image_accepts_explicit_imgdir(self):
         with open(os.path.join(self.root, "api", "image.py"), encoding="utf-8") as handle:
             text = handle.read()
         self.assertIn("imgdir=None", text)
         self.assertIn("image_dir_scope(", text)
-        self.assertIn("safe_image_target(", text)
+        self.assertIn("settle_target(", text)
+        self.assertNotIn("os.replace(", text)
 
 
 class PublishReceiptTests(unittest.TestCase):
@@ -147,8 +149,11 @@ class PublishReceiptTests(unittest.TestCase):
         state, reason = self._check()
         self.assertEqual(state, "ok", reason)
 
-    def test_missing_receipt_reports_missing(self):
+    def test_missing_receipt_defaults_to_reject(self):
+        # 机制未启用（全新 runtime）时默认也拒绝；只有显式 allow_legacy 才回旧闸门
         state, _ = self._check()
+        self.assertEqual(state, "invalid")
+        state, _ = self._check(allow_legacy=True)
         self.assertEqual(state, "missing")
 
     def test_identity_mismatch_rejected(self):
