@@ -23,6 +23,12 @@ from core.paths import (  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+try:  # forms._kit 依赖 Pillow：CI 通过 pip install pillow 提供，缺失时跳过相关用例
+    import PIL  # noqa: F401
+    HAS_PIL = True
+except Exception:  # noqa: BLE001
+    HAS_PIL = False
+
 # 子进程用的独占创建脚本：成功退出 0，被占用退出 3
 WORKER = r"""
 import sys
@@ -184,12 +190,15 @@ class VideoPathContractTests(unittest.TestCase):
         with self.assertRaises(ImageTargetExists):
             reserve_video_target(self.dir, "v.mp4")
 
+    @unittest.skipUnless(HAS_PIL, "需要 Pillow（forms._kit 依赖），缺失时跳过")
     def test_video_kit_uses_scope(self):
         from forms._kit import video_kit
 
         with video_dir_scope(self.dir):
             self.assertEqual(os.path.abspath(video_kit.video_dir()),
                              os.path.abspath(self.dir))
+
+    @unittest.skipUnless(HAS_PIL, "需要 Pillow（forms._kit 依赖），缺失时跳过")
     def test_video_kit_refuses_existing_target(self):
         from forms._kit import video_kit
 
