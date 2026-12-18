@@ -7,8 +7,10 @@
 3. 基本型（预售价待定，油耗与续航为空）；
 4. 价格不可解析（`预售 -`、`-`）或单位含糊（`71800`、`7.18` 不带单位）；
 5. 车系 / 年款 / 档位任一为空；
-6. 同一 (车系, 年款, 档位) 重复出现：**不静默**，全部记进 `duplicates_detail`，
-   默认保留首条参与扫描，但 `assert_unique()` 会让样片直接停下。
+6. 同一 (车系, 年款, 档位) 重复出现：**整组隔离**——重复档位的第一条也不许
+   参与扫描（R2 之前是「保留首条」，等于用重复数据的第一行凑结论）。
+   重复键、行号、配置差异全部记进 `duplicates_detail` / `duplicate_keys`，
+   剔除计数进 `excluded['重复档位']`。
 """
 import csv
 import hashlib
@@ -38,6 +40,23 @@ ENERGY_BEV = "纯电动"
 ENERGY_HEV = "油电混合"
 ENERGY_GAS = ("汽油", "汽油+CNG")
 ENERGY_MHEV = "汽油+48V轻混系统"
+
+# 燃油标号占位符：这些值不能当成「92 号」去和别的车配对。
+# 009-R2 新增：此前只看「是否为空」，`-`/`待定` 会穿透到油混选题里。
+FUEL_PLACEHOLDERS: Tuple[str, ...] = (
+    "", "-", "—", "——", "－", "/", "暂无", "待定", "未知", "不详", "无",
+    "n/a", "na", "nan", "null", "none",
+)
+
+
+def fuel_grade_ok(raw: str) -> bool:
+    """燃油标号是否可用：非空、非占位符、且含标号数字（92号/95号/0号柴油）。"""
+    s = (raw or "").strip().replace(" ", "").lower()
+    if s in FUEL_PLACEHOLDERS:
+        return False
+    if len(s) > 12:
+        return False
+    return any(ch.isdigit() for ch in s)
 
 
 def is_banned(car: str, full_name: str = "") -> bool:
@@ -91,6 +110,7 @@ class LoadStats:
     duplicates: int
     excluded: Dict[str, int] = field(default_factory=dict)
     duplicate_keys: List[str] = field(default_factory=list)
+    duplicates_detail: List[Dict[str, object]] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, object]:
         return {
@@ -100,6 +120,7 @@ class LoadStats:
             "kept_rows": self.kept_rows,
             "duplicates": self.duplicates,
             "duplicate_keys": list(self.duplicate_keys),
+            "duplicates_detail": list(self.duplicates_detail),
             "banned_source": BANNED_SOURCE,
             "banned_models": list(BANNED_MODELS),
             "excluded": dict(self.excluded),
@@ -149,8 +170,9 @@ def load_configs(path: str) -> Tuple[List["object"], LoadStats]:
     sha = file_sha256(path)
     rows: List[ConfigRow] = []
     excluded: Dict[str, int] = {}
-    seen = {}
+    groups: Dict[Tuple[str, str, str], List[ConfigRow]] = {}
     duplicate_keys: List[str] = []
+    duplicates_detail: List[Dict[str, object]] = []
     total = 0
     with open(path, encoding="utf-8-sig", newline="") as f:
         for idx, raw in enumerate(csv.DictReader(f), start=2):
@@ -178,17 +200,30 @@ def load_configs(path: str) -> Tuple[List["object"], LoadStats]:
                 row_no=idx,
                 driver_image=(row.get("驾驶辅助影像") or "").strip(),
             )
-            if item.key in seen:
-                duplicate_keys.append("%s %s %s（首条第 %d 行，重复第 %d 行）"
-                                      % (item.car, item.year, item.trim,
-                                         seen[item.key].row_no, item.row_no))
-                continue
-            seen[item.key] = item
-            rows.append(item)
+            groups.setdefault(item.key, []).append(item)
+
+    # 重复档位整组隔离：一条也不进候选，避免「用第一条凑出结论」
+    for key, items in groups.items():
+        if len(items) == 1:
+            rows.append(items[0])
+            continue
+        car, year, trim = key
+        duplicate_keys.append(
+            "%s %s %s（%d 行重复：%s）"
+            % (car, year, trim, len(items),
+               "、".join("第 %d 行" % r.row_no for r in items)))
+        duplicates_detail.append({
+            "car": car, "year": year, "trim": trim,
+            "rows": [r.row_no for r in items],
+            "prices_wan": [str(r.price_wan) for r in items],
+            "trims": [r.trim for r in items],
+        })
+        excluded["重复档位"] = excluded.get("重复档位", 0) + len(items)
 
     stats = LoadStats(path=os.path.abspath(path), sha256=sha, total_rows=total,
                       kept_rows=len(rows), duplicates=len(duplicate_keys),
-                      excluded=excluded, duplicate_keys=duplicate_keys)
+                      excluded=excluded, duplicate_keys=duplicate_keys,
+                      duplicates_detail=duplicates_detail)
     return rows, stats
 
 

@@ -28,14 +28,18 @@ FFPROBE = os.environ.get("AI_CAR_FFPROBE") or shutil.which("ffprobe") or r"C:\ff
 
 
 class _Sampler(threading.Thread):
-    """每 interval 秒采一次：本进程 RSS、ffmpeg 子进程 RSS/CPU。"""
+    """每 interval 秒采一次：本进程 RSS、ffmpeg 子进程 RSS/CPU。
+
+    009-R2：事件名必须是 `_stop_event`。Python 3.10~3.12 的 `threading.Thread`
+    内部自带 `_stop()` 方法，同名属性会把它覆盖掉，`join()` 时会炸。
+    """
 
     def __init__(self, pid, interval=0.5):
         threading.Thread.__init__(self, daemon=True)
         self.pid = pid
         self.interval = interval
         self.samples = []
-        self._stop = threading.Event()
+        self._stop_event = threading.Event()
 
     def run(self):
         try:
@@ -48,7 +52,7 @@ class _Sampler(threading.Thread):
             child = psutil.Process(self.pid)
         except Exception:  # noqa: BLE001
             pass
-        while not self._stop.is_set():
+        while not self._stop_event.is_set():
             rec = {"t": round(time.time(), 3)}
             try:
                 rec["py_rss_mb"] = round(me.memory_info().rss / 1048576.0, 1)
@@ -64,10 +68,10 @@ class _Sampler(threading.Thread):
                 except Exception:  # noqa: BLE001
                     pass
             self.samples.append(rec)
-            self._stop.wait(self.interval)
+            self._stop_event.wait(self.interval)
 
     def stop(self):
-        self._stop.set()
+        self._stop_event.set()
         self.join(timeout=3)
 
     def summary(self):
@@ -80,6 +84,25 @@ class _Sampler(threading.Thread):
             "ff_rss_peak_mb": peak("ff_rss_mb"),
             "ff_cpu_peak": peak("ff_cpu"),
         }
+
+
+def _atomic_png(img, out_png):
+    """PNG 防覆盖落盘：目标存在就抛 ImageTargetExists，否则临时文件 + 原子定名。"""
+    out_png = os.path.abspath(out_png)
+    os.makedirs(os.path.dirname(out_png) or ".", exist_ok=True)
+    if os.path.exists(out_png):
+        raise P.ImageTargetExists(out_png)
+    tmp = os.path.join(os.path.dirname(out_png), ".%s.%s.tmp.png" % (
+        os.path.splitext(os.path.basename(out_png))[0], uuid.uuid4().hex))
+    if os.path.exists(tmp):
+        raise P.ImageTargetExists(tmp)
+    try:
+        img.save(tmp, format="PNG")
+        P.atomic_move_no_overwrite(tmp, out_png)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+    return out_png
 
 
 def render_video(scene, out_mp4, audio=None, seconds=T.SECONDS, fps=T.FPS,
@@ -96,6 +119,8 @@ def render_video(scene, out_mp4, audio=None, seconds=T.SECONDS, fps=T.FPS,
     os.makedirs(out_dir, exist_ok=True)
     if os.path.exists(out_mp4):
         raise P.ImageTargetExists(out_mp4)
+    if cover_png and os.path.exists(os.path.abspath(cover_png)):
+        raise P.ImageTargetExists(os.path.abspath(cover_png))
 
     tmp_mp4 = os.path.join(out_dir, ".%s.%s.tmp.mp4"
                            % (os.path.splitext(os.path.basename(out_mp4))[0],
@@ -119,47 +144,57 @@ def render_video(scene, out_mp4, audio=None, seconds=T.SECONDS, fps=T.FPS,
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
                             stderr=subprocess.PIPE)
     sampler = _Sampler(proc.pid) if sample else None
+    metrics = {}
     if sampler:
         sampler.start()
     cover_frame = int(round(cover_time * fps))
     try:
-        for i in range(frames):
-            # scene.frame 接收 0~1 归一化进度，避免 288 帧里出现 0.9999 的浮点抖动
-            img = scene.frame(i / float(frames))
-            if cover_png and i == cover_frame:
-                os.makedirs(os.path.dirname(os.path.abspath(cover_png)) or ".",
-                            exist_ok=True)
-                img.save(cover_png, format="PNG")
-            proc.stdin.write(img.tobytes())
-        proc.stdin.close()
-    except BaseException as exc:  # noqa: BLE001
         try:
+            for i in range(frames):
+                # scene.frame 接收 0~1 归一化进度，避免 288 帧里出现 0.9999 的浮点抖动
+                img = scene.frame(i / float(frames))
+                if cover_png and i == cover_frame:
+                    # 封面同样不许覆盖：先写临时 PNG，再原子定名
+                    _atomic_png(img, cover_png)
+                proc.stdin.write(img.tobytes())
             proc.stdin.close()
-        except Exception:  # noqa: BLE001
-            pass
-        proc.kill()
-        detail = b""
-        try:
-            detail = proc.stderr.read()
-        except Exception:  # noqa: BLE001
-            pass
-        proc.wait()
-        if os.path.exists(tmp_mp4):
-            os.unlink(tmp_mp4)
-        raise RuntimeError("写帧失败（%s: %s）；ffmpeg: %s"
-                           % (type(exc).__name__, exc,
-                              detail.decode("utf-8", "ignore")[-800:]))
-    err = proc.stderr.read().decode("utf-8", "ignore")
-    code = proc.wait()
-    metrics = sampler.summary() if sampler else {}
-    if sampler:
-        sampler.stop()
+        except BaseException as exc:  # noqa: BLE001
+            try:
+                proc.stdin.close()
+            except Exception:  # noqa: BLE001
+                pass
+            proc.kill()
+            detail = b""
+            try:
+                detail = proc.stderr.read()
+            except Exception:  # noqa: BLE001
+                pass
+            proc.wait()
+            if os.path.exists(tmp_mp4):
+                os.unlink(tmp_mp4)
+            raise RuntimeError("写帧失败（%s: %s）；ffmpeg: %s"
+                               % (type(exc).__name__, exc,
+                                  detail.decode("utf-8", "ignore")[-800:]))
+        err = proc.stderr.read().decode("utf-8", "ignore")
+        code = proc.wait()
+    finally:
+        # 成功、失败、异常都必须把采样线程收掉，否则 3.10~3.12 会因 join 报错
+        if sampler:
+            metrics = sampler.summary()
+            sampler.stop()
+
     if code != 0:
         if os.path.exists(tmp_mp4):
             os.unlink(tmp_mp4)
         raise RuntimeError("ffmpeg 合成失败(%s)：%s" % (code, err[-1200:]))
 
-    P.atomic_move_no_overwrite(tmp_mp4, out_mp4)
+    try:
+        P.atomic_move_no_overwrite(tmp_mp4, out_mp4)
+    except BaseException:
+        # 定名失败也要清掉本轮临时文件，不留半截产物
+        if os.path.exists(tmp_mp4):
+            os.unlink(tmp_mp4)
+        raise
 
     info = probe(out_mp4)
     info["render_seconds"] = round(time.time() - t0, 1)
@@ -172,12 +207,8 @@ def render_video(scene, out_mp4, audio=None, seconds=T.SECONDS, fps=T.FPS,
 
 def render_cover(scene, cover_png, at=6.0):
     """单独补一张封面（时间单位：秒）。不覆盖已有文件。"""
-    if os.path.exists(cover_png):
-        raise P.ImageTargetExists(cover_png)
     img = scene.frame(min(1.0, max(0.0, at / float(T.SECONDS))))
-    os.makedirs(os.path.dirname(os.path.abspath(cover_png)) or ".", exist_ok=True)
-    img.save(cover_png, format="PNG")
-    return cover_png
+    return _atomic_png(img, cover_png)
 
 
 def probe(path):
@@ -208,21 +239,39 @@ def probe(path):
     }
 
 
-def first_frame_png(mp4, out_png):
-    os.makedirs(os.path.dirname(os.path.abspath(out_png)) or ".", exist_ok=True)
-    cmd = [FFMPEG, "-v", "error", "-i", mp4, "-vf", "select=eq(n\\,0)",
-           "-frames:v", "1", "-y", out_png]
-    subprocess.run(cmd, check=True, timeout=90)
+def _extract_png(mp4, out_png, pre_args=(), post_args=()):
+    """抽帧落 PNG：目标已存在直接拒绝，先写 .tmp.png 再原子定名。"""
+    out_png = os.path.abspath(out_png)
+    os.makedirs(os.path.dirname(out_png) or ".", exist_ok=True)
+    if os.path.exists(out_png):
+        raise P.ImageTargetExists(out_png)
+    tmp = os.path.join(os.path.dirname(out_png), ".%s.%s.tmp.png" % (
+        os.path.splitext(os.path.basename(out_png))[0], uuid.uuid4().hex))
+    cmd = ([FFMPEG, "-v", "error"] + list(pre_args) +
+           ["-i", mp4] + list(post_args) + ["-frames:v", "1", "-n", tmp])
+    try:
+        subprocess.run(cmd, check=True, timeout=90)
+        if not os.path.exists(tmp):
+            raise RuntimeError("ffmpeg 未产出帧：%s" % out_png)
+        P.atomic_move_no_overwrite(tmp, out_png)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
     return out_png
+
+
+def first_frame_png(mp4, out_png):
+    return _extract_png(mp4, out_png, post_args=["-vf", "select=eq(n\\,0)"])
+
+
+def frame_at_index_png(mp4, out_png, index):
+    """按帧号精确抽帧（`-ss` 按时间会被近似到邻近帧，末帧必须用帧号）。"""
+    return _extract_png(mp4, out_png, post_args=["-vf", "select=eq(n\\,%d)" % int(index)])
 
 
 def frame_png(mp4, out_png, at_seconds):
     """按时间点抽一帧（给九宫格评审图用）。"""
-    os.makedirs(os.path.dirname(os.path.abspath(out_png)) or ".", exist_ok=True)
-    cmd = [FFMPEG, "-v", "error", "-ss", "%.3f" % at_seconds, "-i", mp4,
-           "-frames:v", "1", "-y", out_png]
-    subprocess.run(cmd, check=True, timeout=90)
-    return out_png
+    return _extract_png(mp4, out_png, pre_args=["-ss", "%.3f" % at_seconds])
 
 
 def cover_diff(first_png, cover_png, size=32):

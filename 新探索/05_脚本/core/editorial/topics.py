@@ -18,8 +18,9 @@ import hashlib
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
-from core.editorial.loader import energy_class
+from core.editorial.loader import energy_class, fuel_grade_ok
 from core.editorial.models import ConfigRow, ScanResult, TopicCandidate
+from core.editorial.prices import price_yuan
 
 OIL_PRICE_DEFAULT = Decimal("7.50")  # 元/L，假设值
 MIN_EV_GAP_KM = Decimal("50")
@@ -58,7 +59,8 @@ def scan_same_price_ev(rows: List[ConfigRow], min_gap_km=MIN_EV_GAP_KM) -> List[
         items = sorted(items, key=lambda x: (x.cltc_ev_km, x.trim))
         for i, a in enumerate(items):
             for b in items[i + 1:]:
-                if a.price_wan != b.price_wan:
+                # 同价按「元」整数比较：万元 Decimal 相等才算同价，0.01 万=100 元误差即不同价
+                if price_yuan(a.price_wan) != price_yuan(b.price_wan):
                     continue
                 gap = abs(b.cltc_ev_km - a.cltc_ev_km)
                 if gap < Decimal(min_gap_km):
@@ -120,7 +122,10 @@ def scan_payback_hev(rows: List[ConfigRow], oil_price=OIL_PRICE_DEFAULT,
         hev = [r for r in items if energy_class(r.energy) == "hev"]
         for g in sorted(gas, key=lambda x: x.trim):
             for h in sorted(hev, key=lambda x: x.trim):
-                if not g.fuel_grade or g.fuel_grade != h.fuel_grade:
+                # 油号必须真实可用：`-` / `待定` / 空 不能算「同油号」
+                if not (fuel_grade_ok(g.fuel_grade) and fuel_grade_ok(h.fuel_grade)):
+                    continue
+                if g.fuel_grade != h.fuel_grade:
                     continue
                 diff_wan = h.price_wan - g.price_wan
                 diff_yuan = diff_wan * Decimal("10000")
