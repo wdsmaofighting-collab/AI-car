@@ -382,7 +382,7 @@ class TaskStore:
         now = utc_now()
         with self._connect() as conn:
             task = conn.execute(
-                "SELECT status FROM tasks WHERE task_id=?", (task_id,)
+                "SELECT status, payload_json FROM tasks WHERE task_id=?", (task_id,)
             ).fetchone()
             step = conn.execute(
                 "SELECT status FROM task_steps WHERE task_id=? AND step_name=?",
@@ -397,13 +397,21 @@ class TaskStore:
                    finished_at=NULL, updated_at=? WHERE task_id=? AND step_name=?""",
                 (now, task_id, step_name),
             )
+            payload = _json_load(task["payload_json"], {}) or {}
+            resolution = resolution or {}
+            if resolution.get("reuse_existing") is True:
+                approved = list(payload.get("approved_existing") or [])
+                if step_name not in approved:
+                    approved.append(step_name)
+                payload["approved_existing"] = approved
             conn.execute(
                 """UPDATE tasks SET status='pending', error=NULL, finished_at=NULL,
-                   updated_at=? WHERE task_id=?""", (now, task_id)
+                   payload_json=?, updated_at=? WHERE task_id=?""",
+                (_json_dump(payload), now, task_id)
             )
             self._event(conn, task_id, step_name, "human_gate_resolved",
                         "人工处理完成，允许重新执行",
-                        resolution or {})
+                        resolution)
         return self.get_task(task_id)
 
     def add_event(self, task_id, event_type, message="", step_name=None, details=None):
