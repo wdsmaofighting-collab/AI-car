@@ -71,7 +71,9 @@ def load_manifest(manifest_path: str) -> Tuple[str, List[VisualAsset]]:
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise VisualAssetError("无法读取素材清单：%s" % exc) from exc
 
-    if not isinstance(raw, dict) or raw.get("schema_version") != SCHEMA_VERSION:
+    if (not isinstance(raw, dict)
+            or type(raw.get("schema_version")) is not int
+            or raw.get("schema_version") != SCHEMA_VERSION):
         raise VisualAssetError("素材清单 schema_version 必须为 %d" % SCHEMA_VERSION)
     root_value = _required_text(raw, "asset_root", "manifest")
     root = root_value if os.path.isabs(root_value) else os.path.join(
@@ -89,8 +91,12 @@ def load_manifest(manifest_path: str) -> Tuple[str, List[VisualAsset]]:
             raise VisualAssetError("%s 必须是对象" % where)
         fields = {key: _required_text(item, key, where) for key in (
             "asset_id", "car", "year", "trim", "role", "media_type",
-            "path", "source", "rights", "rights_evidence",
+            "path", "source", "rights",
         )}
+        evidence = item.get("rights_evidence", "")
+        if not isinstance(evidence, str):
+            raise VisualAssetError("%s rights_evidence 必须是字符串" % where)
+        fields["rights_evidence"] = evidence.strip()
         if fields["asset_id"] in seen:
             raise VisualAssetError("素材 ID 重复：%s" % fields["asset_id"])
         seen.add(fields["asset_id"])
@@ -106,7 +112,7 @@ def load_manifest(manifest_path: str) -> Tuple[str, List[VisualAsset]]:
             raise VisualAssetError(
                 "%s 权利状态未获批准：%s；不得进入正式成片" %
                 (where, fields["rights"]))
-        if fields["rights"] != "public_domain" and not fields["rights_evidence"].strip():
+        if fields["rights"] != "public_domain" and not fields["rights_evidence"]:
             raise VisualAssetError("%s 缺少授权/权属证明" % where)
         rel = fields["path"]
         if os.path.isabs(rel):
@@ -143,8 +149,23 @@ def resolve_assets(
     identity = (car.strip(), year.strip(), trim.strip())
     if not all(identity):
         raise VisualAssetError("车型、年款、配置必须全部明确")
-    wanted_roles = tuple(dict.fromkeys(roles))
-    allowed_types = set(media_types or ("image", "video"))
+    if isinstance(roles, str):
+        raise VisualAssetError("roles 必须是角色列表，不能是单个字符串")
+    try:
+        wanted_roles = tuple(dict.fromkeys(roles))
+    except TypeError as exc:
+        raise VisualAssetError("roles 必须是可迭代的角色列表") from exc
+    if media_types is None:
+        allowed_types = {"image", "video"}
+    else:
+        if isinstance(media_types, str):
+            raise VisualAssetError("media_types 必须是列表，不能是单个字符串")
+        try:
+            allowed_types = set(media_types)
+        except TypeError as exc:
+            raise VisualAssetError("media_types 必须是可迭代的媒体类型列表") from exc
+        if not allowed_types or not allowed_types.issubset({"image", "video"}):
+            raise VisualAssetError("media_types 只能包含 image/video，且不能为空")
     result: Dict[str, VisualAsset] = {}
     for role in wanted_roles:
         if role not in ROLES:
