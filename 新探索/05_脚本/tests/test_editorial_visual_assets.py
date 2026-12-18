@@ -66,9 +66,10 @@ class VisualAssetManifestTests(unittest.TestCase):
         self.assertEqual(got, {})
 
     def test_unapproved_rights_rejected(self):
-        entry = dict(self.entry, rights="unknown", rights_evidence="")
+        entry = dict(self.entry, rights="unknown",
+                     rights_evidence="明确记录但状态不在白名单")
         self.write_manifest(entry)
-        with self.assertRaises(VisualAssetError):
+        with self.assertRaisesRegex(VisualAssetError, "权利状态未获批准"):
             load_manifest(self.manifest)
 
     def test_hash_mismatch_rejected(self):
@@ -78,9 +79,12 @@ class VisualAssetManifestTests(unittest.TestCase):
             load_manifest(self.manifest)
 
     def test_path_traversal_rejected(self):
+        outside = os.path.join(self.tmp.name, "outside.jpg")
+        with open(outside, "wb") as stream:
+            stream.write(b"real-outside-file")
         entry = dict(self.entry, path="../outside.jpg", sha256=None)
         self.write_manifest(entry)
-        with self.assertRaises(VisualAssetError):
+        with self.assertRaisesRegex(VisualAssetError, "越出素材根目录"):
             load_manifest(self.manifest)
 
     def test_duplicate_role_requires_manual_choice(self):
@@ -97,6 +101,32 @@ class VisualAssetManifestTests(unittest.TestCase):
         self.write_manifest(entry)
         with self.assertRaises(VisualAssetError):
             load_manifest(self.manifest)
+
+
+    def test_boolean_schema_version_rejected(self):
+        self.write_manifest()
+        with open(self.manifest, "r", encoding="utf-8") as stream:
+            raw = json.load(stream)
+        raw["schema_version"] = True
+        with open(self.manifest, "w", encoding="utf-8") as stream:
+            json.dump(raw, stream)
+        with self.assertRaisesRegex(VisualAssetError, "schema_version"):
+            load_manifest(self.manifest)
+
+    def test_media_types_string_rejected(self):
+        self.write_manifest()
+        _, assets = load_manifest(self.manifest)
+        with self.assertRaisesRegex(VisualAssetError, "media_types 必须是列表"):
+            resolve_assets(
+                assets, car="吉利银河星愿", year="2026款",
+                trim="310km 乘风版", roles=["exterior_front"],
+                media_types="image")
+
+    def test_public_domain_may_omit_evidence(self):
+        entry = dict(self.entry, rights="public_domain", rights_evidence="")
+        self.write_manifest(entry)
+        _, assets = load_manifest(self.manifest)
+        self.assertEqual(len(assets), 1)
 
 
 if __name__ == "__main__":
