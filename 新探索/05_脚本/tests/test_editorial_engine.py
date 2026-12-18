@@ -79,8 +79,10 @@ class LoaderTests(unittest.TestCase):
         finally:
             os.remove(path)
         self.assertEqual(st.duplicates, 1)
-        self.assertEqual(st.kept_rows, 1)
-        self.assertEqual(len(rows), 1)
+        # 009-R2：重复档位整组隔离，第一条也不许参与扫描
+        self.assertEqual(st.kept_rows, 0)
+        self.assertEqual(len(rows), 0)
+        self.assertEqual(st.excluded.get("重复档位"), 2)
 
     def test_exclusions(self):
         path = self._write(

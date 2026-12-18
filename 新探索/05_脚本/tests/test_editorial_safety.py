@@ -210,35 +210,37 @@ class OutputSafetyTests(unittest.TestCase):
 
 
 class LedgerReuseTests(unittest.TestCase):
-    """--ledger-only 只在三方一致时复用旧指标。"""
+    """--ledger-only 的入口守卫（细粒度指纹校验见 test_editorial_r2.py）。"""
 
-    def test_reuse_rejects_storyboard_change(self):
+    def test_missing_dir_rejected(self):
         rows, st = _rows()
         d = tempfile.mkdtemp(prefix="r1_led_")
         try:
-            vid = os.path.join(d, "v.mp4")
-            with open(vid, "wb") as f:
-                f.write(b"video")
-            prev = {}
-            for spec in lab.SPECS:
-                prev[spec["id"]] = {
-                    "id": spec["id"], "video": vid,
-                    "source_sha256": st.sha256,
-                    "storyboard_sha256": "deadbeef",
-                    "video_sha256": "deadbeef",
-                }
             with self.assertRaises(audit.IsolationError):
-                lab._reuse_verified(prev, st, rows)
+                lab._reuse_verified(os.path.join(d, "nope"), d, st, rows)
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+    def test_empty_items_rejected(self):
+        rows, st = _rows()
+        d = tempfile.mkdtemp(prefix="r1_led_")
+        try:
+            with open(os.path.join(d, "samples_metrics.json"), "w",
+                      encoding="utf-8") as f:
+                f.write('{"items": []}')
+            with self.assertRaises(audit.IsolationError):
+                lab._reuse_verified(d, d, st, rows)
         finally:
             shutil.rmtree(d, ignore_errors=True)
 
 
 class VoiceIntegrityTests(unittest.TestCase):
     PROBE_OK = {"frames": 288, "duration": 9.6, "has_audio": True,
-                "vcodec": "h264", "acodec": "aac"}
+                "vcodec": "h264", "acodec": "aac",
+                "width": 1080, "height": 1920, "fps": "30/1"}
 
     def test_no_voice_is_diagnostic(self):
-        ok, status, problems = lab._verify_sample({}, _spec("wish"), self.PROBE_OK,
+        ok, status, problems = lab._verify_sample(_spec("wish"), self.PROBE_OK,
                                                   0.0, False, 1.0)
         self.assertFalse(ok)
         self.assertEqual(status, "diagnostic_no_voice")
@@ -246,25 +248,25 @@ class VoiceIntegrityTests(unittest.TestCase):
 
     def test_wrong_frame_count_fails(self):
         probe = dict(self.PROBE_OK, frames=287)
-        ok, status, problems = lab._verify_sample({}, _spec("wish"), probe,
+        ok, status, problems = lab._verify_sample(_spec("wish"), probe,
                                                   4.0, True, 1.0)
         self.assertFalse(ok)
         self.assertTrue(any("帧数" in p for p in problems))
 
     def test_truncated_voice_fails(self):
-        ok, status, problems = lab._verify_sample({}, _spec("wish"), self.PROBE_OK,
+        ok, status, problems = lab._verify_sample(_spec("wish"), self.PROBE_OK,
                                                   10.5, True, 1.0)
         self.assertFalse(ok)
         self.assertTrue(any("截断" in p for p in problems))
 
     def test_missing_audio_stream_fails(self):
         probe = dict(self.PROBE_OK, has_audio=False, acodec=None)
-        ok, status, problems = lab._verify_sample({}, _spec("wish"), probe,
+        ok, status, problems = lab._verify_sample(_spec("wish"), probe,
                                                   4.0, True, 1.0)
         self.assertFalse(ok)
 
     def test_bad_cover_diff_fails(self):
-        ok, status, problems = lab._verify_sample({}, _spec("wish"), self.PROBE_OK,
+        ok, status, problems = lab._verify_sample(_spec("wish"), self.PROBE_OK,
                                                   4.0, True, 42.0)
         self.assertFalse(ok)
 
