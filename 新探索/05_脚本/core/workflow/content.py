@@ -295,6 +295,7 @@ def build_content_steps(store):
             "--key", meta["key"],
             "--new",
         ]
+        ctx["renew_lease"]()
         proc = subprocess.run(
             cmd, cwd=script_dir, capture_output=True, text=True,
             encoding="utf-8", errors="replace", timeout=300,
