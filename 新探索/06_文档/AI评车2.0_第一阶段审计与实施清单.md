@@ -269,3 +269,55 @@ AI评车 2.0 不重写现有视频生产链，而是在现有生产能力上增�
 - 尚未接入真实周生产、TTS、FFmpeg 或视频号发布流程。
 - 工作流执行器采用 at-least-once 语义：如果外部副作用完成后、结果落库前进程崩溃，恢复时会再次调用该步骤。接入下载、生成、上传等副作用时，handler 必须按上下文中的稳定 `idempotency_key` 做幂等保护。
 - 当前 CLI 只负责任务管理；生产工作流注册和现有脚本适配是下一步，不能把“任务中心已建成”误报成“全自动视频生产已打通”。
+
+
+## 10. 单条内容生产适配器
+
+在任务中心之上，已增加第一条真实生产链适配器：
+
+- `core/workflow/content.py`：校验现有台账记录 → 复用 17 形态插件出图 → 调用 `video_kit` 成片 → 调用 `preflight.py --new`。
+- `tools/run_content_task.py`：单条内容的 dry-run、正式运行和任务恢复入口。
+- `tools/taskctl.py resolve-human`：人工处理异常后，显式解锁暂停步骤。
+- `.gitignore`：排除 `新探索/04_成片/*/新形态/_preflight.json` 运行产物。
+
+### 运行方式（在本机项目虚拟环境中）
+
+```powershell
+Set-Location 'D:\\work\\副业\\ai_-car\\新探索\\05_脚本'
+$py='D:\\work\\副业\\ai_-car\\.venv\\Scripts\\python.exe'
+
+# 默认 dry-run：只读已批准台账和形态检查，不创建任务、不写图/视频
+& $py tools\\run_content_task.py --week '2026-12-21至12-27' --key '2026-12-21_0700'
+
+# 明确执行：生产成图/成片并跑单条 preflight
+& $py tools\\run_content_task.py --week '2026-12-21至12-27' --key '2026-12-21_0700' --run
+
+# 查询与恢复
+& $py tools\\taskctl.py status <task_id>
+& $py tools\\run_content_task.py --resume <task_id>
+# 若状态为 needs_human，先修复问题，再解锁暂停步骤
+& $py tools\\taskctl.py resolve-human <task_id> --step quality_gate --resolution-json '{"reviewed":true}'
+& $py tools\\run_content_task.py --resume <task_id>
+```
+
+默认排期文件为 `新探索/02_参数库/排期台账_<week>.csv`；也可通过 `--sched` 传入绝对路径。
+
+### 安全行为
+
+- 只读取已有排期台账；不自动抓数、不更新车型参数、不改排期。
+- 已有成图/视频不会被静默覆盖；尺寸异常、命名冲突或中间视频异常会暂停。
+- 生产复用 `forms/<id>` 插件与 `forms/_kit/video_kit.py`，不另写一套渲染和 TTS。
+- 视频文件名以台账「视频文件名」列为准，内部生成的图片 stem 视频会在目标不存在时对齐到台账名。
+- 只有单条 preflight 全绿才将任务标为完成；任务结果标记 `awaiting_user_confirmation`，不执行视频号发表。
+- 对外部 TTS/FFmpeg 操作按 at-least-once 处理；异常中间产物不会被当作已通过成片。
+
+### 发现的现行 SOP 文档偏差
+
+静态检查发现 `AGENTS.md` 的周生产示例与实际脚本职责并不完全一致：
+
+- `tools/render_forms.py` 是 17 形态样张工具，不是按 21 条周台账批量出图。
+- `tools/video_all.py` 遍历 `picks.PICKS` 专题候选池，不是完整周台账 21 条视频的调度器。
+- `gen_schedule_images.py` 才是按当前 `week_config.SCHED` 遍历台账出图的批量入口；`make_week_videos.py` 是旧式 8 秒批量成片链路。
+- 17 形态通用成片能力在 `forms/_kit/video_kit.py`，日更插件也可能有各自的 `compose_video` 适配器。
+
+因此本轮只开放单条内容适配器作为安全试点，不把这些命令直接拼成无人值守周生产。下一步应基于统一任务引擎实现真正读取 21 条台账的周级编排，并先 dry-run 对齐路径、命名和质检规则，再接整周生产。
