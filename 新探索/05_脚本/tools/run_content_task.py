@@ -61,8 +61,8 @@ def main(argv=None):
     mode.add_argument("--resume", metavar="TASK_ID", help="恢复已有任务")
     args = ap.parse_args(argv)
 
-    store = TaskStore(args.db)
     if args.resume:
+        store = TaskStore(args.db)
         task = store.get_task(args.resume)
         if task is None:
             ap.error("任务不存在：" + args.resume)
@@ -103,6 +103,7 @@ def main(argv=None):
         print("\n这是 dry-run：未创建任务、未写入图片/视频/台账。传 --run 才会实际生产。")
         return 0 if not report["problems"] else 1
 
+    store = TaskStore(args.db)
     task = store.create_task("content_production", payload)
     steps = __import__(
         "core.workflow.content", fromlist=["build_content_steps"]
