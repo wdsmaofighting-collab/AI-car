@@ -258,3 +258,51 @@ print(__import__("publish_lib").do_one(rec))   # 一个 cell 只发一条
 | `新探索\06_文档\同级别定义与对比配对规则.md` | 什么车能和什么车比 |
 | `新探索\05_脚本\README.md` | 主干说明、加新形态的 4 步、成片链路参数 |
 | `新探索\06_文档\排期_<周次>.md` | 当周 21 条排期与选题理由 |
+
+
+---
+
+## 十、AI评车 2.0 任务中心（新增）
+
+AI评车 2.0 在现有 17 形态生产体系上新增任务中心，代码位于：
+
+- `新探索/05_脚本/core/tasks/`：SQLite 任务、步骤、事件、产物和证据存储；
+- `新探索/05_脚本/core/workflow/`：工作流执行器与单条内容适配器；
+- `新探索/05_脚本/core/evidence/`：数据证据校验；
+- `新探索/05_脚本/tools/taskctl.py`：任务查询与人工闸门解锁；
+- `新探索/05_脚本/tools/run_content_task.py`：单条内容生产入口。
+
+### 单条生产试点
+
+必须先确认排期 CSV 已存在且已由用户批准。该工具默认 dry-run：
+
+```powershell
+Set-Location 'D:\\work\\副业\\ai_-car\\新探索\\05_脚本'
+$py='D:\\work\\副业\\ai_-car\\.venv\\Scripts\\python.exe'
+
+# 只读检查
+& $py tools\\run_content_task.py --week '2026-12-21至12-27' --key '2026-12-21_0700'
+
+# 明确执行成图、成片和单条预检
+& $py tools\\run_content_task.py --week '2026-12-21至12-27' --key '2026-12-21_0700' --run
+
+# 查询任务、查看产物/事件、恢复中断任务
+& $py tools\\taskctl.py status <task_id>
+& $py tools\\taskctl.py artifacts <task_id>
+& $py tools\\taskctl.py events <task_id>
+& $py tools\\run_content_task.py --resume <task_id>
+```
+
+任务数据库默认位于用户目录 `~/.ai-car/runtime/tasks.sqlite3`，可用 `AI_CAR_TASK_DB` 或 `--db` 指定。不要把 SQLite 数据库复制进 Git。
+
+若任务进入 `needs_human`，必须先人工处理异常，再用 `taskctl.py resolve-human <task_id> --step <step_name>` 显式解锁；不得自动跳过证据冲突或质量闸门。
+
+### 重要边界
+
+1. 该试点只读取现有排期，不自动抓取或更新素材/参数，不修改台账。
+2. 只生产单条内容，不代表整周 21 条生产已打通。
+3. 生产复用插件和 `video_kit`，通过 `preflight.py --new` 后任务才完成。
+4. 任务完成只表示生产和质检通过；视频号最终发布仍必须用户确认。
+5. 工作流对外部副作用是 at-least-once，handler 必须使用稳定幂等键，不能假设 exactly-once。
+6. `tools/render_forms.py` 是形态样张工具，`tools/video_all.py` 是专题候选池批量出片工具；二者都不是完整 21 条周台账调度器。不要直接将它们拼成周级无人值守流水线。
+7. 本机回归仍须按本节后续自测规范执行；GitHub Actions 未显示成功记录前，不得宣称 CI 通过。
