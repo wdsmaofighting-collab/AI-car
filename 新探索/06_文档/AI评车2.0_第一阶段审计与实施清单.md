@@ -308,7 +308,8 @@ $py='D:\\work\\副业\\ai_-car\\.venv\\Scripts\\python.exe'
 
 - 只读取已有排期台账；不自动抓数、不更新车型参数、不改排期。
 - 已有成图/视频不会被静默覆盖或默认复用；首次发现历史产物会暂停，检查后需用 `resolve-human --resolution-json '{"reuse_existing":true}'` 明确授权复用。进程中断留下的本任务中间产物可通过步骤状态恢复。
-- 生产复用 `forms/<id>` 插件与 `forms/_kit/video_kit.py`，不另写一套渲染和 TTS。
+- 生产复用 `forms/<id>` 插件与 `forms/_kit/video_kit.py`，并尊重 compare/rank/single 等日更形态的专属成片适配器，不另写一套渲染和 TTS。  
+- 检测到 `AI_CAR_LEGACY_VIDEO=1` 时会暂停，避免旧视频目录与新形态目录混用。
 - 视频文件名以台账「视频文件名」列为准，内部生成的图片 stem 视频会在目标不存在时对齐到台账名。
 - 只有单条 preflight 全绿才将任务标为完成；任务结果标记 `awaiting_user_confirmation`，不执行视频号发表。
 - 对外部 TTS/FFmpeg 操作按 at-least-once 处理；异常中间产物不会被当作已通过成片。
