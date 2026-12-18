@@ -16,6 +16,13 @@ class WorkflowRunner:
         self.store = store
 
     def run(self, task_id, steps, resume=True):
+        lease_token = self.store.acquire_task_lease(task_id)
+        try:
+            return self._run_locked(task_id, steps, resume, lease_token)
+        finally:
+            self.store.release_task_lease(task_id, lease_token)
+
+    def _run_locked(self, task_id, steps, resume, lease_token):
         task = self.store.get_task(task_id)
         if task is None:
             raise KeyError("任务不存在：%s" % task_id)
@@ -32,6 +39,7 @@ class WorkflowRunner:
 
         outputs = {}
         for index, step in enumerate(steps):
+            self.store.renew_task_lease(task_id, lease_token)
             row = self.store.ensure_step(
                 task_id, step.name, index, version=step.version,
                 input_data={"task_kind": task["kind"]},
@@ -54,6 +62,9 @@ class WorkflowRunner:
                     "idempotency_key": row["idempotency_key"],
                     "recovered_from_running": (
                         initial_step_status == "running" and attempt == 0
+                    ),
+                    "renew_lease": lambda: self.store.renew_task_lease(
+                        task_id, lease_token
                     ),
                 }
                 try:
