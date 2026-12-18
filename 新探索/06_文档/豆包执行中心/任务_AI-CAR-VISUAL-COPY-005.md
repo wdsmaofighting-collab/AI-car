@@ -34,7 +34,8 @@
    - 将 plan 中素材的车型身份、rights 元数据篡改，media resolver 测试必须失败；
    - 删除图片像素上限或跳过真实解码，图片安全测试必须失败；
    - 放宽 storyboard 连续时间校验、移除照片角色绑定或允许 video 进入 photo 镜头，storyboard 对应测试必须失败；
-   - 在 workflow 中绕过 manifest 回查/图片解码，或在缺少必需照片时仍返回 ready，workflow 对应测试必须失败；\n   - 绕过 shot_id 到 asset_id 的照片帧解析，或允许 graphic 镜头进入照片帧渲染入口，workflow 对应测试必须失败；
+   - 在 workflow 中绕过 manifest 回查/图片解码，或在缺少必需照片时仍返回 ready，workflow 对应测试必须失败；
+   - 绕过 shot_id 到 asset_id 的照片帧解析，或允许 graphic 镜头进入照片帧渲染入口，workflow 对应测试必须失败；
    - 删除 photo motion 的 progress 边界或允许未知 motion preset，媒体测试必须失败；
    - 任一变异均在临时副本执行，不改正式 worktree。
 5. 运行 compileall，记录退出码。
