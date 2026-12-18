@@ -13,6 +13,9 @@
 from core.editorial.loader import load_configs, LoadStats
 from core.editorial.models import ConfigRow, ScanResult, TopicCandidate
 from core.editorial.visual_plan import build_visual_plan
+from core.editorial.visual_media import (
+    resolve_plan_assets, open_image_asset, cover_crop, paste_photo_panel,
+)
 from core.editorial.prices import parse_price_wan, price_yuan, wan_text
 from core.editorial.topics import (
     MIN_EV_GAP_KM,
@@ -28,5 +31,6 @@ __all__ = [
     "load_configs", "LoadStats", "ConfigRow", "ScanResult", "TopicCandidate",
     "parse_price_wan", "price_yuan", "wan_text",
     "scan", "scan_same_price_ev", "scan_payback_hev", "payback_km",
-    "OIL_PRICE_DEFAULT", "MIN_EV_GAP_KM", "MAX_HEV_DIFF_YUAN", "build_visual_plan",
+    "OIL_PRICE_DEFAULT", "MIN_EV_GAP_KM", "MAX_HEV_DIFF_YUAN", "build_visual_plan", "resolve_plan_assets", "open_image_asset",
+    "cover_crop", "paste_photo_panel",
 ]
