@@ -21,6 +21,9 @@ class WorkflowRunner:
             raise KeyError("任务不存在：%s" % task_id)
         if task["status"] == TASK_COMPLETED:
             return WorkflowResult(task_id, TASK_COMPLETED, task.get("result") or {})
+        names = [step.name for step in steps]
+        if len(names) != len(set(names)):
+            raise ValueError("同一工作流内 step.name 必须唯一")
         if task["status"] == TASK_FAILED and not resume:
             raise ValueError("任务已失败；需显式允许 resume 才能重试")
         if task["status"] == TASK_NEEDS_HUMAN:
