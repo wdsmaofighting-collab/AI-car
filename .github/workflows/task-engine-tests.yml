@@ -18,7 +18,7 @@ on:
       - "新探索/05_脚本/forms/**"
       - ".github/workflows/task-engine-tests.yml"
   push:
-    branches: [feat/ai-car-2.0-phase1-audit]
+    branches: [feat/ai-car-2.0-phase1-audit, feat/ai-car-visual-copy-upgrade]
     paths:
       - "新探索/05_脚本/core/**"
       - "新探索/05_脚本/tests/**"
