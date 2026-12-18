@@ -190,7 +190,10 @@ def build_content_steps(store):
 
     def compose_video(ctx):
         from forms import get_form
+        from forms.base import FormPlugin
+        from forms._kit.plugin_base import KitPlugin
         from forms._kit import video_kit
+        from api import video as video_api
         from core import config as C
 
         meta = ctx["outputs"]["validate_input"]
@@ -230,16 +233,25 @@ def build_content_steps(store):
             result = {"mp4": target, "recovered": True}
         else:
             plugin = get_form(meta["form_id"])
-            copy = plugin.compose_copy(rec, index)
-            if not (copy or {}).get("配音"):
-                raise HumanInterventionRequired("插件没有生成有效口播")
-            ctx["renew_lease"]()
-            result = video_kit.compose(
-                meta["image_path"], copy,
-                form_id=meta["form_id"], idx=index,
-                force=False, card_lead=getattr(C, "CARD_LEAD", 0.3),
-            )
-            ctx["renew_lease"]()
+            compose_impl = getattr(type(plugin), "compose_video", None)
+            if compose_impl not in (FormPlugin.compose_video, KitPlugin.compose_video):
+                # 日更形态可能有专属 voice/video 适配器，必须遵循插件自己的成片实现。
+                ctx["renew_lease"]()
+                result = video_api.compose_one(rec, index, force=False)
+                ctx["renew_lease"]()
+            else:
+                # 通用形态直接调用 video_kit，避免 recipes.video 再次重绘已有成图。
+                copy = plugin.compose_copy(rec, index)
+                if not (copy or {}).get("配音"):
+                    raise HumanInterventionRequired("插件没有生成有效口播")
+                bgm = video_api.bgm_for(index, (rec.get("BGM") or "").strip())
+                ctx["renew_lease"]()
+                result = video_kit.compose(
+                    meta["image_path"], copy, bgm=bgm,
+                    form_id=meta["form_id"], idx=index,
+                    force=False, card_lead=getattr(C, "CARD_LEAD", 0.3),
+                )
+                ctx["renew_lease"]()
             if not result.get("ok"):
                 if os.path.exists(generated):
                     if os.path.getsize(generated) < 1000000:
