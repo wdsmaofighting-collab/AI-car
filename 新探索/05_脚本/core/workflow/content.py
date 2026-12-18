@@ -228,11 +228,13 @@ def build_content_steps(store):
             copy = plugin.compose_copy(rec, index)
             if not (copy or {}).get("配音"):
                 raise HumanInterventionRequired("插件没有生成有效口播")
+            ctx["renew_lease"]()
             result = video_kit.compose(
                 meta["image_path"], copy,
                 form_id=meta["form_id"], idx=index,
                 force=False, card_lead=getattr(C, "CARD_LEAD", 0.3),
             )
+            ctx["renew_lease"]()
             if not result.get("ok"):
                 if os.path.exists(generated):
                     if os.path.getsize(generated) < 1000000:
