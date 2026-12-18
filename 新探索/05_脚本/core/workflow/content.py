@@ -1,0 +1,252 @@
+# -*- coding: utf-8 -*-
+"""单条内容生产工作流：复用现有 17 形态插件与 _kit 视频能力。
+
+只消费已存在的排期台账，不抓取/刷新数据，不改台账，不执行发布。
+输出必须通过现有 preflight.py --new 闸门。
+"""
+import os
+import subprocess
+import sys
+
+from core.tasks.models import WorkflowStep, HumanInterventionRequired
+
+
+def _load_record(payload):
+    from api import image as image_api
+
+    schedule = payload["schedule_path"]
+    key = payload["key"]
+    if not os.path.isfile(schedule):
+        raise HumanInterventionRequired("排期台账不存在：" + schedule)
+    rows = image_api.load_rows(schedule)
+    found = [(i, r) for i, r in enumerate(rows) if image_api.key_of(r) == key]
+    if len(found) != 1:
+        raise HumanInterventionRequired(
+            "台账 key 必须唯一且存在：%s（匹配 %d 条）" % (key, len(found))
+        )
+    return found[0]
+
+
+def _paths(payload, rec):
+    from core import config as C
+
+    image_name = (rec.get("成图") or "").strip()
+    video_name = (rec.get("视频文件名") or "").strip()
+    if not image_name or os.path.basename(image_name) != image_name:
+        raise HumanInterventionRequired("台账「成图」字段为空或包含路径穿越")
+    if (not video_name or os.path.basename(video_name) != video_name
+            or not video_name.lower().endswith(".mp4")):
+        raise HumanInterventionRequired("台账「视频文件名」字段不合法")
+    video_dir = os.path.join(C.OUTDIR, "新形态")
+    image_path = os.path.join(C.IMGDIR, image_name)
+    video_path = os.path.join(video_dir, video_name)
+    cover_path = os.path.join(
+        video_dir, "_cover",
+        os.path.splitext(image_name)[0] + "_封面.png"
+    )
+    generated_video = os.path.join(
+        video_dir, os.path.splitext(image_name)[0] + ".mp4"
+    )
+    return {
+        "image_path": image_path,
+        "video_dir": video_dir,
+        "video_path": video_path,
+        "generated_video": generated_video,
+        "cover_path": cover_path,
+        "schedule_path": payload["schedule_path"],
+        "key": payload["key"],
+    }
+
+
+def build_content_steps(store):
+    """返回单条内容工作流步骤；store 由调用方注入，便于测试和替换。"""
+
+    def validate_input(ctx):
+        from forms import get_form
+
+        index, rec = _load_record(ctx["payload"])
+        form_id = (rec.get("形态") or "compare").strip().lower()
+        plugin = get_form(form_id)
+        problems = plugin.check(rec, None)
+        if problems:
+            raise HumanInterventionRequired(
+                "形态自检未通过：%s" % "；".join(str(x) for x in problems)
+            )
+        paths = _paths(ctx["payload"], rec)
+        store.add_artifact(
+            ctx["task_id"], "schedule", paths["schedule_path"],
+            step_name="validate_input",
+            metadata={"key": paths["key"], "form_id": form_id, "row_index": index},
+        )
+        return {
+            "index": index, "form_id": form_id,
+            "title": rec.get("标题") or rec.get("短标题") or "",
+            "image_path": paths["image_path"],
+            "video_dir": paths["video_dir"],
+            "video_path": paths["video_path"],
+            "generated_video": paths["generated_video"],
+            "cover_path": paths["cover_path"],
+            "schedule_path": paths["schedule_path"],
+            "key": paths["key"],
+        }
+
+    def render_image(ctx):
+        from forms import get_form
+        from PIL import Image
+
+        index, rec = _load_record(ctx["payload"])
+        meta = ctx["outputs"]["validate_input"]
+        path = meta["image_path"]
+        if os.path.exists(path):
+            try:
+                with Image.open(path) as im:
+                    im.verify()
+                with Image.open(path) as im:
+                    if im.size != (1080, 1920):
+                        raise HumanInterventionRequired(
+                            "已有成图尺寸异常，不自动覆盖：" + str(im.size)
+                        )
+            except HumanInterventionRequired:
+                raise
+            except Exception as exc:
+                raise HumanInterventionRequired(
+                    "已有成图无法读取，不自动覆盖：%s" % exc
+                )
+        else:
+            plugin = get_form(meta["form_id"])
+            produced = plugin.render(rec, index)
+            if not produced or not os.path.isfile(produced):
+                raise RuntimeError("形态插件未生成成图")
+            if os.path.abspath(produced) != os.path.abspath(path):
+                if os.path.exists(path):
+                    raise HumanInterventionRequired("目标成图已存在，拒绝覆盖")
+                os.replace(produced, path)
+            with Image.open(path) as im:
+                im.verify()
+            with Image.open(path) as im:
+                if im.size != (1080, 1920):
+                    raise HumanInterventionRequired(
+                        "成图尺寸异常：%s" % (im.size,)
+                    )
+        store.add_artifact(
+            ctx["task_id"], "image", path, step_name="render_image",
+            metadata={"form_id": meta["form_id"], "size": os.path.getsize(path)},
+        )
+        return {"image_path": path, "bytes": os.path.getsize(path)}
+
+    def compose_video(ctx):
+        from forms import get_form
+        from forms._kit import video_kit
+        from core import config as C
+
+        index, rec = _load_record(ctx["payload"])
+        meta = ctx["outputs"]["validate_input"]
+        target = meta["video_path"]
+        generated = meta["generated_video"]
+        os.makedirs(meta["video_dir"], exist_ok=True)
+
+        if os.path.exists(target):
+            if os.path.getsize(target) < 1000000:
+                raise HumanInterventionRequired("目标视频已存在但体积异常，拒绝覆盖")
+            result = {"mp4": target, "skipped": True}
+        elif os.path.exists(generated):
+            # 可能是上次进程在视频写完、改名入账前中断留下的文件。
+            if os.path.getsize(generated) < 1000000:
+                raise HumanInterventionRequired(
+                    "发现疑似未完成的中间视频，需检查后再继续：" + generated
+                )
+            os.replace(generated, target)
+            result = {"mp4": target, "recovered": True}
+        else:
+            plugin = get_form(meta["form_id"])
+            copy = plugin.compose_copy(rec, index)
+            if not (copy or {}).get("配音"):
+                raise HumanInterventionRequired("插件没有生成有效口播")
+            result = video_kit.compose(
+                meta["image_path"], copy,
+                form_id=meta["form_id"], idx=index,
+                force=False, card_lead=getattr(C, "CARD_LEAD", 0.3),
+            )
+            if not result.get("ok"):
+                if os.path.exists(generated) and os.path.getsize(generated) < 1000000:
+                    try:
+                        os.remove(generated)
+                    except OSError:
+                        pass
+                raise RuntimeError("视频合成失败：%s" % result.get("reason"))
+            produced = result.get("mp4")
+            if not produced or not os.path.isfile(produced):
+                raise RuntimeError("视频合成返回成功但找不到 MP4")
+            if os.path.abspath(produced) != os.path.abspath(target):
+                if os.path.exists(target):
+                    raise HumanInterventionRequired("目标视频已存在，拒绝覆盖")
+                os.replace(produced, target)
+            result["mp4"] = target
+
+        if os.path.getsize(target) < 1000000:
+            raise HumanInterventionRequired("成片体积异常，停止后续检查")
+        store.add_artifact(
+            ctx["task_id"], "video", target, step_name="compose_video",
+            metadata={"bytes": os.path.getsize(target), "skipped": bool(result.get("skipped"))},
+        )
+        cover = meta["cover_path"]
+        if os.path.isfile(cover):
+            store.add_artifact(
+                ctx["task_id"], "cover", cover, step_name="compose_video",
+                metadata={"bytes": os.path.getsize(cover)},
+            )
+        voice = result.get("voice")
+        if voice and os.path.isfile(voice):
+            store.add_artifact(
+                ctx["task_id"], "audio", voice, step_name="compose_video",
+                metadata={"bytes": os.path.getsize(voice)},
+            )
+        return {
+            "video_path": target,
+            "cover_path": cover if os.path.isfile(cover) else None,
+            "skipped": bool(result.get("skipped")),
+            "warning": result.get("warn"),
+        }
+
+    def quality_gate(ctx):
+        meta = ctx["outputs"]["validate_input"]
+        script_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        preflight = os.path.join(script_dir, "preflight.py")
+        cmd = [
+            sys.executable, preflight,
+            "--sched", meta["schedule_path"],
+            "--outdir", meta["video_dir"],
+            "--key", meta["key"],
+            "--new",
+        ]
+        proc = subprocess.run(
+            cmd, cwd=script_dir, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=300,
+        )
+        report = os.path.join(meta["video_dir"], "_preflight.json")
+        if proc.returncode != 0:
+            detail = (proc.stdout or "") + "\n" + (proc.stderr or "")
+            raise HumanInterventionRequired(
+                "发布前预检未通过（退出码 %d）：%s" %
+                (proc.returncode, detail[-5000:])
+            )
+        if not os.path.isfile(report):
+            raise RuntimeError("预检返回成功但未生成 _preflight.json")
+        store.add_artifact(
+            ctx["task_id"], "quality_report", report,
+            step_name="quality_gate",
+            metadata={"mode": "new", "key": meta["key"]},
+        )
+        return {
+            "quality": "passed",
+            "quality_report": report,
+            "publish_state": "awaiting_user_confirmation",
+            "note": "生产与预检完成；最终发布仍需用户确认。",
+        }
+
+    return [
+        WorkflowStep("validate_input", validate_input, max_attempts=1),
+        WorkflowStep("render_image", render_image, max_attempts=1),
+        WorkflowStep("compose_video", compose_video, max_attempts=2),
+        WorkflowStep("quality_gate", quality_gate, max_attempts=1),
+    ]
