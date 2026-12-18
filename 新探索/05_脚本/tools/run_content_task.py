@@ -88,8 +88,12 @@ def main(argv=None):
     if not os.path.isabs(schedule):
         schedule = os.path.join(BASE, schedule)
     schedule = os.path.abspath(schedule)
+    from core.workflow.content import file_sha256
+    from core.workflow.ids import content_task_id
+
     payload = {
         "schedule_path": schedule,
+        "schedule_sha256": file_sha256(schedule),
         "key": args.key,
         "week": args.week,
         "period": args.period,
@@ -106,7 +110,16 @@ def main(argv=None):
         return 0 if not report["problems"] else 1
 
     store = TaskStore(args.db)
-    task = store.create_task("content_production", payload)
+    task_id = content_task_id(args.period, args.week, args.key)
+    task = store.get_task(task_id)
+    if task is None:
+        task = store.create_task("content_production", payload, task_id=task_id)
+    elif (
+        task["kind"] != "content_production"
+        or task["payload"].get("schedule_sha256") != payload["schedule_sha256"]
+        or task["payload"].get("schedule_path") != schedule
+    ):
+        ap.error("该期次/条目已有不同排期快照的任务；请先核对任务，不要覆盖旧任务。")
     steps = __import__(
         "core.workflow.content", fromlist=["build_content_steps"]
     ).build_content_steps(store)
