@@ -18,10 +18,11 @@ from pathlib import Path
 from core.tasks.models import (
     TASK_STATUSES, TASK_TRANSITIONS, STEP_STATUSES,
     TASK_PENDING, TASK_RUNNING, TASK_COMPLETED, TASK_FAILED, TASK_NEEDS_HUMAN,
-    STEP_PENDING, TaskStateConflict, LeaseLost,
+    STEP_PENDING, TaskStateConflict, LeaseLost, StepInputConflict,
+    HumanInterventionRequired,
 )
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 # 租约最小有效期；默认仍是 3600 秒，这里只放宽下限以便短租约场景（测试、心跳验证）。
 MIN_LEASE_SECONDS = 1
@@ -48,6 +49,13 @@ def default_db_path():
 
 def _json_dump(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"), default=str)
+
+
+def canonical_json(value):
+    """规范化 JSON：键排序、无空格，用于输入摘要，保证 key 顺序不影响身份。"""
+    return json.dumps(
+        value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str
+    )
 
 
 def _json_load(value, fallback=None):
@@ -111,6 +119,7 @@ class TaskStore:
                     status TEXT NOT NULL,
                     idempotency_key TEXT NOT NULL,
                     input_json TEXT,
+                    input_digest TEXT NOT NULL DEFAULT '',
                     output_json TEXT,
                     attempts INTEGER NOT NULL DEFAULT 0,
                     error TEXT,
@@ -184,6 +193,7 @@ class TaskStore:
         additions = {
             "tasks": (("lease_generation", "INTEGER NOT NULL DEFAULT 0"),),
             "task_leases": (("generation", "INTEGER NOT NULL DEFAULT 0"),),
+            "task_steps": (("input_digest", "TEXT NOT NULL DEFAULT ''"),),
         }
         for table, columns in additions.items():
             existing = {row["name"] for row in conn.execute(
@@ -324,8 +334,16 @@ class TaskStore:
 
     def ensure_step(self, task_id, step_name, step_order, version="1",
                     input_data=None, fence=None):
+        """登记步骤身份。身份 = task_id + step_name + version + 规范化输入摘要。
+
+        输入发生变化时明确拒绝复用旧 output，绝不静默用旧结果处理新输入。
+        """
         idem = hashlib.sha256(
             ("%s:%s:%s" % (task_id, step_name, version)).encode("utf-8")
+        ).hexdigest()
+        normalized_input = input_data or {}
+        digest = hashlib.sha256(
+            canonical_json(normalized_input).encode("utf-8")
         ).hexdigest()
         now = utc_now()
         with self._connect() as conn:
@@ -334,10 +352,10 @@ class TaskStore:
             conn.execute(
                 """INSERT OR IGNORE INTO task_steps
                    (task_id, step_name, step_order, status, idempotency_key,
-                    input_json, updated_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                    input_json, input_digest, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                 (task_id, step_name, int(step_order), STEP_PENDING, idem,
-                 _json_dump(input_data or {}), now),
+                 _json_dump(normalized_input), digest, now),
             )
             row = conn.execute(
                 "SELECT * FROM task_steps WHERE task_id=? AND step_name=?",
@@ -347,6 +365,32 @@ class TaskStore:
                 raise ValueError(
                     "步骤版本已变化，请使用新的 step name 或显式迁移：%s" % step_name
                 )
+            stored = row["input_digest"] or ""
+            if stored and stored != digest:
+                raise StepInputConflict(
+                    "步骤输入已变化，拒绝复用旧结果：%s（旧 %s / 新 %s）；"
+                    "如需按新输入重跑，请使用新的 step name。" %
+                    (step_name, stored[:12], digest[:12])
+                )
+            if not stored:
+                # 旧库遗留行没有摘要：只有“从未执行过”的步骤可以补登记；
+                # 已有执行记录的步骤无法证明本次输入与历史一致，必须转人工。
+                if row["status"] != STEP_PENDING or (row["output_json"] or ""):
+                    raise HumanInterventionRequired(
+                        "步骤「%s」缺少输入摘要且已有执行记录，无法证明本次输入与历史一致；"
+                        "请核对后使用新的 step name 重跑，或人工确认复用。" % step_name
+                    )
+                conn.execute(
+                    """UPDATE task_steps SET input_digest=?, updated_at=?
+                       WHERE task_id=? AND step_name=? AND (input_digest IS NULL OR input_digest='')""",
+                    (digest, now, task_id, step_name),
+                )
+                self._event(conn, task_id, step_name, "step_input_backfilled",
+                            "旧步骤输入摘要已补登记", {"input_digest": digest})
+                row = conn.execute(
+                    "SELECT * FROM task_steps WHERE task_id=? AND step_name=?",
+                    (task_id, step_name),
+                ).fetchone()
             decoded = self._decode_step(row)
         return decoded
 

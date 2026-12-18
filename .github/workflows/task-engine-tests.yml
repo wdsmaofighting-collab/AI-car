@@ -5,24 +5,22 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "新探索/05_脚本/core/tasks/**"
-      - "新探索/05_脚本/core/workflow/**"
-      - "新探索/05_脚本/core/evidence/**"
+      - "新探索/05_脚本/core/**"
       - "新探索/05_脚本/tests/**"
       - "新探索/05_脚本/tools/taskctl.py"
       - "新探索/05_脚本/tools/run_content_task.py"
       - "新探索/05_脚本/tools/run_week_task.py"
+      - "新探索/05_脚本/preflight.py"
       - ".github/workflows/task-engine-tests.yml"
   push:
     branches: [feat/ai-car-2.0-phase1-audit]
     paths:
-      - "新探索/05_脚本/core/tasks/**"
-      - "新探索/05_脚本/core/workflow/**"
-      - "新探索/05_脚本/core/evidence/**"
+      - "新探索/05_脚本/core/**"
       - "新探索/05_脚本/tests/**"
       - "新探索/05_脚本/tools/taskctl.py"
       - "新探索/05_脚本/tools/run_content_task.py"
       - "新探索/05_脚本/tools/run_week_task.py"
+      - "新探索/05_脚本/preflight.py"
       - ".github/workflows/task-engine-tests.yml"
 
 permissions:
@@ -44,7 +42,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Compile new modules
         working-directory: 新探索/05_脚本
-        run: python -m compileall -q core/tasks core/workflow core/evidence tools/taskctl.py tools/run_content_task.py tools/run_week_task.py
+        run: python -m compileall -q core/tasks core/workflow core/evidence tools/taskctl.py tools/run_content_task.py tools/run_week_task.py preflight.py
       - name: Run task engine tests
         working-directory: 新探索/05_脚本
         run: python -m unittest discover -s tests -v

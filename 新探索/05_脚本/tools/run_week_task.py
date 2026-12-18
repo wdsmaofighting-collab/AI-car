@@ -35,6 +35,10 @@ def main(argv=None):
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--run", action="store_true", help="实际执行 21 条生产和全周预检")
     mode.add_argument("--resume", metavar="TASK_ID", help="恢复已有周任务")
+    ap.add_argument("--rebuild-task", dest="rebuild_task", action="store_true",
+                    help="台账快照已变化时，按当前台账新建一个快照周任务（旧任务保留不动）")
+    ap.add_argument("--confirm-snapshot", metavar="SHA256", default=None,
+                    help="确认当前台账 SHA256，仅在 --rebuild-task 时使用")
     args = ap.parse_args(argv)
 
     if args.resume:
@@ -70,18 +74,23 @@ def main(argv=None):
     schedule = os.path.abspath(schedule)
     from core.workflow.content import file_sha256
     from core.workflow.ids import weekly_task_id
+    from core.workflow.snapshot import output_roots, rebuild_salt
 
     try:
         schedule_hash = file_sha256(schedule)
     except OSError as exc:
         ap.error("无法读取排期台账：%s" % exc)
+    salt = rebuild_salt(args, schedule_hash)
     payload = {
         "schedule_path": schedule,
         "schedule_sha256": schedule_hash,
         "week": args.week,
         "period": args.period,
         "reuse_existing": bool(args.reuse_existing),
+        "output_paths": output_roots(BASE, args.period, args.week),
     }
+    if salt:
+        payload["snapshot_salt"] = salt
     _configure(payload)
 
     from core.workflow.weekly import inspect_week, build_week_steps
@@ -96,7 +105,7 @@ def main(argv=None):
         return 0
 
     store = TaskStore(args.db)
-    task_id = weekly_task_id(args.period, args.week)
+    task_id = weekly_task_id(args.period, args.week, snapshot=payload.get("snapshot_salt"))
     task = store.get_task(task_id)
     if task is None:
         task = store.create_task("weekly_production", payload, task_id=task_id)
@@ -107,7 +116,11 @@ def main(argv=None):
         or bool(task["payload"].get("reuse_existing"))
             != bool(args.reuse_existing)
     ):
-        ap.error("该期次已有不同排期快照的周任务；请核对旧任务，不要覆盖。")
+        ap.error(
+            "该期次已有不同排期快照的周任务，快照不可原地改写。"
+            "确认新台账无误后重建：加 --rebuild-task --confirm-snapshot %s"
+            % schedule_hash
+        )
     result = WorkflowRunner(store).run(
         task_id, build_week_steps(store)
     )

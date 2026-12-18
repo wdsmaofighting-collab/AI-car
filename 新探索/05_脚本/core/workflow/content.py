@@ -25,7 +25,76 @@ def _assert_schedule_unchanged(schedule_path, expected_hash):
     if actual != expected_hash:
         raise HumanInterventionRequired(
             "任务执行期间排期台账发生变化；为避免图文错配，已暂停。"
+            "任务快照不可原地改写：确认新台账无误后，用 run_content_task.py "
+            "--rebuild-task --confirm-snapshot <新台账 SHA256> 建立一个新快照任务。"
         )
+
+
+DEFAULT_CONTENT_PREFLIGHT_TIMEOUT = 900
+
+
+def preflight_timeout(default_seconds):
+    """预检超时可配置；非法值直接拒绝，避免无上限等待。"""
+    raw = (os.environ.get("AI_CAR_PREFLIGHT_TIMEOUT") or "").strip()
+    if not raw:
+        return int(default_seconds)
+    try:
+        value = int(float(raw))
+    except (TypeError, ValueError):
+        raise HumanInterventionRequired(
+            "AI_CAR_PREFLIGHT_TIMEOUT 必须是正整数秒：" + raw
+        )
+    if value <= 0:
+        raise HumanInterventionRequired(
+            "AI_CAR_PREFLIGHT_TIMEOUT 必须大于 0：" + raw
+        )
+    return value
+
+
+def run_preflight(cmd, cwd, timeout):
+    """执行预检子进程。超时转人工闸门并保留现场，不无限等待。"""
+    try:
+        return subprocess.run(
+            cmd, cwd=cwd, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=timeout,
+        )
+    except subprocess.TimeoutExpired as exc:
+        out = exc.stdout if isinstance(exc.stdout, str) else ""
+        err = exc.stderr if isinstance(exc.stderr, str) else ""
+        raise HumanInterventionRequired(
+            "预检超时（%s 秒，可用 AI_CAR_PREFLIGHT_TIMEOUT 调整），已停止等待并保留现场。"
+            "命令：%s；stdout 尾部：%s；stderr 尾部：%s" %
+            (timeout, " ".join(str(x) for x in cmd), (out or "")[-1500:], (err or "")[-1500:])
+        )
+
+
+def evaluate_failed_compose(generated_path):
+    """视频合成失败后的现场处置：只判断是否需要人工，永不删除任何文件。"""
+    if not os.path.exists(generated_path):
+        return {"needs_human": False, "bytes": 0, "path": generated_path}
+    return {
+        "needs_human": True,
+        "bytes": os.path.getsize(generated_path),
+        "path": generated_path,
+    }
+
+
+def frozen_output_paths(payload):
+    """任务创建时固化的输出根目录；缺失即转人工，绝不按当前环境猜测。"""
+    roots = (payload or {}).get("output_paths") or {}
+    imgdir = str(roots.get("imgdir") or "").strip()
+    outdir = str(roots.get("outdir") or "").strip()
+    if not imgdir or not outdir:
+        raise HumanInterventionRequired(
+            "任务缺少固定的输出目录快照（output_paths），无法确定产物应写到哪里；"
+            "请用 run_content_task.py --rebuild-task 重建任务后再执行。"
+        )
+    for label, value in (("imgdir", imgdir), ("outdir", outdir)):
+        if not os.path.isabs(value):
+            raise HumanInterventionRequired(
+                "任务输出目录 %s 不是绝对路径，拒绝使用：%s" % (label, value)
+            )
+    return {"imgdir": os.path.normpath(imgdir), "outdir": os.path.normpath(outdir)}
 
 
 def evaluate_existing_artifact(store, task_id, step_name, payload, kind, path):
@@ -114,8 +183,7 @@ def _load_record_checked(payload, expected_hash):
 
 
 def _paths(payload, rec):
-    from core import config as C
-
+    """产物路径只来自任务 payload 的固定根目录，不读 CAR_PERIOD/CAR_WEEK 等可变配置。"""
     image_name = (rec.get("成图") or "").strip()
     video_name = (rec.get("视频文件名") or "").strip()
     if (not image_name or os.path.basename(image_name) != image_name
@@ -126,8 +194,9 @@ def _paths(payload, rec):
             or "/" in video_name or "\\" in video_name
             or not video_name.lower().endswith(".mp4")):
         raise HumanInterventionRequired("台账「视频文件名」字段不合法")
-    video_dir = os.path.join(C.OUTDIR, "新形态")
-    image_path = os.path.join(C.IMGDIR, image_name)
+    roots = frozen_output_paths(payload)
+    video_dir = os.path.join(roots["outdir"], "新形态")
+    image_path = os.path.join(roots["imgdir"], image_name)
     video_path = os.path.join(video_dir, video_name)
     cover_path = os.path.join(
         video_dir, "_cover",
@@ -310,17 +379,22 @@ def build_content_steps(store):
                 )
                 ctx["renew_lease"]()
             if not result.get("ok"):
-                if os.path.exists(generated):
-                    if os.path.getsize(generated) < 1000000:
-                        try:
-                            os.remove(generated)
-                        except OSError:
-                            pass
-                    else:
-                        raise HumanInterventionRequired(
-                            "视频合成失败但留下较大的中间文件，需检查后再重试：%s" % generated
-                        )
-                raise RuntimeError("视频合成失败：%s" % result.get("reason"))
+                # 失败现场一律保留：不按体积/文件名判断“可删”，交由人工处置。
+                scene = evaluate_failed_compose(generated)
+                store.add_artifact(
+                    ctx["task_id"], "failed_video", generated,
+                    step_name="compose_video",
+                    metadata={
+                        "bytes": scene["bytes"],
+                        "reason": str(result.get("reason"))[:200],
+                        "kept": bool(scene["bytes"]),
+                    },
+                    fence=ctx.get("fence"),
+                )
+                raise RuntimeError(
+                    "视频合成失败：%s；现场文件已保留未删除：%s（%d 字节）"
+                    % (result.get("reason"), generated, scene["bytes"])
+                )
             produced = result.get("mp4") or result.get("out")
             if not produced or not os.path.isfile(produced):
                 raise RuntimeError("视频合成返回成功但找不到 MP4")
@@ -369,20 +443,22 @@ def build_content_steps(store):
         )
         script_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         preflight = os.path.join(script_dir, "preflight.py")
+        from core import config as C
+
+        # 报告写任务专属运行时目录：绝不写进仓库、也绝不覆盖受跟踪的 _preflight.json。
+        report = C.task_report_path(ctx["task_id"], "preflight.json")
+        os.makedirs(os.path.dirname(report), exist_ok=True)
         cmd = [
             sys.executable, preflight,
             "--sched", meta["schedule_path"],
             "--outdir", meta["video_dir"],
             "--key", meta["key"],
             "--new",
+            "--report", report,
         ]
         ctx["renew_lease"]()
-        proc = subprocess.run(
-            cmd, cwd=script_dir, capture_output=True, text=True,
-            encoding="utf-8", errors="replace", timeout=300,
-        )
+        proc = run_preflight(cmd, script_dir, preflight_timeout(DEFAULT_CONTENT_PREFLIGHT_TIMEOUT))
         ctx["renew_lease"]()
-        report = os.path.join(meta["video_dir"], "_preflight.json")
         _assert_schedule_unchanged(
             meta["schedule_path"], meta["schedule_sha256"]
         )

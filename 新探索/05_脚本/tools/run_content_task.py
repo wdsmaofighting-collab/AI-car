@@ -59,6 +59,10 @@ def main(argv=None):
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--run", action="store_true", help="实际生成成图/成片并执行预检")
     mode.add_argument("--resume", metavar="TASK_ID", help="恢复已有任务")
+    ap.add_argument("--rebuild-task", dest="rebuild_task", action="store_true",
+                    help="台账快照已变化时，按当前台账新建一个快照任务（旧任务保留不动）")
+    ap.add_argument("--confirm-snapshot", metavar="SHA256", default=None,
+                    help="确认当前台账 SHA256，仅在 --rebuild-task 时使用")
     args = ap.parse_args(argv)
 
     if args.resume:
@@ -90,18 +94,23 @@ def main(argv=None):
     schedule = os.path.abspath(schedule)
     from core.workflow.content import file_sha256
     from core.workflow.ids import content_task_id
+    from core.workflow.snapshot import output_roots, rebuild_salt
 
     try:
         schedule_hash = file_sha256(schedule)
     except OSError as exc:
         ap.error("无法读取排期台账：%s" % exc)
+    salt = rebuild_salt(args, schedule_hash)
     payload = {
         "schedule_path": schedule,
         "schedule_sha256": schedule_hash,
         "key": args.key,
         "week": args.week,
         "period": args.period,
+        "output_paths": output_roots(BASE, args.period, args.week),
     }
+    if salt:
+        payload["snapshot_salt"] = salt
     _configure(payload)
 
     if not args.run:
@@ -114,7 +123,9 @@ def main(argv=None):
         return 0 if not report["problems"] else 1
 
     store = TaskStore(args.db)
-    task_id = content_task_id(args.period, args.week, args.key)
+    task_id = content_task_id(
+        args.period, args.week, args.key, snapshot=payload.get("snapshot_salt")
+    )
     task = store.get_task(task_id)
     if task is None:
         task = store.create_task("content_production", payload, task_id=task_id)
@@ -123,7 +134,11 @@ def main(argv=None):
         or task["payload"].get("schedule_sha256") != payload["schedule_sha256"]
         or task["payload"].get("schedule_path") != schedule
     ):
-        ap.error("该期次/条目已有不同排期快照的任务；请先核对任务，不要覆盖旧任务。")
+        ap.error(
+            "该期次/条目已有不同排期快照的任务，快照不可原地改写。"
+            "确认新台账无误后重建：加 --rebuild-task --confirm-snapshot %s"
+            % payload["schedule_sha256"]
+        )
     steps = __import__(
         "core.workflow.content", fromlist=["build_content_steps"]
     ).build_content_steps(store)

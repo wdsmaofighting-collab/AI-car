@@ -15,7 +15,12 @@ from core.tasks.models import (
     WorkflowStep, HumanInterventionRequired,
     TASK_COMPLETED, TASK_NEEDS_HUMAN,
 )
-from core.workflow.content import build_content_steps, file_sha256, _assert_schedule_unchanged
+from core.workflow.content import (
+    build_content_steps, file_sha256, _assert_schedule_unchanged,
+    frozen_output_paths, preflight_timeout, run_preflight,
+)
+
+DEFAULT_WEEK_PREFLIGHT_TIMEOUT = 1800
 
 
 def _load_week(payload):
@@ -93,11 +98,19 @@ def _load_week(payload):
 
 def inspect_week(payload):
     """只读 dry-run 摘要；不创建任务、不写任何生产产物。"""
-    from core import config as C
-
     rows = _load_week(payload)
-    imgdir = C.IMGDIR
-    videodir = os.path.join(C.OUTDIR, "新形态")
+    try:
+        roots = frozen_output_paths(payload)
+    except HumanInterventionRequired:
+        # dry-run 允许任务尚未固化的历史 payload，只读展示当前配置目录。
+        from core import config as C
+
+        roots = {
+            "imgdir": C.IMGDIR,
+            "outdir": C.OUTDIR,
+        }
+    imgdir = roots["imgdir"]
+    videodir = os.path.join(roots["outdir"], "新形态")
     existing_images = sum(
         1 for row in rows
         if os.path.isfile(os.path.join(imgdir, row["成图"]))
@@ -129,6 +142,7 @@ def produce_week(store, ctx, child_steps_factory=None):
     payload = ctx["payload"]
     parent_id = ctx["task_id"]
     keys = ctx["outputs"]["validate_week"]["keys"]
+    output_roots = frozen_output_paths(payload)
     _assert_schedule_unchanged(
         payload["schedule_path"],
         ctx["outputs"]["validate_week"]["schedule_sha256"],
@@ -142,7 +156,8 @@ def produce_week(store, ctx, child_steps_factory=None):
     for key in keys:
         ctx["renew_lease"]()
         child_id = content_task_id(
-            payload.get("period", "本周"), payload["week"], key
+            payload.get("period", "本周"), payload["week"], key,
+            snapshot=payload.get("snapshot_salt"),
         )
         child_payload = {
             "schedule_path": payload["schedule_path"],
@@ -150,6 +165,7 @@ def produce_week(store, ctx, child_steps_factory=None):
             "week": payload["week"],
             "period": payload.get("period", "本周"),
             "schedule_sha256": ctx["outputs"]["validate_week"]["schedule_sha256"],
+            "output_paths": dict(output_roots),
         }
         if payload.get("reuse_existing"):
             child_payload["approved_existing"] = [
@@ -251,25 +267,27 @@ def build_week_steps(store, child_steps_factory=None):
         payload = ctx["payload"]
         script_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         preflight = os.path.join(script_dir, "preflight.py")
-        outdir = os.path.join(C.OUTDIR, "新形态")
+        outdir = os.path.join(frozen_output_paths(payload)["outdir"], "新形态")
         _assert_schedule_unchanged(
             payload["schedule_path"],
             ctx["outputs"]["validate_week"]["schedule_sha256"],
         )
         os.makedirs(outdir, exist_ok=True)
+        # 全周预检报告写到任务专属运行时目录，不进仓库、不覆盖受跟踪文件。
+        report = C.task_report_path(ctx["task_id"], "week_preflight.json")
+        os.makedirs(os.path.dirname(report), exist_ok=True)
         cmd = [
             sys.executable, preflight,
             "--sched", payload["schedule_path"],
             "--outdir", outdir,
             "--new",
+            "--report", report,
         ]
         ctx["renew_lease"]()
-        proc = subprocess.run(
-            cmd, cwd=script_dir, capture_output=True, text=True,
-            encoding="utf-8", errors="replace", timeout=600,
+        proc = run_preflight(
+            cmd, script_dir, preflight_timeout(DEFAULT_WEEK_PREFLIGHT_TIMEOUT)
         )
         ctx["renew_lease"]()
-        report = os.path.join(outdir, "_preflight.json")
         _assert_schedule_unchanged(
             payload["schedule_path"],
             ctx["outputs"]["validate_week"]["schedule_sha256"],

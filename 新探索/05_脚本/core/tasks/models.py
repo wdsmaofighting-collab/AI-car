@@ -66,3 +66,7 @@ class TaskStateConflict(RuntimeError):
 
 class LeaseLost(RuntimeError):
     """执行租约丢失、过期或被其他执行者接管：本进程不得继续写入。"""
+
+
+class StepInputConflict(ValueError):
+    """同一步骤的输入发生变化：不得继续复用旧 output。"""
