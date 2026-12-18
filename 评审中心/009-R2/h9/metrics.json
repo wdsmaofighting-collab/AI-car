@@ -1,0 +1,101 @@
+{
+  "id": "h9",
+  "name": "车位实验室H9",
+  "subject": "哈弗H9 2026款 2.0T汽油四驱探境版",
+  "video_file": "sample.mp4",
+  "video_sha256": "9073ac7b6852f86e4e0fbb0d7b690502cef6b21fa8ccf844f46cd62be8829248",
+  "video_bytes": 390364,
+  "resolution": "1080x1920",
+  "duration_seconds": 9.6,
+  "fps": "30/1",
+  "frames": 288,
+  "video_codec": "h264",
+  "pixel_format": "yuv420p",
+  "audio_codec": "aac",
+  "audio_sample_rate": 44100,
+  "audio_channels": 1,
+  "voice_text": "车宽一米九七六，车位两米四，居中停每边约二十一厘米。",
+  "voice_chars": 26,
+  "voice_seconds_in_video": 5.18,
+  "key_numbers": [
+    "车长 5070 mm / 车宽 1976 mm",
+    "车位 2.4 m 宽：居中每侧 21.2 cm",
+    "车位 2.6 m 宽：居中每侧 31.2 cm",
+    "未计后视镜与开门空间"
+  ],
+  "formulas": [
+    [
+      "每侧余量",
+      "(车位宽 − 车宽) ÷ 2（居中停放）"
+    ],
+    [
+      "2.4 米",
+      "(2.400 − 1.976)/2 = 0.212 m = 21.2 cm"
+    ],
+    [
+      "2.6 米",
+      "(2.600 − 1.976)/2 = 0.312 m = 31.2 cm"
+    ],
+    [
+      "比例尺",
+      "车长车宽同一 scale：165 像素/米；车长 5.07 m → 836.6 px"
+    ],
+    [
+      "未计",
+      "后视镜宽度、开门空间、车位线内净宽误差"
+    ]
+  ],
+  "data_source": {
+    "table": "新探索/02_参数库/车型配置总表.csv",
+    "table_sha256": "6357c7131814abe0fb24308802ba6da0ef5e7955104952e1c038a3fe1288db8c",
+    "rows": "2026 款，按车系+年款+档位全等匹配"
+  },
+  "preflight": {
+    "mode": "new",
+    "ok": true,
+    "fails": [],
+    "metrics": {
+      "能耗_车A": "纯油 能耗齐全",
+      "bytes": 390364,
+      "frames": 288,
+      "duration": 9.6,
+      "size": "1080x1920",
+      "audio": true,
+      "first_std": 38.3,
+      "dark_pct": 95.9,
+      "cover_diff": 1.2
+    },
+    "report": "本目录 metrics.json（原始报告未入库，含本机路径）"
+  },
+  "derived": {
+    "grid_note": "grid.jpg 由 sample.mp4 按 0/1.2/2.4/3.6/4.8/6.0/7.2/8.4/9.5 秒解码，3×3 拼接，1080×1920 JPEG",
+    "frames_note": "frames/ 每 0.5 秒一帧（帧号 0,15,…,285）+ 第 287 帧，540×960 JPEG，共 21 张",
+    "frames": [
+      "f000.jpg",
+      "f015.jpg",
+      "f030.jpg",
+      "f045.jpg",
+      "f060.jpg",
+      "f075.jpg",
+      "f090.jpg",
+      "f105.jpg",
+      "f120.jpg",
+      "f135.jpg",
+      "f150.jpg",
+      "f165.jpg",
+      "f180.jpg",
+      "f195.jpg",
+      "f210.jpg",
+      "f225.jpg",
+      "f240.jpg",
+      "f255.jpg",
+      "f270.jpg",
+      "f285.jpg",
+      "f287.jpg"
+    ],
+    "voice_note": "voice.wav 从 sample.mp4 音轨转出，PCM 16bit / 单声道 / 16000Hz"
+  },
+  "render_version": "009r2",
+  "production": false,
+  "note": "实验样片，不接管生产；候选默认 provisional"
+}

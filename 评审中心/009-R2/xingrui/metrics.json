@@ -1,0 +1,93 @@
+{
+  "id": "xingrui",
+  "name": "星瑞混动回本",
+  "subject": "吉利星瑞 2026款 东方曜1.5TD惊鸿版 vs i-HEV智擎混动凌云版",
+  "video_file": "sample.mp4",
+  "video_sha256": "51ac84d85b5e1aa559eb42abc4d1d29bf462cf041720a90eeba3055ae2f15a35",
+  "video_bytes": 390947,
+  "resolution": "1080x1920",
+  "duration_seconds": 9.6,
+  "fps": "30/1",
+  "frames": 288,
+  "video_codec": "h264",
+  "pixel_format": "yuv420p",
+  "audio_codec": "aac",
+  "audio_sample_rate": 44100,
+  "audio_channels": 1,
+  "voice_text": "混动贵六千，油价按七块五一升，只算油钱，约三万六千公里抵回差价。",
+  "voice_chars": 32,
+  "voice_seconds_in_video": 6.4,
+  "key_numbers": [
+    "指导价 9.87 万 vs 10.47 万，差价 6000 元",
+    "WLTC 6.2 L/100km vs 3.98 L/100km",
+    "油价假设 7.50 元/L，每百公里省 16.65 元",
+    "回本里程 36,036 km（只算油费）"
+  ],
+  "formulas": [
+    [
+      "汽油累计成本",
+      "里程/100 × 6.2 × 7.50 元/升"
+    ],
+    [
+      "混动累计成本",
+      "6000 元指导价差 + 里程/100 × 3.98 × 7.50"
+    ],
+    [
+      "回本里程",
+      "6000 ÷ [(6.2 − 3.98) × 7.50] × 100 ≈ 36,036 km"
+    ]
+  ],
+  "data_source": {
+    "table": "新探索/02_参数库/车型配置总表.csv",
+    "table_sha256": "6357c7131814abe0fb24308802ba6da0ef5e7955104952e1c038a3fe1288db8c",
+    "rows": "2026 款，按车系+年款+档位全等匹配"
+  },
+  "preflight": {
+    "mode": "new",
+    "ok": true,
+    "fails": [],
+    "metrics": {
+      "能耗_车A": "纯油 能耗齐全",
+      "bytes": 390947,
+      "frames": 288,
+      "duration": 9.6,
+      "size": "1080x1920",
+      "audio": true,
+      "first_std": 34.3,
+      "dark_pct": 96.42,
+      "cover_diff": 1.3
+    },
+    "report": "本目录 metrics.json（原始报告未入库，含本机路径）"
+  },
+  "derived": {
+    "grid_note": "grid.jpg 由 sample.mp4 按 0/1.2/2.4/3.6/4.8/6.0/7.2/8.4/9.5 秒解码，3×3 拼接，1080×1920 JPEG",
+    "frames_note": "frames/ 每 0.5 秒一帧（帧号 0,15,…,285）+ 第 287 帧，540×960 JPEG，共 21 张",
+    "frames": [
+      "f000.jpg",
+      "f015.jpg",
+      "f030.jpg",
+      "f045.jpg",
+      "f060.jpg",
+      "f075.jpg",
+      "f090.jpg",
+      "f105.jpg",
+      "f120.jpg",
+      "f135.jpg",
+      "f150.jpg",
+      "f165.jpg",
+      "f180.jpg",
+      "f195.jpg",
+      "f210.jpg",
+      "f225.jpg",
+      "f240.jpg",
+      "f255.jpg",
+      "f270.jpg",
+      "f285.jpg",
+      "f287.jpg"
+    ],
+    "voice_note": "voice.wav 从 sample.mp4 音轨转出，PCM 16bit / 单声道 / 16000Hz"
+  },
+  "render_version": "009r2",
+  "production": false,
+  "note": "实验样片，不接管生产；候选默认 provisional"
+}

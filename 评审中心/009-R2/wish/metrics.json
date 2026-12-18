@@ -1,0 +1,89 @@
+{
+  "id": "wish",
+  "name": "星愿同价选择",
+  "subject": "吉利银河星愿 2026款 310km 乘风版 vs 410km 向往版",
+  "video_file": "sample.mp4",
+  "video_sha256": "05e47302f7b8f20d39f0b47ba46d0b4d228e362f832f580ee2fc3f2ca2e6b60d",
+  "video_bytes": 334095,
+  "resolution": "1080x1920",
+  "duration_seconds": 9.6,
+  "fps": "30/1",
+  "frames": 288,
+  "video_codec": "h264",
+  "pixel_format": "yuv420p",
+  "audio_codec": "aac",
+  "audio_sample_rate": 44100,
+  "audio_channels": 1,
+  "voice_text": "同样七万一千八，要全景影像还是要多一百公里续航。",
+  "voice_chars": 24,
+  "voice_seconds_in_video": 4.4,
+  "key_numbers": [
+    "指导价 7.18 万元（两档相同）",
+    "CLTC 310 km / 410 km，差 100 km",
+    "310km 乘风版：360 度全景影像",
+    "410km 向往版：倒车影像"
+  ],
+  "formulas": [
+    [
+      "同价换配置",
+      "两档指导价相等（7.18 万），CLTC 差 100 km；影像配置取自总表『驾驶辅助影像』"
+    ],
+    [
+      "续航差",
+      "410 − 310 = 100 km（CLTC 标称，非实测）"
+    ]
+  ],
+  "data_source": {
+    "table": "新探索/02_参数库/车型配置总表.csv",
+    "table_sha256": "6357c7131814abe0fb24308802ba6da0ef5e7955104952e1c038a3fe1288db8c",
+    "rows": "2026 款，按车系+年款+档位全等匹配"
+  },
+  "preflight": {
+    "mode": "new",
+    "ok": true,
+    "fails": [],
+    "metrics": {
+      "能耗_车A": "纯电 能耗齐全",
+      "bytes": 334095,
+      "frames": 288,
+      "duration": 9.6,
+      "size": "1080x1920",
+      "audio": true,
+      "first_std": 42.9,
+      "dark_pct": 94.43,
+      "cover_diff": 1.4
+    },
+    "report": "本目录 metrics.json（原始报告未入库，含本机路径）"
+  },
+  "derived": {
+    "grid_note": "grid.jpg 由 sample.mp4 按 0/1.2/2.4/3.6/4.8/6.0/7.2/8.4/9.5 秒解码，3×3 拼接，1080×1920 JPEG",
+    "frames_note": "frames/ 每 0.5 秒一帧（帧号 0,15,…,285）+ 第 287 帧，540×960 JPEG，共 21 张",
+    "frames": [
+      "f000.jpg",
+      "f015.jpg",
+      "f030.jpg",
+      "f045.jpg",
+      "f060.jpg",
+      "f075.jpg",
+      "f090.jpg",
+      "f105.jpg",
+      "f120.jpg",
+      "f135.jpg",
+      "f150.jpg",
+      "f165.jpg",
+      "f180.jpg",
+      "f195.jpg",
+      "f210.jpg",
+      "f225.jpg",
+      "f240.jpg",
+      "f255.jpg",
+      "f270.jpg",
+      "f285.jpg",
+      "f287.jpg"
+    ],
+    "voice_note": "voice.wav 从 sample.mp4 音轨转出，PCM 16bit / 单声道 / 16000Hz"
+  },
+  "render_version": "009r2",
+  "production": false,
+  "note": "实验样片，不接管生产；候选默认 provisional"
+}
