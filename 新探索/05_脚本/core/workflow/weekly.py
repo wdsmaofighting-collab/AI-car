@@ -38,7 +38,7 @@ def _load_week(payload):
 
     per_day = collections.defaultdict(list)
     problems = []
-    span = re.match(r"^(\\d{4}-\\d{2}-\\d{2})至\\d{2}-\\d{2}$", payload.get("week", ""))
+    span = re.match(r"^(\d{4}-\d{2}-\d{2})至\d{2}-\d{2}$", payload.get("week", ""))
     if not span:
         raise HumanInterventionRequired("week 参数格式应为 YYYY-MM-DD至MM-DD")
     start_date = datetime.datetime.strptime(span.group(1), "%Y-%m-%d").date()
