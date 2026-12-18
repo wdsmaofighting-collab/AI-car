@@ -10,7 +10,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core.editorial.visual_assets import VisualAssetError
-from core.editorial.visual_workflow import build_visual_package
+from core.editorial.visual_workflow import build_visual_package, render_photo_shot_frame
 
 
 class VisualWorkflowTests(unittest.TestCase):
@@ -51,6 +51,20 @@ class VisualWorkflowTests(unittest.TestCase):
         self.assertEqual(list(package["images"]), ["front-01"])
         self.assertEqual(package["images"]["front-01"].mode, "RGB")
         self.assertEqual(package["images"]["front-01"].size, (320, 180))
+
+    def test_renders_frame_from_photo_shot_motion_preset(self):
+        package = build_visual_package(self.manifest, self.subjects, self.shots)
+        frame = render_photo_shot_frame(package, "hero", 0.5, (360, 640))
+        self.assertEqual(frame.size, (360, 640))
+        self.assertEqual(frame.mode, "RGB")
+
+    def test_rejects_graphic_shot_frame_request(self):
+        shots = [dict(self.shots[0], visual_mode="graphic")]
+        shots[0].pop("subject_id")
+        shots[0].pop("role")
+        package = build_visual_package(self.manifest, self.subjects, shots)
+        with self.assertRaisesRegex(VisualAssetError, "不是 photo 镜头"):
+            render_photo_shot_frame(package, "hero", 0.5, (360, 640))
 
     def test_fails_closed_when_required_photo_missing(self):
         subjects = [dict(self.subjects[0], required_roles=["exterior_front", "interior"])]
