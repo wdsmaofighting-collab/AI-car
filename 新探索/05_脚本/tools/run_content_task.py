@@ -91,9 +91,13 @@ def main(argv=None):
     from core.workflow.content import file_sha256
     from core.workflow.ids import content_task_id
 
+    try:
+        schedule_hash = file_sha256(schedule)
+    except OSError as exc:
+        ap.error("无法读取排期台账：%s" % exc)
     payload = {
         "schedule_path": schedule,
-        "schedule_sha256": file_sha256(schedule),
+        "schedule_sha256": schedule_hash,
         "key": args.key,
         "week": args.week,
         "period": args.period,
