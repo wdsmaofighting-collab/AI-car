@@ -138,6 +138,31 @@ class TaskEngineTests(unittest.TestCase):
         self.assertEqual(second.status, TASK_COMPLETED)
         self.assertEqual(calls["count"], 2)
 
+    def test_interrupted_running_step_is_retried_on_resume(self):
+        task = self.store.create_task("interrupted_test", {})
+        calls = {"count": 0}
+        def interrupted(ctx):
+            calls["count"] += 1
+            if calls["count"] == 1:
+                raise KeyboardInterrupt()
+            return {"recovered": True}
+        steps = [WorkflowStep("render", interrupted, max_attempts=2)]
+        with self.assertRaises(KeyboardInterrupt):
+            self.runner.run(task["task_id"], steps)
+        self.assertEqual(self.store.get_task(task["task_id"])["status"], "running")
+        result = self.runner.run(task["task_id"], steps)
+        self.assertEqual(result.status, TASK_COMPLETED)
+        self.assertEqual(calls["count"], 2)
+
+    def test_duplicate_step_names_are_rejected(self):
+        task = self.store.create_task("duplicate_step", {})
+        steps = [
+            WorkflowStep("same", lambda ctx: {}),
+            WorkflowStep("same", lambda ctx: {}),
+        ]
+        with self.assertRaises(ValueError):
+            self.runner.run(task["task_id"], steps)
+
     def test_illegal_transition_is_rejected(self):
         task = self.store.create_task("transition_test", {})
         with self.assertRaises(ValueError):
