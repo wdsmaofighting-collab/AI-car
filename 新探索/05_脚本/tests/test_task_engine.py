@@ -133,7 +133,12 @@ class TaskEngineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.runner.run(task["task_id"], steps)
         self.store.resolve_human_step(
-            task["task_id"], "verify", {"reviewed_by": "user"}
+            task["task_id"], "verify",
+            {"reviewed_by": "user", "reuse_existing": True},
+        )
+        self.assertEqual(
+            self.store.get_task(task["task_id"])["payload"]["approved_existing"],
+            ["verify"],
         )
         second = self.runner.run(task["task_id"], steps)
         self.assertEqual(second.status, TASK_COMPLETED)
