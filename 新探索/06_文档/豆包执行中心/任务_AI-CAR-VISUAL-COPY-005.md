@@ -1,4 +1,4 @@
-# AI-CAR-VISUAL-COPY-005：回执机制并发初始化与素材路径契约复验
+# AI-CAR-VISUAL-COPY-005：视觉素材、分镜工作流与并发安全复验
 
 ## 任务状态
 当前任务。执行前拉取本分支最新 HEAD，并记录完整 SHA。
@@ -27,7 +27,6 @@
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_media.py" -v`
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_storyboard.py" -v`
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_workflow.py" -v`
-   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_media.py" -v`（含 photo motion）
 3. 并发初始化测试单独连续运行 10 轮；每轮记录退出码。另对全量套件连续运行至少 3 轮，保留完整日志、失败用例名和 traceback。
 4. 做定向变异：
    - 移除 `enable_mechanism` 的机制锁/恢复旧 check-then-act 行为，并发初始化测试必须失败或稳定触发竞争；
@@ -42,7 +41,7 @@
 6. 检查 worktree clean；报告脱敏，不包含本机绝对路径、用户名、素材内容或凭据。
 
 ## 报告
-只新增 `新探索/06_文档/本机测试报告/AI-CAR-VISUAL-COPY-005.md`。报告须记录环境、基线 SHA、所有定向结果（含 visual_media）、10 轮并发初始化结果、3 轮全量结果、变异结果、compileall 和 worktree 状态。
+只新增 `新探索/06_文档/本机测试报告/AI-CAR-VISUAL-COPY-005.md`。报告须记录环境、基线 SHA、所有定向结果（含 visual_media、visual_storyboard、visual_workflow）、10 轮并发初始化结果、3 轮全量结果、变异结果、compileall 和 worktree 状态。
 
 ## 严格禁止
 - 不修改源代码、测试代码、规范或任务文件。
