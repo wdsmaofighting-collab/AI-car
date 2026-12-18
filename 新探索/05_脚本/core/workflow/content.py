@@ -104,6 +104,11 @@ def build_content_steps(store):
                 "排期台账与创建任务时的快照不一致，拒绝使用新旧混合数据。"
             )
         index, rec = _load_record_checked(ctx["payload"], schedule_hash)
+        if os.environ.get("AI_CAR_LEGACY_VIDEO", "") == "1":
+            raise HumanInterventionRequired(
+                "检测到 AI_CAR_LEGACY_VIDEO=1；2.0 工作流只支持新形态 video_kit 输出目录，"
+                "请确认并切回默认新链路后再运行。"
+            )
         form_id = (rec.get("形态") or "compare").strip().lower()
         plugin = get_form(form_id)
         problems = plugin.check(rec, None)
@@ -264,7 +269,7 @@ def build_content_steps(store):
                             "视频合成失败但留下较大的中间文件，需检查后再重试：%s" % generated
                         )
                 raise RuntimeError("视频合成失败：%s" % result.get("reason"))
-            produced = result.get("mp4")
+            produced = result.get("mp4") or result.get("out")
             if not produced or not os.path.isfile(produced):
                 raise RuntimeError("视频合成返回成功但找不到 MP4")
             if os.path.abspath(produced) != os.path.abspath(target):
