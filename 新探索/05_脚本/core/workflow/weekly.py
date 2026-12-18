@@ -38,6 +38,11 @@ def _load_week(payload):
             for name in names
         ):
             raise HumanInterventionRequired("排期字段「%s」包含非法路径" % field)
+        extension = ".png" if field == "成图" else ".mp4"
+        if any(not name.lower().endswith(extension) for name in names):
+            raise HumanInterventionRequired(
+                "排期字段「%s」必须全部使用 %s 文件" % (field, extension)
+            )
 
     per_day = collections.defaultdict(list)
     problems = []
