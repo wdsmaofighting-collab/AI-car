@@ -12,6 +12,8 @@
 1. `publish_gate.enable_mechanism` 与 `mechanism_state` 使用同一跨进程锁，串行化机制标记读取/初始化，避免 Windows 下并发读写 `_mechanism.json` 时 `os.replace` 触发 WinError 5。
 2. `build_visual_plan` 明确声明 `asset_root_ref=manifest.asset_root`、`asset_path_base=manifest_asset_root`；素材 path 相对 manifest asset_root，统一使用正斜杠，不输出根目录绝对路径。
 3. 新增并发机制初始化测试和路径契约测试。
+4. 新增 `visual_media.py`：plan 按 asset_id 回查 manifest，复核车型身份、角色、媒体类型、路径及权利元数据；图片实际解码、EXIF 方向归一、RGB 输出和像素上限；支持等比例 cover 裁切与圆角照片面板合成。
+5. 分镜计划拒绝空主体和重复/非法角色；新增对应测试。
 
 ## 测试步骤
 1. 仓库外 detached worktree，记录 OS、Python、HEAD。
@@ -19,16 +21,19 @@
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_receipt_history_and_move.py" -v`
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_plan.py" -v`
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_assets.py" -v`
+   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_media.py" -v`
 3. 并发初始化测试单独连续运行 10 轮；每轮记录退出码。另对全量套件连续运行至少 3 轮，保留完整日志、失败用例名和 traceback。
 4. 做定向变异：
    - 移除 `enable_mechanism` 的机制锁/恢复旧 check-then-act 行为，并发初始化测试必须失败或稳定触发竞争；
    - 删除 plan 的 `asset_root_ref` 或把 path 改为反斜杠时，路径契约测试必须失败；
+   - 将 plan 中素材的车型身份、rights 元数据篡改，media resolver 测试必须失败；
+   - 删除图片像素上限或跳过真实解码，图片安全测试必须失败；
    - 任一变异均在临时副本执行，不改正式 worktree。
 5. 运行 compileall，记录退出码。
 6. 检查 worktree clean；报告脱敏，不包含本机绝对路径、用户名、素材内容或凭据。
 
 ## 报告
-只新增 `新探索/06_文档/本机测试报告/AI-CAR-VISUAL-COPY-005.md`。报告须记录环境、基线 SHA、所有定向结果、10 轮并发初始化结果、3 轮全量结果、变异结果、compileall 和 worktree 状态。
+只新增 `新探索/06_文档/本机测试报告/AI-CAR-VISUAL-COPY-005.md`。报告须记录环境、基线 SHA、所有定向结果（含 visual_media）、10 轮并发初始化结果、3 轮全量结果、变异结果、compileall 和 worktree 状态。
 
 ## 严格禁止
 - 不修改源代码、测试代码、规范或任务文件。
