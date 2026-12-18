@@ -13,7 +13,10 @@
 2. `build_visual_plan` 明确声明 `asset_root_ref=manifest.asset_root`、`asset_path_base=manifest_asset_root`；素材 path 相对 manifest asset_root，统一使用正斜杠，不输出根目录绝对路径。
 3. 新增并发机制初始化测试和路径契约测试。
 4. 新增 `visual_media.py`：plan 按 asset_id 回查 manifest，复核车型身份、角色、媒体类型、路径及权利元数据；图片实际解码、EXIF 方向归一、RGB 输出和像素上限；支持等比例 cover 裁切与圆角照片面板合成。
-5. 分镜计划拒绝空主体和重复/非法角色；新增对应测试。\n6. 新增 `visual_storyboard.py`：把照片镜头与图形镜头编译为连续时间线；照片镜头必须引用已就绪 plan 中精确主体/角色的 image asset_id；拒绝时间空档、重叠、重复镜头 ID、视频误入照片入口及图形镜头伪绑定照片。输出仅含稳定 asset_id，不输出本机路径。\n7. 新增 `visual_workflow.py`：串联 build_visual_plan、resolve_plan_assets、build_visual_storyboard 和 open_image_asset，统一构建渲染前 package；缺图/配置不匹配/镜头绑定错误/图片解码失败均 fail closed，不写文件、不渲染。\n8. `visual_media.py` 新增 `photo_motion_frame`：提供 static/push_in/pull_out/pan_left/pan_right/drift_up 六种确定性 Ken Burns 单帧生成；校验进度、尺寸和运动预设，不拉伸图像、不改写照片内容。照片镜头可声明 motion，默认 push_in。
+5. 分镜计划拒绝空主体和重复/非法角色；新增对应测试。
+6. 新增 `visual_storyboard.py`：把照片镜头与图形镜头编译为连续时间线；照片镜头必须引用已就绪 plan 中精确主体/角色的 image asset_id；拒绝时间空档、重叠、重复镜头 ID、视频误入照片入口及图形镜头伪绑定照片。输出仅含稳定 asset_id，不输出本机路径。
+7. 新增 `visual_workflow.py`：串联 build_visual_plan、resolve_plan_assets、build_visual_storyboard 和 open_image_asset，统一构建渲染前 package；缺图/配置不匹配/镜头绑定错误/图片解码失败均 fail closed，不写文件、不渲染。
+8. `visual_media.py` 新增 `photo_motion_frame`：提供 static/push_in/pull_out/pan_left/pan_right/drift_up 六种确定性 Ken Burns 单帧生成；校验进度、尺寸和运动预设，不拉伸图像、不改写照片内容。照片镜头可声明 motion，默认 push_in。
 
 ## 测试步骤
 1. 仓库外 detached worktree，记录 OS、Python、HEAD。
@@ -21,13 +24,19 @@
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_receipt_history_and_move.py" -v`
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_plan.py" -v`
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_assets.py" -v`
-   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_media.py" -v`\n   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_storyboard.py" -v`\n   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_workflow.py" -v`\n   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_media.py" -v`（含 photo motion）
+   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_media.py" -v`
+   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_storyboard.py" -v`
+   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_workflow.py" -v`
+   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_media.py" -v`（含 photo motion）
 3. 并发初始化测试单独连续运行 10 轮；每轮记录退出码。另对全量套件连续运行至少 3 轮，保留完整日志、失败用例名和 traceback。
 4. 做定向变异：
    - 移除 `enable_mechanism` 的机制锁/恢复旧 check-then-act 行为，并发初始化测试必须失败或稳定触发竞争；
    - 删除 plan 的 `asset_root_ref` 或把 path 改为反斜杠时，路径契约测试必须失败；
    - 将 plan 中素材的车型身份、rights 元数据篡改，media resolver 测试必须失败；
-   - 删除图片像素上限或跳过真实解码，图片安全测试必须失败；\n   - 放宽 storyboard 连续时间校验、移除照片角色绑定或允许 video 进入 photo 镜头，storyboard 对应测试必须失败；\n   - 在 workflow 中绕过 manifest 回查/图片解码，或在缺少必需照片时仍返回 ready，workflow 对应测试必须失败；\n   - 删除 photo motion 的 progress 边界或允许未知 motion preset，媒体测试必须失败；
+   - 删除图片像素上限或跳过真实解码，图片安全测试必须失败；
+   - 放宽 storyboard 连续时间校验、移除照片角色绑定或允许 video 进入 photo 镜头，storyboard 对应测试必须失败；
+   - 在 workflow 中绕过 manifest 回查/图片解码，或在缺少必需照片时仍返回 ready，workflow 对应测试必须失败；
+   - 删除 photo motion 的 progress 边界或允许未知 motion preset，媒体测试必须失败；
    - 任一变异均在临时副本执行，不改正式 worktree。
 5. 运行 compileall，记录退出码。
 6. 检查 worktree clean；报告脱敏，不包含本机绝对路径、用户名、素材内容或凭据。
