@@ -33,7 +33,10 @@ def _load_week(payload):
         names = [(row.get(field) or "").strip() for row in rows]
         if any(not name for name in names) or len(set(names)) != 21:
             raise HumanInterventionRequired("排期字段「%s」为空或重复" % field)
-        if any(os.path.basename(name) != name for name in names):
+        if any(
+            os.path.basename(name) != name or "/" in name or "\\" in name
+            for name in names
+        ):
             raise HumanInterventionRequired("排期字段「%s」包含非法路径" % field)
 
     per_day = collections.defaultdict(list)
