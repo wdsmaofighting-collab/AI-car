@@ -24,7 +24,14 @@ def _load_record(payload):
         raise HumanInterventionRequired(
             "台账 key 必须唯一且存在：%s（匹配 %d 条）" % (key, len(found))
         )
-    return found[0]
+    index, rec = found[0]
+    for field in ("成图", "视频文件名"):
+        value = (rec.get(field) or "").strip()
+        if not value or sum(1 for row in rows if (row.get(field) or "").strip() == value) != 1:
+            raise HumanInterventionRequired(
+                "台账字段「%s」为空或重复：%s" % (field, value)
+            )
+    return index, rec
 
 
 def _paths(payload, rec):
@@ -168,11 +175,16 @@ def build_content_steps(store):
                 force=False, card_lead=getattr(C, "CARD_LEAD", 0.3),
             )
             if not result.get("ok"):
-                if os.path.exists(generated) and os.path.getsize(generated) < 1000000:
-                    try:
-                        os.remove(generated)
-                    except OSError:
-                        pass
+                if os.path.exists(generated):
+                    if os.path.getsize(generated) < 1000000:
+                        try:
+                            os.remove(generated)
+                        except OSError:
+                            pass
+                    else:
+                        raise HumanInterventionRequired(
+                            "视频合成失败但留下较大的中间文件，需检查后再重试：%s" % generated
+                        )
                 raise RuntimeError("视频合成失败：%s" % result.get("reason"))
             produced = result.get("mp4")
             if not produced or not os.path.isfile(produced):
@@ -210,7 +222,7 @@ def build_content_steps(store):
 
     def quality_gate(ctx):
         meta = ctx["outputs"]["validate_input"]
-        script_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        script_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         preflight = os.path.join(script_dir, "preflight.py")
         cmd = [
             sys.executable, preflight,
