@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core.editorial.visual_assets import VisualAsset, VisualAssetError, load_manifest
 from core.editorial.visual_plan import build_visual_plan
 from core.editorial.visual_media import (
-    cover_crop, open_image_asset, paste_photo_panel, resolve_plan_assets,
+    cover_crop, open_image_asset, paste_photo_panel, photo_motion_frame, resolve_plan_assets,
 )
 
 
@@ -133,6 +133,20 @@ class VisualMediaTests(unittest.TestCase):
         canvas = Image.new("RGB", (20, 20))
         with self.assertRaisesRegex(VisualAssetError, "超出画布"):
             paste_photo_panel(canvas, Image.new("RGB", (5, 5)), (10, 10, 30, 30))
+
+    def test_photo_motion_frame_returns_exact_rgb_frame(self):
+        source = Image.new("RGB", (640, 360), (10, 20, 30))
+        frame = photo_motion_frame(source, (360, 640), 0.5, motion="push_in")
+        self.assertEqual(frame.size, (360, 640))
+        self.assertEqual(frame.mode, "RGB")
+
+    def test_photo_motion_frame_rejects_invalid_progress(self):
+        with self.assertRaisesRegex(VisualAssetError, "progress 必须在"):
+            photo_motion_frame(Image.new("RGB", (20, 20)), (10, 10), 1.1)
+
+    def test_photo_motion_frame_rejects_unknown_motion(self):
+        with self.assertRaisesRegex(VisualAssetError, "不支持的 photo motion"):
+            photo_motion_frame(Image.new("RGB", (20, 20)), (10, 10), 0.5, motion="spin")
 
     def test_cover_crop_rejects_invalid_size(self):
         with self.assertRaisesRegex(VisualAssetError, "size 必须"):
