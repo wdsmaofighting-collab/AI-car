@@ -127,7 +127,7 @@ def build_content_steps(store):
         }
 
     def render_image(ctx):
-        from forms import get_form
+        from api import image as image_api
         from PIL import Image
 
         meta = ctx["outputs"]["validate_input"]
@@ -161,8 +161,7 @@ def build_content_steps(store):
                     "已有成图无法读取，不自动覆盖：%s" % exc
                 )
         else:
-            plugin = get_form(meta["form_id"])
-            produced = plugin.render(rec, index)
+            produced = image_api.render(rec, idx=index)
             if not produced or not os.path.isfile(produced):
                 raise RuntimeError("形态插件未生成成图")
             if os.path.abspath(produced) != os.path.abspath(path):
