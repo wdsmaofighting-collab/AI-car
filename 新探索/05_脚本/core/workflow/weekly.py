@@ -222,6 +222,7 @@ def build_week_steps(store):
             "--outdir", outdir,
             "--new",
         ]
+        ctx["renew_lease"]()
         proc = subprocess.run(
             cmd, cwd=script_dir, capture_output=True, text=True,
             encoding="utf-8", errors="replace", timeout=600,
