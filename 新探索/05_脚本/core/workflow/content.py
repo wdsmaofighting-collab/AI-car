@@ -105,6 +105,15 @@ def build_content_steps(store):
         meta = ctx["outputs"]["validate_input"]
         path = meta["image_path"]
         if os.path.exists(path):
+            approved = (
+                "render_image" in (ctx["payload"].get("approved_existing") or [])
+                or ctx.get("recovered_from_running")
+            )
+            if not approved:
+                raise HumanInterventionRequired(
+                    "发现任务启动前已存在的成图；检查后用 resolve-human --step render_image "
+                    "--resolution-json '{\"reuse_existing\":true}' 明确授权复用"
+                )
             try:
                 with Image.open(path) as im:
                     im.verify()
@@ -152,12 +161,26 @@ def build_content_steps(store):
         generated = meta["generated_video"]
         os.makedirs(meta["video_dir"], exist_ok=True)
 
+        approved_existing = (
+            "compose_video" in (ctx["payload"].get("approved_existing") or [])
+            or ctx.get("recovered_from_running")
+        )
         if os.path.exists(target):
+            if not approved_existing:
+                raise HumanInterventionRequired(
+                    "发现任务启动前已存在的目标视频；检查后用 resolve-human --step compose_video "
+                    "--resolution-json '{\"reuse_existing\":true}' 明确授权复用"
+                )
             if os.path.getsize(target) < 1000000:
                 raise HumanInterventionRequired("目标视频已存在但体积异常，拒绝覆盖")
             result = {"mp4": target, "skipped": True}
         elif os.path.exists(generated):
-            # 可能是上次进程在视频写完、改名入账前中断留下的文件。
+            # 可能是上次进程在视频写完、改名入账前中断留下的文件；否则需人工批准复用。
+            if not approved_existing:
+                raise HumanInterventionRequired(
+                    "发现已有中间视频；检查后用 resolve-human --step compose_video "
+                    "--resolution-json '{\"reuse_existing\":true}' 明确授权复用"
+                )
             if os.path.getsize(generated) < 1000000:
                 raise HumanInterventionRequired(
                     "发现疑似未完成的中间视频，需检查后再继续：" + generated
