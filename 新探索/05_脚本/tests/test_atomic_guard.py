@@ -358,7 +358,7 @@ class PublishGateEndToEndTests(unittest.TestCase):
 
         return publish_lib._preflight_gate(rec or self.rec, ctx or {
             "period": "本周", "week": "2026-12-21至12-27",
-            "out": self.out, "pubdir": os.path.join(self.out, "_发布版"),
+            "out": self.out, "videodir": self.vdir,
         })
 
     def test_pass_with_valid_receipt(self):
@@ -393,8 +393,7 @@ class PublishGateEndToEndTests(unittest.TestCase):
     def test_period_drift_blocks(self):
         self._receipt()
         msg = self._gate(ctx={"period": "上周", "week": "2026-12-21至12-27",
-                              "out": self.out,
-                              "pubdir": os.path.join(self.out, "_发布版")})
+                              "out": self.out, "videodir": self.vdir})
         self.assertTrue(msg)
 
     def test_same_key_other_video_blocks(self):
@@ -412,7 +411,7 @@ class PublishGateEndToEndTests(unittest.TestCase):
         with open(os.path.join(pubdir, "条目.mp4"), "wb") as fh:
             fh.write(b"different-bytes")
         msg = self._gate()
-        self.assertIn("分叉", msg)
+        self.assertIn("非指定目录", msg)
 
     def test_report_item_failure_blocks(self):
         self._receipt()
@@ -431,7 +430,7 @@ class PublishGateEndToEndTests(unittest.TestCase):
 
         out = publish_lib.do_one(self.rec, ctx={
             "period": "本周", "week": "2026-12-21至12-27",
-            "out": self.out, "pubdir": os.path.join(self.out, "_发布版"),
+            "out": self.out, "videodir": self.vdir,
         })
         self.assertTrue(out.startswith("FAIL(preflight)"))
 
