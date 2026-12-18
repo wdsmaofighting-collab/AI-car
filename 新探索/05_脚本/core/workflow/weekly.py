@@ -178,8 +178,15 @@ def build_week_steps(store):
                 child = store.create_task(
                     "content_production", child_payload, task_id=child_id
                 )
-            elif child["kind"] != "content_production":
-                raise RuntimeError("子任务 ID 冲突：" + child_id)
+            elif (
+                child["kind"] != "content_production"
+                or child["payload"].get("schedule_path") != payload["schedule_path"]
+                or child["payload"].get("schedule_sha256")
+                    != ctx["outputs"]["validate_week"]["schedule_sha256"]
+            ):
+                raise HumanInterventionRequired(
+                    "子任务已有不同排期快照，拒绝复用：" + child_id
+                )
 
             store.add_event(
                 parent_id, "child_task",
