@@ -9,8 +9,8 @@ import os
 import re
 import subprocess
 import sys
-import uuid
 
+from core.workflow.ids import content_task_id
 from core.tasks.models import WorkflowStep, HumanInterventionRequired
 from core.workflow.content import build_content_steps, file_sha256, _assert_schedule_unchanged
 
@@ -117,6 +117,11 @@ def build_week_steps(store):
 
     def validate_week(ctx):
         schedule_hash = file_sha256(ctx["payload"]["schedule_path"])
+        expected_hash = ctx["payload"].get("schedule_sha256")
+        if expected_hash and schedule_hash != expected_hash:
+            raise HumanInterventionRequired(
+                "周排期与创建任务时的快照不一致，拒绝继续生产。"
+            )
         rows = _load_week(ctx["payload"])
         _assert_schedule_unchanged(
             ctx["payload"]["schedule_path"], schedule_hash
@@ -153,14 +158,15 @@ def build_week_steps(store):
 
         for key in keys:
             ctx["renew_lease"]()
-            child_id = uuid.uuid5(
-                uuid.NAMESPACE_URL, parent_id + ":content:" + key
-            ).hex
+            child_id = content_task_id(
+                payload.get("period", "本周"), payload["week"], key
+            )
             child_payload = {
                 "schedule_path": payload["schedule_path"],
                 "key": key,
                 "week": payload["week"],
                 "period": payload.get("period", "本周"),
+                "schedule_sha256": ctx["outputs"]["validate_week"]["schedule_sha256"],
             }
             if payload.get("reuse_existing"):
                 child_payload["approved_existing"] = [
