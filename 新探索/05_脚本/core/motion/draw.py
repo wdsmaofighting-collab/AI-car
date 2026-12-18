@@ -29,8 +29,16 @@ def fit_size(s, max_w, size, bold=False, floor=18):
     return cur
 
 
-def bg(img):
-    """竖向渐变底 + 细网格。"""
+# 静态层缓存：渐变底、面板、水印在整段 288 帧里完全相同，
+# 每帧重画一遍是纯浪费（1080×1920 逐行渐变尤其贵）。缓存的是「图层」，
+# 不是整帧——整帧绝不缓存，否则 288 帧就是 1.2GB。
+_BG_CACHE = {}
+_PANEL_CACHE = {}
+_WATERMARK_CACHE = {}
+
+
+def _build_bg():
+    img = Image.new("RGB", (T.W, T.H), T.BG_TOP)
     d = ImageDraw.Draw(img)
     top, bot = T.BG_TOP, T.BG_BOTTOM
     for y in range(T.H):
@@ -46,16 +54,37 @@ def bg(img):
         gd.line([(x, 0), (x, T.H)], fill=grid)
     for y in range(0, T.H, 90):
         gd.line([(0, y), (T.W, y)], fill=grid)
-    img.paste(Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB"), (0, 0))
+    return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
+
+
+def bg(img):
+    """竖向渐变底 + 细网格（整段视频共用一张缓存底图）。"""
+    key = (T.W, T.H, T.BG_TOP, T.BG_BOTTOM)
+    base = _BG_CACHE.get(key)
+    if base is None:
+        base = _build_bg()
+        _BG_CACHE[key] = base
+    img.paste(base, (0, 0))
 
 
 def panel(img, box, fill=None, outline=None, radius=28, width=2):
-    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    d.rounded_rectangle(box, radius=radius, fill=fill or (T.PANEL[0], T.PANEL[1], T.PANEL[2], 255),
-                        outline=outline or (T.PANEL_EDGE[0], T.PANEL_EDGE[1], T.PANEL_EDGE[2], 255),
-                        width=width)
-    img.paste(Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB"), (0, 0))
+    """圆角面板：按尺寸+配色缓存图层，只把这一小块合成到画布上。"""
+    x0, y0, x1, y1 = [int(round(v)) for v in box]
+    w, h = x1 - x0, y1 - y0
+    if w <= 0 or h <= 0:
+        return
+    fill = fill or (T.PANEL[0], T.PANEL[1], T.PANEL[2], 255)
+    outline = outline or (T.PANEL_EDGE[0], T.PANEL_EDGE[1], T.PANEL_EDGE[2], 255)
+    key = (w, h, fill, outline, radius, width)
+    tile = _PANEL_CACHE.get(key)
+    if tile is None:
+        tile = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        td = ImageDraw.Draw(tile)
+        td.rounded_rectangle([0, 0, w - 1, h - 1], radius=radius, fill=fill,
+                             outline=outline, width=width)
+        _PANEL_CACHE[key] = tile
+    region = img.crop((x0, y0, x1, y1)).convert("RGBA")
+    img.paste(Image.alpha_composite(region, tile).convert("RGB"), (x0, y0))
 
 
 def text(d, xy, s, size, color=T.INK, bold=False, anchor="la", max_w=None):
@@ -86,14 +115,27 @@ def dim_arrow_h(d, x1, x2, y, color, label=None, size=34, bold=True, above=True)
 
 
 def watermark(img, alpha=90, text_str=None):
-    """右下角半透明水印，所有实验样片统一带上。"""
-    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
+    """右下角半透明水印：图层缓存一次，只合成文字所在的一小块。"""
     s = text_str or T.WATERMARK
-    f = _font(40, True)
-    w = f.getbbox(s)[2] - f.getbbox(s)[0]
-    d.text((T.W - 64 - w, T.H - 96), s, font=f, fill=(255, 255, 255, alpha))
-    img.paste(Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB"), (0, 0))
+    key = (s, alpha)
+    item = _WATERMARK_CACHE.get(key)
+    if item is None:
+        f = _font(40, True)
+        box = f.getbbox(s)
+        w, h = box[2] - box[0], box[3] - box[1]
+        pad = 8
+        layer = Image.new("RGBA", (w + pad * 2, h + pad * 2), (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        d.text((pad - box[0], pad - box[1]), s, font=f, fill=(255, 255, 255, alpha))
+        pos = (T.W - 64 - w - pad, T.H - 96 - pad)
+        item = (layer, pos)
+        _WATERMARK_CACHE[key] = item
+    layer, pos = item
+    x0, y0 = max(0, pos[0]), max(0, pos[1])
+    x1, y1 = min(T.W, pos[0] + layer.width), min(T.H, pos[1] + layer.height)
+    region = img.crop((x0, y0, x1, y1)).convert("RGBA")
+    sub = layer.crop((x0 - pos[0], y0 - pos[1], x1 - pos[0], y1 - pos[1]))
+    img.paste(Image.alpha_composite(region, sub).convert("RGB"), (x0, y0))
 
 
 def footnote(d, lines, y=None, size=26):

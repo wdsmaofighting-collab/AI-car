@@ -2,12 +2,13 @@
 """车型配置总表加载与清洗。
 
 清洗规则（全部可复算，剔除原因逐项计数，写进报告）：
-1. 项目禁用车型 8 款（平台处罚口径，铁律 9）；
+1. 项目禁用车型 8 款（平台处罚口径，铁律 9）——**复用项目唯一清单**；
 2. 租电 / 电池租用 / 订阅（车电分离，指导价与整车价不可比）；
 3. 基本型（预售价待定，油耗与续航为空）；
-4. 价格不可解析（`预售 -`、`-`）；
+4. 价格不可解析（`预售 -`、`-`）或单位含糊（`71800`、`7.18` 不带单位）；
 5. 车系 / 年款 / 档位任一为空；
-6. 同一 (车系, 年款, 档位) 重复出现，保留首条并计数（2026-12-18 实测 0 条）。
+6. 同一 (车系, 年款, 档位) 重复出现：**不静默**，全部记进 `duplicates_detail`，
+   默认保留首条参与扫描，但 `assert_unique()` 会让样片直接停下。
 """
 import csv
 import hashlib
@@ -16,13 +17,20 @@ from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 from typing import Dict, List, Optional, Tuple
 
-from core.editorial.prices import parse_price_wan
+from core.editorial.prices import parse_price_wan, price_unit_state
 
-# 平台处罚车型（铁律 9，与 preflight/评审口径一致）
-BANNED_MODELS: Tuple[str, ...] = (
-    "零跑D19", "比亚迪大唐EV", "深蓝S09", "大众ID.ERA5S",
-    "马自达EZ-6", "岚图追光S", "广汽传祺向往S9", "比亚迪海狮08DM",
-)
+# 平台处罚车型（铁律 9）：唯一真源在 gen_next_schedule.BANNED，
+# 这里不再抄一份。导入失败时退回同内容元组并标记 fallback（写进报告）。
+try:  # pragma: no cover - 正常路径
+    from gen_next_schedule import BANNED as BANNED_MODELS
+    BANNED_SOURCE = "gen_next_schedule.BANNED"
+except Exception:  # noqa: BLE001
+    BANNED_MODELS = {
+        "零跑D19", "比亚迪大唐EV", "深蓝S09", "大众ID.ERA5S",
+        "马自达EZ-6", "岚图追光S", "广汽传祺向往S9", "比亚迪海狮08DM",
+    }
+    BANNED_SOURCE = "fallback（gen_next_schedule 导入失败）"
+BANNED_MODELS = tuple(sorted(BANNED_MODELS))
 LEASE_TOKENS: Tuple[str, ...] = ("租电", "电池租用", "订阅", "BaaS")
 BASE_TRIM_TOKEN = "基本型"
 
@@ -30,6 +38,24 @@ ENERGY_BEV = "纯电动"
 ENERGY_HEV = "油电混合"
 ENERGY_GAS = ("汽油", "汽油+CNG")
 ENERGY_MHEV = "汽油+48V轻混系统"
+
+
+def is_banned(car: str, full_name: str = "") -> bool:
+    """精确匹配车系名，杜绝子串误伤（马自达EZ-6 不能吃掉 马自达EZ-60）。"""
+    car = (car or "").strip()
+    full = (full_name or "").strip()
+    for name in BANNED_MODELS:
+        if not name:
+            continue
+        if car == name:
+            return True
+        if full == name:
+            return True
+        # 全名形如「零跑D19 2026款 550km」：只认「车名 + 分隔符」，不认前缀吞并
+        if full.startswith(name) and len(full) > len(name) and \
+                full[len(name)] in " \u3000（(+-/":
+            return True
+    return False
 
 
 def energy_class(raw: str) -> str:
@@ -64,6 +90,7 @@ class LoadStats:
     kept_rows: int
     duplicates: int
     excluded: Dict[str, int] = field(default_factory=dict)
+    duplicate_keys: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, object]:
         return {
@@ -72,6 +99,9 @@ class LoadStats:
             "total_rows": self.total_rows,
             "kept_rows": self.kept_rows,
             "duplicates": self.duplicates,
+            "duplicate_keys": list(self.duplicate_keys),
+            "banned_source": BANNED_SOURCE,
+            "banned_models": list(BANNED_MODELS),
             "excluded": dict(self.excluded),
         }
 
@@ -94,17 +124,21 @@ def excluded_reason(row: Dict[str, str]) -> Optional[str]:
         return "缺年款"
     if not trim:
         return "缺档位"
-    for model in BANNED_MODELS:
-        if model and model in full:
-            return "禁用车型"
+    if is_banned(row.get("car"), full):
+        return "禁用车型"
     for token in LEASE_TOKENS:
         if token and token in full:
             return "租电/订阅"
     if BASE_TRIM_TOKEN in trim:
         return "基本型"
-    if parse_price_wan(row.get("price")) is None and parse_price_wan(
-            row.get("厂商指导价(元)")) is None:
+    price_raw = row.get("price")
+    if not (price_raw or "").strip():
+        price_raw = row.get("厂商指导价(元)")
+    state = price_unit_state(price_raw)
+    if state == "missing":
         return "价格缺失"
+    if state == "ambiguous":
+        return "价格单位含糊"
     return None
 
 
@@ -116,7 +150,7 @@ def load_configs(path: str) -> Tuple[List["object"], LoadStats]:
     rows: List[ConfigRow] = []
     excluded: Dict[str, int] = {}
     seen = {}
-    duplicates = 0
+    duplicate_keys: List[str] = []
     total = 0
     with open(path, encoding="utf-8-sig", newline="") as f:
         for idx, raw in enumerate(csv.DictReader(f), start=2):
@@ -145,15 +179,26 @@ def load_configs(path: str) -> Tuple[List["object"], LoadStats]:
                 driver_image=(row.get("驾驶辅助影像") or "").strip(),
             )
             if item.key in seen:
-                duplicates += 1
+                duplicate_keys.append("%s %s %s（首条第 %d 行，重复第 %d 行）"
+                                      % (item.car, item.year, item.trim,
+                                         seen[item.key].row_no, item.row_no))
                 continue
             seen[item.key] = item
             rows.append(item)
 
     stats = LoadStats(path=os.path.abspath(path), sha256=sha, total_rows=total,
-                      kept_rows=len(rows), duplicates=duplicates,
-                      excluded=excluded)
+                      kept_rows=len(rows), duplicates=len(duplicate_keys),
+                      excluded=excluded, duplicate_keys=duplicate_keys)
     return rows, stats
+
+
+def assert_unique(stats: LoadStats, car: str, year: str, trim: str) -> None:
+    """样片专用：这条档位必须唯一。重复档位不许「默默用第一条」出片。"""
+    for text in stats.duplicate_keys:
+        if text.startswith("%s %s %s" % (car, year, trim)):
+            raise ValueError(
+                "档位重复，拒绝用首条硬凑样片：%s %s %s（%s）"
+                % (car, year, trim, text))
 
 
 def aggregate_signature(rows: List["object"]) -> str:

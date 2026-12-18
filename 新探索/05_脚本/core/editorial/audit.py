@@ -37,6 +37,59 @@ def assert_outside_repo(outdir: str, repo_root: str) -> str:
     return out
 
 
+# 009-R1：实验产物必须落在这台机器上的「专用实验根」之下。
+# 主工作区、其它 worktree、生产成片/成图目录都在排除清单里，
+# 新开 worktree 时不用改代码也会被 D:\work\wt\ 前缀兜住。
+FORBIDDEN_PREFIX_HINTS = (
+    "\\新探索\\03_对比方案",
+    "\\新探索\\04_成片",
+    "\\新探索\\01_素材库",
+    "\\新探索\\02_参数库",
+    "\\流水线",
+)
+
+
+def worktree_roots(repo_root: str) -> list:
+    """当前仓库登记的所有 worktree 根（含主工作区），解析 `.git` 文件。"""
+    import subprocess
+    roots = []
+    try:
+        out = subprocess.run(
+            ["git", "-C", repo_root, "worktree", "list", "--porcelain"],
+            capture_output=True, timeout=30).stdout.decode("utf-8", "ignore")
+        for line in out.splitlines():
+            if line.startswith("worktree "):
+                roots.append(line.split(" ", 1)[1].strip())
+    except Exception:  # noqa: BLE001
+        pass
+    if repo_root not in roots:
+        roots.append(repo_root)
+    return roots
+
+
+def assert_safe_run_dir(outdir: str, repo_root: str, production_dirs=()) -> str:
+    """实验运行目录的全套守卫：不在任何 worktree、不在生产目录、不由仓库存放。"""
+    out = assert_outside_repo(outdir, repo_root)
+    for root in worktree_roots(repo_root):
+        if not root:
+            continue
+        r = _norm(root)
+        if out == r or out.startswith(r.rstrip(os.sep) + os.sep):
+            raise IsolationError("实验输出目录落在 Git worktree 内：%s" % root)
+    low = out.replace("/", "\\")
+    for hint in FORBIDDEN_PREFIX_HINTS:
+        if hint in low:
+            raise IsolationError("实验输出目录落在生产目录结构内：%s" % outdir)
+    assert_not_production(outdir, production_dirs)
+    return out
+
+
+def assert_fresh_dir(outdir: str) -> None:
+    """运行目录必须是新建的空目录，避免复用上一轮的视频/台账。"""
+    if os.path.isdir(outdir) and os.listdir(outdir):
+        raise IsolationError("运行目录已存在且非空，拒绝复用：%s" % outdir)
+
+
 def assert_not_production(outdir: str, production_dirs: Iterable[str]) -> None:
     """输出目录不得覆盖任何生产目录。"""
     out = _norm(outdir)

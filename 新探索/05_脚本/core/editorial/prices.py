@@ -17,6 +17,30 @@ _WAN_RE = re.compile(r"^(?P<num>\d+(?:\.\d+)?)\s*(?P<unit>万元|万|元)?$")
 _PRESALE_HINT = ("预售", "未上市", "待上市")
 
 
+def price_unit_state(text):
+    """价格单位状态：`wan` / `yuan` / `ambiguous` / `missing`。
+
+    009-R1 新增：`71800`、`7.18` 这种没有单位的写法一律算 ambiguous。
+    「7.18 是万还是元」在总表里无法自证，选题引擎不允许猜。
+    """
+    if text is None:
+        return "missing"
+    s = str(text).strip().replace(" ", "")
+    if not s or s == "-":
+        return "missing"
+    for hint in _PRESALE_HINT:
+        if hint in s:
+            return "missing"
+    s = s.replace("起", "")
+    if not _WAN_RE.match(s):
+        return "missing"
+    if "万" in s:
+        return "wan"
+    if "元" in s:
+        return "yuan"
+    return "ambiguous"
+
+
 def parse_price_wan(text):
     """把总表价格列解析成「万元」的 Decimal；不可用返回 None。
 

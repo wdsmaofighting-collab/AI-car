@@ -1,19 +1,28 @@
 # -*- coding: utf-8 -*-
-"""三支实验样片的画面。
+"""三支实验样片的画面（009-R1 修订版）。
 
-统一节奏（为什么这么设计）：预检要求「封面与首帧一致」，而封面取第 6 秒帧。
-    0.00~0.06  定格结论（= 终态，同时作为首帧）
-    0.06~0.52  动画重演（画曲线 / 撑车位 / 长电池）
-    0.52~1.00  停格看结论
-第 6.0 秒（归一化 0.625）落在停格段，画面与首帧逐像素一致 → 封面差≈0。
-H9 那支的故事是「2.4 米 → 2.6 米 → 回到 2.4 米」，所以它自带三角时间轴，
-首帧和第 6 秒都停在 2.4 米（与口播一致）。
+节奏设计与「封面取第 6 秒帧」的预检要求绑定：
+- 三支样片的首帧与第 6.0 秒帧必须逐像素一致，因此时间轴在 6.0 秒之后
+  才回到与首帧相同的状态，或者全程存在两段完全相同的状态（首帧 = 6.0 秒帧）。
+
+H9（ParkingScene）按秒切五段，关键数字各自稳定停留：
+    0.0~1.2s  2.4 米 · 每侧 21.2 厘米
+    1.2~2.8s  车位 2.4 → 2.6 米（车身尺寸全程不变）
+    2.8~4.6s  2.6 米 · 每侧 31.2 厘米
+    4.6~5.8s  恢复 2.4 米
+    5.8~9.6s  结论态（与首帧同一状态，含 21.2 / 31.2 / 每侧多 10 厘米）
+
+星瑞（PaybackHEVScene）画的是「用车总成本」而不是两条油费曲线：
+    汽油累计成本 = 里程/100 × 6.2 × 油价
+    混动累计成本 = 6000 元指导价差 + 里程/100 × 3.98 × 油价
+两条线在 36,036 公里处相交，交点就是回本点。
 """
 from PIL import Image, ImageDraw
 
 from core.motion import draw as D
 from core.motion import theme as T
 
+# 通用（星愿/星瑞）
 ANIM_START = 0.06
 ANIM_END = 0.52
 
@@ -68,7 +77,7 @@ class SamePriceEVScene(BaseScene):
                color=T.INK_DIM, anchor="ma")
 
         card_top = top + 250
-        card_h = 520
+        card_h = 600
         gap = 32
         cw = (T.W - 128 - gap) // 2
         for i, item in enumerate((a, b)):
@@ -94,38 +103,52 @@ class SamePriceEVScene(BaseScene):
 
         # 结论
         cy = card_top + card_h + 36
-        D.panel(img, [64, cy, T.W - 64, cy + 200],
+        D.panel(img, [64, cy, T.W - 64, cy + 250],
                 fill=(44, 34, 22, 255), outline=(120, 90, 50, 255), radius=26)
         d3 = ImageDraw.Draw(img)
-        D.text(d3, (96, cy + 26), "同样价钱，换来的是", 30, color=T.INK_DIM)
-        D.text(d3, (96, cy + 74),
+        D.text(d3, (96, cy + 24), "同样价钱，换来的是", 30, color=T.INK_DIM)
+        D.text(d3, (96, cy + 66),
                "少 %d 公里续航，换一套全景影像" % int(abs(b["cltc"] - a["cltc"])),
                44, bold=True, max_w=T.W - 240)
-        D.text(d3, (96, cy + 142), "续航为标称值；影像配置以厂家配置表为准", 25,
+        D.text(d3, (96, cy + 136), "要配置选乘风版，要续航选向往版", 30,
+               color=T.OK, bold=True, max_w=T.W - 240)
+        D.text(d3, (96, cy + 196), "续航为标称值；影像配置以厂家配置表为准", 24,
                color=T.INK_DIM, max_w=T.W - 240)
-        D.text(d3, (96, cy + 240), "数据：车型配置总表（2026-12 快照）· 续航均为 CLTC 标称值",
+        D.text(d3, (96, cy + 268), "数据：车型配置总表（2026-12 快照）· 续航均为 CLTC 标称值",
                23, color=T.INK_DIM, max_w=T.W - 200)
 
 
 class PaybackHEVScene(BaseScene):
-    """星瑞：混动贵 6000 元，跑多少公里把油费省回来。"""
+    """星瑞：混动贵 6000 元，跑多少公里把油费省回来。
+
+    画「累计用车成本」而不是两条油费线，两条线真正的交点就是回本里程。
+    纵轴上限 30,000 元：6 万公里时汽油 27,900 元、混动 23,910 元，都画得下。
+    """
 
     kind = "payback_hev"
 
     X0, X1 = 170, 1000
     Y0, Y1 = 860, 1420
+    MAX_KM = 60000.0
+    MAX_YUAN = 30000.0
 
     def _px(self, km):
-        return self.X0 + (self.X1 - self.X0) * (km / 60000.0)
+        return self.X0 + (self.X1 - self.X0) * (km / self.MAX_KM)
+
+    def cost_at(self, km):
+        """(汽油累计成本, 混动累计成本)，单位元。图与测试共用同一份公式。"""
+        oil = float(self.d["oil_price"])
+        gas = float(self.d["a"]["wltc"]) * oil / 100.0 * km
+        hev = float(self.d["diff_yuan"]) + float(self.d["b"]["wltc"]) * oil / 100.0 * km
+        return gas, hev
 
     def _py(self, yuan):
-        return self.Y1 - (self.Y1 - self.Y0) * (yuan / 30000.0)
+        return self.Y1 - (self.Y1 - self.Y0) * (yuan / self.MAX_YUAN)
 
     def _draw(self, img, d, top, g):
         a, b = self.d["a"], self.d["b"]
         oil = float(self.d["oil_price"])
-        gas_rate = float(a["wltc"]) * oil / 100.0
-        hev_rate = float(b["wltc"]) * oil / 100.0
+        diff = float(self.d["diff_yuan"])
         payback = float(self.d["payback_km"])
 
         # 指导价对照条
@@ -139,7 +162,7 @@ class PaybackHEVScene(BaseScene):
             dd = ImageDraw.Draw(img)
             D.text(dd, (x + 26, strip_y + 18), label, 28, color=T.INK_DIM, max_w=half - 52)
             D.text(dd, (x + 26, strip_y + 54), "%s 万" % price, 46, bold=True, color=col)
-        D.text(d, (T.W // 2, strip_y + 132), "指导价差 %d 元" % int(self.d["diff_yuan"]),
+        D.text(d, (T.W // 2, strip_y + 132), "指导价差 %d 元" % int(diff),
                30, color=T.OK, bold=True, anchor="ma")
 
         # 坐标轴
@@ -154,45 +177,47 @@ class PaybackHEVScene(BaseScene):
             yy = self._py(yuan)
             d.line([(self.X0 - 12, yy), (self.X0, yy)], fill=(90, 108, 132), width=2)
             D.text(d, (self.X0 - 20, yy), "%d" % yuan, 25, color=T.INK_DIM, anchor="rm")
-        D.text(d, (self.X0 - 34, self.Y0 - 74), "累计油费 元", 25, color=T.INK_DIM)
+        D.text(d, (self.X0 - 34, self.Y0 - 74), "累计用车成本 元", 25, color=T.INK_DIM)
 
-        # 曲线按进度画到 max_km
-        max_km = 60000.0 * g
+        # 两条成本线：混动起点就是 6000 元（指导价差）
+        max_km = self.MAX_KM * g
         km = 0.0
         while km <= max_km + 1e-6:
             x = self._px(km)
-            yg = self._py(gas_rate * km)
-            yh = self._py(hev_rate * km)
+            gas_cost, hev_cost = self.cost_at(km)
+            yg = self._py(gas_cost)
+            yh = self._py(hev_cost)
             d.ellipse([x - 2.5, yg - 2.5, x + 2.5, yg + 2.5], fill=T.ACCENT)
             d.ellipse([x - 2.5, yh - 2.5, x + 2.5, yh + 2.5], fill=T.ACCENT_COOL)
             km += 200.0
 
-        # 交点：在回本里程处标出两车累计油费差恰好等于指导价差
+        # 交点：两条成本线相等处就是回本里程（约 36,036 公里）
         if payback <= max_km:
             xp = self._px(payback)
-            yg = self._py(gas_rate * payback)
-            yh = self._py(hev_rate * payback)
-            d.line([(xp, yg), (xp, self.Y1)], fill=T.OK, width=3)
-            d.line([(xp - 14, yg), (xp + 14, yg)], fill=T.OK, width=3)
-            d.line([(xp - 14, yh), (xp + 14, yh)], fill=T.OK, width=3)
-            D.text(d, (xp - 18, yg - 64), "回本点：省回 %d 元" % int(self.d["diff_yuan"]),
+            yp = self._py(self.cost_at(payback)[1])
+            d.line([(xp, yp), (xp, self.Y1)], fill=T.OK, width=3)
+            d.ellipse([xp - 11, yp - 11, xp + 11, yp + 11], outline=T.OK, width=4)
+            D.text(d, (xp - 20, yp - 74), "回本点：%.0f 公里" % payback,
                    28, color=T.OK, bold=True, anchor="ra")
-            D.text(d, (xp - 8, self.Y1 + 20), "%.1f 万" % (payback / 10000.0), 25,
-                   color=T.OK, anchor="ra", bold=True)
+            D.text(d, (xp, self.Y1 + 56), "%.1f 万" % (payback / 10000.0), 25,
+                   color=T.OK, anchor="ma", bold=True)
 
         # 图例
         ly = self.Y1 + 104
         d.ellipse([self.X0, ly + 8, self.X0 + 18, ly + 26], fill=T.ACCENT)
-        D.text(d, (self.X0 + 30, ly), "汽油 %s L/100km" % a["wltc"], 28)
-        d.ellipse([self.X0 + 330, ly + 8, self.X0 + 348, ly + 26], fill=T.ACCENT_COOL)
-        D.text(d, (self.X0 + 360, ly), "油混 %s L/100km" % b["wltc"], 28)
+        D.text(d, (self.X0 + 30, ly), "汽油：只有油费 %s L/100km" % a["wltc"],
+               26, max_w=T.W - 300)
+        ly2 = ly + 44
+        d.ellipse([self.X0, ly2 + 8, self.X0 + 18, ly2 + 26], fill=T.ACCENT_COOL)
+        D.text(d, (self.X0 + 30, ly2), "油混：车价差 %d 元 + 油费 %s L/100km"
+               % (int(diff), b["wltc"]), 26, max_w=T.W - 300)
 
         # 数字条
-        top2 = ly + 76
+        top2 = ly2 + 76
         D.panel(img, [64, top2, T.W - 64, top2 + 196], radius=26)
         d2 = ImageDraw.Draw(img)
         cells = [
-            ("指导价差", "%d 元" % int(self.d["diff_yuan"]), T.INK),
+            ("指导价差", "%d 元" % int(diff), T.INK),
             ("每百公里省", "%.2f 元" % float(self.d["saving"]), T.ACCENT),
             ("回本里程", "%.1f 万公里" % (payback / 10000.0), T.OK),
         ]
@@ -200,40 +225,89 @@ class PaybackHEVScene(BaseScene):
             cx = 96 + i * 306
             D.text(d2, (cx, top2 + 30), k, 26, color=T.INK_DIM)
             D.text(d2, (cx, top2 + 72), v, 44, color=col, bold=True, max_w=280)
-        D.text(d2, (96, top2 + 146), "油价按 %.2f 元/升假设；只比油费，未计保养与残值"
-               % oil, 23, color=T.INK_DIM, max_w=T.W - 200)
+        D.text(d2, (96, top2 + 146),
+               "油价按 %.2f 元/升假设；只比油费与指导价差，未计保养与残值" % oil,
+               23, color=T.INK_DIM, max_w=T.W - 200)
 
 
 class ParkingScene(BaseScene):
-    """H9：2.4 米车位停进去，每边还剩多少；扩到 2.6 米又多多少。"""
+    """H9：2.4 米车位停进去，每边还剩多少；扩到 2.6 米又多多少。
+
+    比例尺只有一个 `PX_PER_M`，车长车宽共用，车身尺寸不随车位变化。
+    车位从 2.4 撑到 2.6 时，只有车位边界在动，车一动不动。
+    """
 
     kind = "parking_fit"
-    PX_PER_M = 150.0
-    SLOT_TOP = 580
-    SLOT_H = 760
+    PX_PER_M = 165.0     # 像素/米：车长 5.07m→836.6px，车宽 1.976m→326.0px
+    SLOT_TOP = 540
+    SLOT_H = 860
+
+    # 时间轴（秒）：见模块 docstring
+    T_HOLD_A = 1.2
+    T_GROW_END = 2.8
+    T_HOLD_B = 4.6
+    T_BACK_END = 5.8
 
     @staticmethod
     def _progress(t):
-        """三角时间轴：2.4m（首帧）→ 2.6m（峰）→ 2.4m（第 6 秒）。"""
-        if t < 0.06:
+        """0~1 的车位扩张进度，以秒为单位分段，段内保持匀速（线性）。"""
+        sec = t * T.SECONDS
+        if sec < ParkingScene.T_HOLD_A:
             return 0.0
-        if t < 0.42:
-            return (t - 0.06) / 0.36
-        if t < 0.60:
-            return max(0.0, (0.60 - t) / 0.18)
+        if sec < ParkingScene.T_GROW_END:
+            return (sec - ParkingScene.T_HOLD_A) / (
+                ParkingScene.T_GROW_END - ParkingScene.T_HOLD_A)
+        if sec < ParkingScene.T_HOLD_B:
+            return 1.0
+        if sec < ParkingScene.T_BACK_END:
+            return 1.0 - (sec - ParkingScene.T_HOLD_B) / (
+                ParkingScene.T_BACK_END - ParkingScene.T_HOLD_B)
         return 0.0
 
-    def _draw(self, img, d, top, g):
+    # ---------------------------------------------------------- 几何
+    def layout(self, g):
+        """车位与车身的实际绘制几何（像素）。_draw 与测试共用这一份。"""
+        scale = self.PX_PER_M
         width_m = float(self.d["car_width_mm"]) / 1000.0
-        slot0 = float(self.d["slot_min_m"])
-        slot1 = float(self.d["slot_max_m"])
-        slot = slot0 + (slot1 - slot0) * g
-        margin = (slot - width_m) / 2.0
+        length_m = float(self.d["car_length_mm"]) / 1000.0
+        slot = float(self.d["slot_min_m"]) + (
+            float(self.d["slot_max_m"]) - float(self.d["slot_min_m"])) * g
+
+        car_w = width_m * scale
+        car_h = length_m * scale          # 与车宽同一个 scale，绝不压扁
+        if car_h > self.SLOT_H - 8:
+            raise ValueError(
+                "车身长 %.3f 米 × %.0f 像素/米 = %.0f 像素超出车位画布 %d，"
+                "请调整 PX_PER_M 或 SLOT_H（不允许单边缩放）"
+                % (length_m, scale, car_h, self.SLOT_H))
+
+        slot_w = slot * scale
         cx = T.W / 2.0
-        half = slot * self.PX_PER_M / 2.0
-        x1, x2 = cx - half, cx + half
-        slot_top = self.SLOT_TOP
-        slot_bot = slot_top + self.SLOT_H
+        cy = self.SLOT_TOP + self.SLOT_H / 2.0
+        return {
+            "scale": scale,
+            "slot": slot,
+            "slot_w": slot_w,
+            "slot_x1": cx - slot_w / 2.0,
+            "slot_x2": cx + slot_w / 2.0,
+            "slot_top": self.SLOT_TOP,
+            "slot_bot": self.SLOT_TOP + self.SLOT_H,
+            "car_box": (cx - car_w / 2.0, cy - car_h / 2.0,
+                        cx + car_w / 2.0, cy + car_h / 2.0),
+            "car_w": car_w,
+            "car_h": car_h,
+            "margin_m": (slot - width_m) / 2.0,
+            "margin_px": (slot_w - car_w) / 2.0,
+            "aspect": car_h / car_w,
+        }
+
+    def _draw(self, img, d, top, g):
+        geo = self.layout(g)
+        width_m = float(self.d["car_width_mm"]) / 1000.0
+        slot = geo["slot"]
+        x1, x2 = geo["slot_x1"], geo["slot_x2"]
+        slot_top, slot_bot = geo["slot_top"], geo["slot_bot"]
+        box = geo["car_box"]
 
         D.text(d, (64, top - 6), "俯视示意 · 等比例 %.0f 像素/米" % self.PX_PER_M,
                24, color=T.INK_DIM)
@@ -247,13 +321,10 @@ class ParkingScene(BaseScene):
             d.line([(x2, yy), (x2, min(yy + 18, slot_bot))], fill=(150, 170, 194), width=5)
         d.line([(x1 - 46, slot_bot), (x2 + 46, slot_bot)], fill=T.INK_DIM, width=4)
 
-        # 车身（宽长同比例，不做压扁）
-        car_w = width_m * self.PX_PER_M
-        car_h = min(float(self.d["car_length_mm"]) / 1000.0 * self.PX_PER_M, self.SLOT_H - 20)
-        cy = slot_top + self.SLOT_H / 2.0
-        box = [cx - car_w / 2, cy - car_h / 2, cx + car_w / 2, cy + car_h / 2]
-        D.panel(img, box, fill=(58, 72, 92, 255), outline=(184, 202, 224, 255),
+        # 车身（长宽同一 scale）
+        D.panel(img, list(box), fill=(58, 72, 92, 255), outline=(184, 202, 224, 255),
                 radius=30, width=4)
+        car_h = geo["car_h"]
         d3 = ImageDraw.Draw(img)
         d3.rounded_rectangle([box[0] + 22, box[1] + car_h * 0.14,
                               box[2] - 22, box[1] + car_h * 0.30],
@@ -261,10 +332,12 @@ class ParkingScene(BaseScene):
         d3.rounded_rectangle([box[0] + 22, box[1] + car_h * 0.68,
                               box[2] - 22, box[1] + car_h * 0.84],
                              radius=16, fill=(30, 40, 56))
-        D.text(d3, (cx, cy - 14), "哈弗H9", 44, bold=True, anchor="ma")
-        D.text(d3, (cx, cy + 44), "探境版", 26, color=T.INK_DIM, anchor="ma")
+        cy = (box[1] + box[3]) / 2.0
+        D.text(d3, (T.W / 2.0, cy - 14), "哈弗H9", 44, bold=True, anchor="ma")
+        D.text(d3, (T.W / 2.0, cy + 44), "探境版", 26, color=T.INK_DIM, anchor="ma")
 
         # 每侧余量：从间隙引到车位外侧标注，避免压到车身边线
+        margin = geo["margin_m"]
         for xa, xb, sign in ((x1, box[0], -1), (box[2], x2, 1)):
             my = slot_top + 90
             d.line([(xa, my), (xb, my)], fill=T.ACCENT, width=3)
@@ -285,7 +358,7 @@ class ParkingScene(BaseScene):
         D.dim_arrow_h(d, box[0], box[2], slot_bot + 132, T.ACCENT_COOL,
                       label="车宽 %.2f 米" % width_m, size=28, above=True)
 
-        # 结论
+        # 结论：始终给出「当前车位余量」+「2.6 米时余量 + 每侧多 10 厘米」
         top3 = slot_bot + 186
         D.panel(img, [64, top3, T.W - 64, top3 + 232],
                 fill=(44, 34, 22, 255), outline=(120, 90, 50, 255), radius=26)
@@ -294,9 +367,12 @@ class ParkingScene(BaseScene):
                color=T.INK_DIM, max_w=T.W - 200)
         D.text(d4, (96, top3 + 66), "%s 厘米" % _cm(margin), 80, color=T.ACCENT,
                bold=True)
-        D.text(d4, (96, top3 + 176),
+        D.text(d4, (96, top3 + 168),
+               "扩到 2.6 米每侧 31.2 厘米，每侧多 10 厘米", 25, color=T.OK,
+               bold=True, max_w=T.W - 200)
+        D.text(d4, (96, top3 + 200),
                "未计后视镜与开门空间；车长 %d mm" % int(self.d["car_length_mm"]),
-               24, color=T.INK_DIM, max_w=T.W - 200)
+               22, color=T.INK_DIM, max_w=T.W - 200)
 
 
 SCENES = {
