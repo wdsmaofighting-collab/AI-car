@@ -42,6 +42,10 @@ def _load_week(payload):
     if not span:
         raise HumanInterventionRequired("week 参数格式应为 YYYY-MM-DD至MM-DD")
     start_date = datetime.datetime.strptime(span.group(1), "%Y-%m-%d").date()
+    expected_end = start_date + datetime.timedelta(days=6)
+    end_label = payload.get("week", "").split("至", 1)[1]
+    if end_label != expected_end.strftime("%m-%d"):
+        raise HumanInterventionRequired("week 期次结束日期与 7 天周期不匹配")
     expected_dates = [
         (start_date + datetime.timedelta(days=offset)).isoformat()
         for offset in range(7)
