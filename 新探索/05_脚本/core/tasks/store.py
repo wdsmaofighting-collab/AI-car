@@ -5,6 +5,7 @@ import json
 import os
 import sqlite3
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -40,7 +41,7 @@ def _json_load(value, fallback=None):
 
 
 class TaskStore:
-    """每次操作独立连接 SQLite，适合当前单机、低并发生产机。"""
+    """每次操作独立连接 SQLite，退出操作时显式关闭连接。"""
 
     def __init__(self, db_path=None, timeout=30):
         self.db_path = os.path.abspath(os.path.expanduser(db_path or default_db_path()))
@@ -48,12 +49,22 @@ class TaskStore:
         Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
         self.initialize()
 
+    @contextmanager
     def _connect(self):
+        """提供带事务语义且保证关闭的连接上下文。
+
+        sqlite3.Connection 自身的 with 只负责提交/回滚，不负责 close；
+        外层 finally 确保 Windows 上及时释放数据库文件句柄。
+        """
         conn = sqlite3.connect(self.db_path, timeout=self.timeout)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA foreign_keys=ON")
-        conn.execute("PRAGMA busy_timeout=%d" % int(self.timeout * 1000))
-        return conn
+        try:
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA foreign_keys=ON")
+            conn.execute("PRAGMA busy_timeout=%d" % int(self.timeout * 1000))
+            with conn:
+                yield conn
+        finally:
+            conn.close()
 
     def initialize(self):
         with self._connect() as conn:
