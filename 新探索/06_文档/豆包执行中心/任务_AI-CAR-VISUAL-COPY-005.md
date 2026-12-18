@@ -21,13 +21,13 @@
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_receipt_history_and_move.py" -v`
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_plan.py" -v`
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_assets.py" -v`
-   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_media.py" -v`\n   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_storyboard.py" -v`
+   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_media.py" -v`\n   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_storyboard.py" -v`\n   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_workflow.py" -v`
 3. 并发初始化测试单独连续运行 10 轮；每轮记录退出码。另对全量套件连续运行至少 3 轮，保留完整日志、失败用例名和 traceback。
 4. 做定向变异：
    - 移除 `enable_mechanism` 的机制锁/恢复旧 check-then-act 行为，并发初始化测试必须失败或稳定触发竞争；
    - 删除 plan 的 `asset_root_ref` 或把 path 改为反斜杠时，路径契约测试必须失败；
    - 将 plan 中素材的车型身份、rights 元数据篡改，media resolver 测试必须失败；
-   - 删除图片像素上限或跳过真实解码，图片安全测试必须失败；\n   - 放宽 storyboard 连续时间校验、移除照片角色绑定或允许 video 进入 photo 镜头，storyboard 对应测试必须失败；
+   - 删除图片像素上限或跳过真实解码，图片安全测试必须失败；\n   - 放宽 storyboard 连续时间校验、移除照片角色绑定或允许 video 进入 photo 镜头，storyboard 对应测试必须失败；\n   - 在 workflow 中绕过 manifest 回查/图片解码，或在缺少必需照片时仍返回 ready，workflow 对应测试必须失败；
    - 任一变异均在临时副本执行，不改正式 worktree。
 5. 运行 compileall，记录退出码。
 6. 检查 worktree clean；报告脱敏，不包含本机绝对路径、用户名、素材内容或凭据。
