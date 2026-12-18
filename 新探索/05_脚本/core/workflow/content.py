@@ -44,7 +44,10 @@ def _load_record(payload):
     index, rec = found[0]
     for field in ("成图", "视频文件名"):
         value = (rec.get(field) or "").strip()
-        if not value or sum(1 for row in rows if (row.get(field) or "").strip() == value) != 1:
+        if not value or sum(
+            1 for row in rows
+            if (row.get(field) or "").strip().casefold() == value.casefold()
+        ) != 1:
             raise HumanInterventionRequired(
                 "台账字段「%s」为空或重复：%s" % (field, value)
             )
