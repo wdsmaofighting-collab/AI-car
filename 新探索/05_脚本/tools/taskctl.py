@@ -5,6 +5,9 @@
   python tools/taskctl.py create --kind manual --payload-json '{"topic":"SUV销量观察"}'
   python tools/taskctl.py status <task_id>
   python tools/taskctl.py list --status failed
+  python tools/taskctl.py events <task_id>
+  python tools/taskctl.py artifacts <task_id>
+  python tools/taskctl.py evidence <task_id>
 """
 import argparse
 import json
@@ -36,6 +39,15 @@ def main(argv=None):
     ])
     listing.add_argument("--limit", type=int, default=30)
 
+    events = sub.add_parser("events", help="查看任务事件")
+    events.add_argument("task_id")
+
+    artifacts = sub.add_parser("artifacts", help="查看任务产物")
+    artifacts.add_argument("task_id")
+
+    evidence = sub.add_parser("evidence", help="查看任务证据")
+    evidence.add_argument("task_id")
+
     args = parser.parse_args(argv)
     store = TaskStore(args.db)
     if args.command == "create":
@@ -50,6 +62,14 @@ def main(argv=None):
         result = store.get_task(args.task_id)
         if result is None:
             parser.error("任务不存在：" + args.task_id)
+        result["artifacts"] = store.list_artifacts(args.task_id)
+        result["evidence"] = store.list_evidence(args.task_id)
+    elif args.command == "events":
+        result = store.list_events(args.task_id)
+    elif args.command == "artifacts":
+        result = store.list_artifacts(args.task_id)
+    elif args.command == "evidence":
+        result = store.list_evidence(args.task_id)
     else:
         result = store.list_tasks(status=args.status, limit=args.limit)
     print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
