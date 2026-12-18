@@ -13,7 +13,7 @@
 2. `build_visual_plan` 明确声明 `asset_root_ref=manifest.asset_root`、`asset_path_base=manifest_asset_root`；素材 path 相对 manifest asset_root，统一使用正斜杠，不输出根目录绝对路径。
 3. 新增并发机制初始化测试和路径契约测试。
 4. 新增 `visual_media.py`：plan 按 asset_id 回查 manifest，复核车型身份、角色、媒体类型、路径及权利元数据；图片实际解码、EXIF 方向归一、RGB 输出和像素上限；支持等比例 cover 裁切与圆角照片面板合成。
-5. 分镜计划拒绝空主体和重复/非法角色；新增对应测试。
+5. 分镜计划拒绝空主体和重复/非法角色；新增对应测试。\n6. 新增 `visual_storyboard.py`：把照片镜头与图形镜头编译为连续时间线；照片镜头必须引用已就绪 plan 中精确主体/角色的 image asset_id；拒绝时间空档、重叠、重复镜头 ID、视频误入照片入口及图形镜头伪绑定照片。输出仅含稳定 asset_id，不输出本机路径。
 
 ## 测试步骤
 1. 仓库外 detached worktree，记录 OS、Python、HEAD。
