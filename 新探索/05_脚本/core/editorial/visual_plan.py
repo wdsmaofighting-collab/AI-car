@@ -34,6 +34,8 @@ def build_visual_plan(
         subject_rows = list(subjects)
     except TypeError as exc:
         raise VisualAssetError("subjects 必须是可迭代的主体对象列表") from exc
+    if not subject_rows:
+        raise VisualAssetError("subjects 不能为空")
 
     asset_root, assets = load_manifest(manifest_path)
     seen_ids = set()
@@ -62,6 +64,11 @@ def build_visual_plan(
             raise VisualAssetError("%s required_roles 必须是数组" % where)
         if not roles:
             raise VisualAssetError("%s required_roles 不能为空" % where)
+        if any(not isinstance(role, str) or not role.strip() for role in roles):
+            raise VisualAssetError("%s required_roles 必须全部为非空字符串" % where)
+        if len(set(roles)) != len(roles):
+            raise VisualAssetError("%s required_roles 不允许重复" % where)
+        roles = [role.strip() for role in roles]
 
         matches = resolve_assets(
             assets,
