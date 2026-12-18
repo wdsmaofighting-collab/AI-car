@@ -16,7 +16,7 @@
 5. 分镜计划拒绝空主体和重复/非法角色；新增对应测试。
 6. 新增 `visual_storyboard.py`：把照片镜头与图形镜头编译为连续时间线；照片镜头必须引用已就绪 plan 中精确主体/角色的 image asset_id；拒绝时间空档、重叠、重复镜头 ID、视频误入照片入口及图形镜头伪绑定照片。输出仅含稳定 asset_id，不输出本机路径。
 7. 新增 `visual_workflow.py`：串联 build_visual_plan、resolve_plan_assets、build_visual_storyboard 和 open_image_asset，统一构建渲染前 package；缺图/配置不匹配/镜头绑定错误/图片解码失败均 fail closed，不写文件、不渲染。
-8. `visual_media.py` 新增 `photo_motion_frame`：提供 static/push_in/pull_out/pan_left/pan_right/drift_up 六种确定性 Ken Burns 单帧生成；校验进度、尺寸和运动预设，不拉伸图像、不改写照片内容。照片镜头可声明 motion，默认 push_in。
+8. `visual_media.py` 新增 `photo_motion_frame`：提供 static/push_in/pull_out/pan_left/pan_right/drift_up 六种确定性 Ken Burns 单帧生成；校验进度、尺寸和运动预设，不拉伸图像、不改写照片内容。照片镜头可声明 motion，默认 push_in；`render_photo_shot_frame` 按 shot_id、progress 和输出尺寸直接生成指定镜头帧，供后续视频编码器逐帧调用。
 
 ## 测试步骤
 1. 仓库外 detached worktree，记录 OS、Python、HEAD。
