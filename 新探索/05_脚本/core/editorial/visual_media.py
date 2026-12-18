@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import os
 from typing import Any, Dict, Mapping, Tuple
 
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -41,7 +42,7 @@ def resolve_plan_assets(
     if not isinstance(subjects, list) or not subjects:
         raise VisualAssetError("visual plan subjects 必须是非空数组")
 
-    _, current_assets = load_manifest(manifest_path)
+    asset_root, current_assets = load_manifest(manifest_path)
     by_id = {asset.asset_id: asset for asset in current_assets}
     resolved: Dict[str, VisualAsset] = {}
     seen_subjects = set()
@@ -82,9 +83,8 @@ def resolve_plan_assets(
                     "%s 素材身份与当前 manifest 不一致：%s" % (where, asset_id))
             if entry.get("media_type") != asset.media_type:
                 raise VisualAssetError("%s 素材媒体类型已变化：%s" % (where, asset_id))
-            if entry.get("path") != __import__("os").path.relpath(
-                    asset.path, load_manifest(manifest_path)[0]).replace(
-                        __import__("os").sep, "/"):
+            if entry.get("path") != os.path.relpath(
+                    asset.path, asset_root).replace(os.sep, "/"):
                 raise VisualAssetError("%s 素材相对路径已变化：%s" % (where, asset_id))
             if asset_id in resolved:
                 raise VisualAssetError("同一素材 ID 被重复绑定：%s" % asset_id)
@@ -106,11 +106,11 @@ def open_image_asset(
         raise VisualAssetError("max_pixels 必须是正整数")
     try:
         with Image.open(asset.path) as source:
-            source.load()
             if source.width <= 0 or source.height <= 0:
                 raise VisualAssetError("图片尺寸无效：%s" % asset.asset_id)
             if source.width * source.height > max_pixels:
                 raise VisualAssetError("图片像素超过安全上限：%s" % asset.asset_id)
+            source.load()
             normalized = ImageOps.exif_transpose(source).convert("RGB")
             return normalized.copy()
     except VisualAssetError:
@@ -118,6 +118,39 @@ def open_image_asset(
     except (OSError, ValueError, UnidentifiedImageError) as exc:
         raise VisualAssetError(
             "图片无法解码：%s（%s）" % (asset.asset_id, type(exc).__name__)) from exc
+
+
+def paste_photo_panel(
+    canvas: Image.Image,
+    photo: Image.Image,
+    box: Tuple[int, int, int, int],
+    *,
+    radius: int = 28,
+) -> Image.Image:
+    """将实车照片 cover 裁切后以圆角蒙版合成到画布；原画布原位更新。"""
+    if not isinstance(canvas, Image.Image) or not isinstance(photo, Image.Image):
+        raise VisualAssetError("canvas 和 photo 必须是 PIL Image")
+    if (not isinstance(box, tuple) or len(box) != 4
+            or any(type(value) is not int for value in box)):
+        raise VisualAssetError("box 必须是整数 (left, top, right, bottom)")
+    left, top, right, bottom = box
+    width, height = right - left, bottom - top
+    if left < 0 or top < 0 or width <= 0 or height <= 0:
+        raise VisualAssetError("photo panel 区域无效")
+    if right > canvas.width or bottom > canvas.height:
+        raise VisualAssetError("photo panel 超出画布边界")
+    if type(radius) is not int or radius < 0:
+        raise VisualAssetError("radius 必须是非负整数")
+    fitted = cover_crop(photo, (width, height))
+    mask = Image.new("L", (width, height), 0)
+    from PIL import ImageDraw
+    ImageDraw.Draw(mask).rounded_rectangle(
+        (0, 0, width - 1, height - 1),
+        radius=min(radius, width // 2, height // 2), fill=255)
+    base = canvas.convert("RGBA")
+    base.paste(fitted.convert("RGBA"), (left, top), mask)
+    canvas.paste(base.convert(canvas.mode), (0, 0))
+    return canvas
 
 
 def cover_crop(image: Image.Image, size: Tuple[int, int]) -> Image.Image:
@@ -140,4 +173,4 @@ def cover_crop(image: Image.Image, size: Tuple[int, int]) -> Image.Image:
 
 
 __all__ = ["resolve_plan_assets", "open_image_asset", "cover_crop",
-           "DEFAULT_MAX_IMAGE_PIXELS"]
+           "paste_photo_panel", "DEFAULT_MAX_IMAGE_PIXELS"]
