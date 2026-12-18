@@ -300,6 +300,12 @@ def build_content_steps(store):
             meta["schedule_path"], meta["schedule_sha256"]
         )
         if proc.returncode != 0:
+            if os.path.isfile(report):
+                store.add_artifact(
+                    ctx["task_id"], "quality_report", report,
+                    step_name="quality_gate",
+                    metadata={"mode": "new", "key": meta["key"], "passed": False},
+                )
             detail = (proc.stdout or "") + "\n" + (proc.stderr or "")
             raise HumanInterventionRequired(
                 "发布前预检未通过（退出码 %d）：%s" %
