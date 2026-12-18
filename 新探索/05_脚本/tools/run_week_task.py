@@ -104,6 +104,8 @@ def main(argv=None):
         task["kind"] != "weekly_production"
         or task["payload"].get("schedule_sha256") != schedule_hash
         or task["payload"].get("schedule_path") != schedule
+        or bool(task["payload"].get("reuse_existing"))
+            != bool(args.reuse_existing)
     ):
         ap.error("该期次已有不同排期快照的周任务；请核对旧任务，不要覆盖。")
     result = WorkflowRunner(store).run(
