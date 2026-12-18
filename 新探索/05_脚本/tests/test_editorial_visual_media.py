@@ -71,6 +71,12 @@ class VisualMediaTests(unittest.TestCase):
         with self.assertRaisesRegex(VisualAssetError, "相对路径已变化"):
             resolve_plan_assets(self.manifest, plan)
 
+    def test_resolve_plan_rejects_tampered_rights_metadata(self):
+        plan = self.build_plan()
+        plan["subjects"][0]["assets"]["exterior_front"]["rights"] = "unknown"
+        with self.assertRaisesRegex(VisualAssetError, "证据元数据已变化"):
+            resolve_plan_assets(self.manifest, plan)
+
     def test_resolve_plan_rejects_stale_asset_id(self):
         plan = self.build_plan()
         plan["subjects"][0]["assets"]["exterior_front"]["asset_id"] = "removed-id"
