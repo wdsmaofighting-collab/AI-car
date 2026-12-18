@@ -86,6 +86,33 @@ class ReceiptHistoryTests(unittest.TestCase):
             video_path=self.video, report_path=self.report,
             runtime=self.runtime, generated_at="2026-12-18T05:00:00+00:00")
 
+    def test_mechanism_marker_initialization_is_multiprocess_safe(self):
+        runtime = self.runtime
+        root = ROOT
+        script = r"""
+import sys
+sys.path.insert(0, r"{root}")
+from core import publish_gate
+runtime = sys.argv[1]
+try:
+    publish_gate.enable_mechanism(runtime)
+    assert publish_gate.mechanism_state(runtime) == "enabled"
+except Exception as exc:
+    print("ERR", type(exc).__name__, exc)
+    sys.exit(3)
+print("OK")
+""".format(root=root)
+        processes = [
+            subprocess.Popen(
+                [sys.executable, "-c", script, runtime],
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            for _ in range(8)
+        ]
+        results = [proc.communicate(timeout=20)[0] for proc in processes]
+        codes = [proc.returncode for proc in processes]
+        self.assertEqual(codes, [0] * len(processes), results)
+        self.assertEqual(publish_gate.mechanism_state(runtime), "enabled")
+
     def test_first_write_has_no_history(self):
         self._write_receipt()
         self.assertEqual(
