@@ -191,6 +191,7 @@ def build_week_steps(store):
             result = child_runner.run(
                 child_id, build_content_steps(store), resume=True
             )
+            ctx["renew_lease"]()
             if result.status != "completed":
                 raise RuntimeError(
                     "子任务未完成：%s key=%s status=%s error=%s" %
