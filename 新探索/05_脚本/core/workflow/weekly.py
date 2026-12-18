@@ -227,6 +227,12 @@ def build_week_steps(store):
             ctx["outputs"]["validate_week"]["schedule_sha256"],
         )
         if proc.returncode != 0:
+            if os.path.isfile(report):
+                store.add_artifact(
+                    ctx["task_id"], "week_quality_report", report,
+                    step_name="week_quality_gate",
+                    metadata={"items": 21, "mode": "new", "partial": False, "passed": False},
+                )
             detail = (proc.stdout or "") + "\n" + (proc.stderr or "")
             raise HumanInterventionRequired(
                 "全周预检未通过（退出码 %d）：%s" %
