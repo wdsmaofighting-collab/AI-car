@@ -31,7 +31,7 @@ def _load_week(payload):
         raise HumanInterventionRequired("排期 key 有重复")
     for field in ("成图", "视频文件名"):
         names = [(row.get(field) or "").strip() for row in rows]
-        if any(not name for name in names) or len(set(names)) != 21:
+        if any(not name for name in names) or len({name.casefold() for name in names}) != 21:
             raise HumanInterventionRequired("排期字段「%s」为空或重复" % field)
         if any(
             os.path.basename(name) != name or "/" in name or "\\" in name
