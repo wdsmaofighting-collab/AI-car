@@ -52,7 +52,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install test dependencies
         # forms/_kit 与 core/motion 依赖 Pillow / NumPy；显式安装，避免相关用例被跳过
-        run: python -m pip install --disable-pip-version-check pillow numpy
+        run: python -m pip install --disable-pip-version-check pillow numpy psutil
       - name: Install CJK fonts and ffmpeg
         # core/motion 要求真实中文字体，缺字体时按设计直接报错，不允许静默降级；
         # 渲染用例需要 ffmpeg/ffprobe，装了才会真跑，没装则显式 skip。

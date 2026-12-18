@@ -97,8 +97,12 @@ class SamplerThreadTests(unittest.TestCase):
     def test_stop_event_not_shadow_thread_stop(self):
         s = R._Sampler(os.getpid())
         self.assertTrue(hasattr(s, "_stop_event"))
-        self.assertFalse(hasattr(s, "_stop"),
-                         "`_stop` 与 Python 3.10~3.12 的 Thread._stop 冲突")
+        # 3.10~3.12 的 Thread 自带 `_stop()` 方法，hasattr 恒为真；
+        # 真正要守的是「实例字典里没有 _stop」，否则会覆盖父类同名方法。
+        self.assertNotIn("_stop", vars(s),
+                         "`_stop` 实例属性会覆盖 Python 3.10~3.12 的 Thread._stop")
+        self.assertFalse(callable(vars(s).get("_stop")),
+                         "`_stop` 必须是 Event 而不是可调用对象")
         s.start()
         s.stop()
         self.assertFalse(s.is_alive())
