@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import os
 from typing import Any, Dict, Iterable, List
 
 from core.editorial.visual_assets import (
@@ -34,7 +35,7 @@ def build_visual_plan(
     except TypeError as exc:
         raise VisualAssetError("subjects 必须是可迭代的主体对象列表") from exc
 
-    _, assets = load_manifest(manifest_path)
+    asset_root, assets = load_manifest(manifest_path)
     seen_ids = set()
     planned: List[Dict[str, Any]] = []
     for index, subject in enumerate(subject_rows):
@@ -79,7 +80,7 @@ def build_visual_plan(
                 role: {
                     "asset_id": asset.asset_id,
                     "media_type": asset.media_type,
-                    "path": asset.path,
+                    "path": os.path.relpath(asset.path, asset_root),
                     "sha256": asset.sha256,
                     "source": asset.source,
                     "rights": asset.rights,
