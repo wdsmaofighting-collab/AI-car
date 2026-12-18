@@ -20,6 +20,9 @@ on:
       - "新探索/05_脚本/core/workflow/**"
       - "新探索/05_脚本/core/evidence/**"
       - "新探索/05_脚本/tests/**"
+      - "新探索/05_脚本/tools/taskctl.py"
+      - "新探索/05_脚本/tools/run_content_task.py"
+      - "新探索/05_脚本/tools/run_week_task.py"
       - ".github/workflows/task-engine-tests.yml"
 
 permissions:
