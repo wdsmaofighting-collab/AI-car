@@ -359,3 +359,14 @@ $py='D:\\work\\副业\\ai_-car\\.venv\\Scripts\\python.exe'
 - 整周运行仍只消费用户已批准的排期，不自动刷新数据、不改台账、不自动发布。
 - 默认对历史文件采取 fail-closed；`--reuse-existing` 是显式复用授权，不代表对旧文件内容正确性的自动证明。最终仍需完整 preflight。
 - 父任务遇到某条子任务 `needs_human` 时，先通过父任务事件查到 child task ID；处理并解锁子任务后，再解锁父任务的 `produce_week` 步骤并恢复。
+
+
+### 执行互斥与进程恢复
+
+任务执行器现已增加 SQLite 原子租约：
+
+- 同一个任务同时只能由一个进程执行，防止重复生成、重复写文件。
+- 默认租约 1 小时；工作流在步骤边界和长操作前后续租。
+- 正常结束或捕获异常会释放租约；进程被强制结束时，租约到期后可恢复。
+- 查看租约：`python tools/taskctl.py lease <task_id>`。
+- 确认原进程已经退出后，可用 `python tools/taskctl.py unlock-lease <task_id> --confirm-no-process` 清理遗留租约。不要在原生产进程仍运行时强制解锁。
