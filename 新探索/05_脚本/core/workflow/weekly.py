@@ -152,6 +152,7 @@ def build_week_steps(store):
         ).WorkflowRunner(store)
 
         for key in keys:
+            ctx["renew_lease"]()
             child_id = uuid.uuid5(
                 uuid.NAMESPACE_URL, parent_id + ":content:" + key
             ).hex
