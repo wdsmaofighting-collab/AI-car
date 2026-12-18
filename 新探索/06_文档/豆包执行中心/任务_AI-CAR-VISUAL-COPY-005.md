@@ -1,0 +1,38 @@
+# AI-CAR-VISUAL-COPY-005：回执机制并发初始化与素材路径契约复验
+
+## 任务状态
+当前任务。执行前拉取本分支最新 HEAD，并记录完整 SHA。
+
+## 分工
+- ChatGPT：负责实现代码、补充测试、修复缺陷和维护任务入口。
+- 豆包：只负责独立测试、变异验证、问题复现和报告；不得修改源代码或测试代码。
+- 用户：只需通知豆包拉取最新分支并执行本任务。
+
+## 本轮变更与目标
+1. `publish_gate.enable_mechanism` 与 `mechanism_state` 使用同一跨进程锁，串行化机制标记读取/初始化，避免 Windows 下并发读写 `_mechanism.json` 时 `os.replace` 触发 WinError 5。
+2. `build_visual_plan` 明确声明 `asset_root_ref=manifest.asset_root`、`asset_path_base=manifest_asset_root`；素材 path 相对 manifest asset_root，统一使用正斜杠，不输出根目录绝对路径。
+3. 新增并发机制初始化测试和路径契约测试。
+
+## 测试步骤
+1. 仓库外 detached worktree，记录 OS、Python、HEAD。
+2. 定向运行：
+   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_receipt_history_and_move.py" -v`
+   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_plan.py" -v`
+   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_assets.py" -v`
+3. 并发初始化测试单独连续运行 10 轮；每轮记录退出码。另对全量套件连续运行至少 3 轮，保留完整日志、失败用例名和 traceback。
+4. 做定向变异：
+   - 移除 `enable_mechanism` 的机制锁/恢复旧 check-then-act 行为，并发初始化测试必须失败或稳定触发竞争；
+   - 删除 plan 的 `asset_root_ref` 或把 path 改为反斜杠时，路径契约测试必须失败；
+   - 任一变异均在临时副本执行，不改正式 worktree。
+5. 运行 compileall，记录退出码。
+6. 检查 worktree clean；报告脱敏，不包含本机绝对路径、用户名、素材内容或凭据。
+
+## 报告
+只新增 `新探索/06_文档/本机测试报告/AI-CAR-VISUAL-COPY-005.md`。报告须记录环境、基线 SHA、所有定向结果、10 轮并发初始化结果、3 轮全量结果、变异结果、compileall 和 worktree 状态。
+
+## 严格禁止
+- 不修改源代码、测试代码、规范或任务文件。
+- 不下载或采集车型素材，不提交本机 manifest、图片、视频、音频。
+- 不运行 editorial_lab 真实生产、samples、--run、数据刷新、渲染或发布。
+- 不覆盖009-R2评审素材，不启动010。
+- 不 stash、reset、clean、force push；不合并 main，不创建或合并 PR。
