@@ -379,6 +379,8 @@ class TaskStore:
 
     def resolve_human_step(self, task_id, step_name, resolution=None):
         """人工处理完成后显式解锁该步骤；不会自动绕过人工闸门。"""
+        if resolution is not None and not isinstance(resolution, dict):
+            raise ValueError("resolution 必须是 dict")
         now = utc_now()
         with self._connect() as conn:
             task = conn.execute(
