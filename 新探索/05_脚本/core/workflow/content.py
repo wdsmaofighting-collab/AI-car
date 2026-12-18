@@ -300,6 +300,7 @@ def build_content_steps(store):
             cmd, cwd=script_dir, capture_output=True, text=True,
             encoding="utf-8", errors="replace", timeout=300,
         )
+        ctx["renew_lease"]()
         report = os.path.join(meta["video_dir"], "_preflight.json")
         _assert_schedule_unchanged(
             meta["schedule_path"], meta["schedule_sha256"]
