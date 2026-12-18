@@ -253,6 +253,10 @@ AI评车 2.0 不重写现有视频生产链，而是在现有生产能力上增�
 & $py -m unittest discover -s tests -v
 & $py tools\taskctl.py create --kind manual --payload-json '{\"topic\":\"SUV销量观察\"}'
 & $py tools\taskctl.py list
+& $py tools\taskctl.py status <task_id>
+& $py tools\taskctl.py events <task_id>
+& $py tools\taskctl.py artifacts <task_id>
+& $py tools\taskctl.py evidence <task_id>
 ```
 
 数据库默认保存在 `~/.ai-car/runtime/tasks.sqlite3`；也可通过 `AI_CAR_TASK_DB` 或 CLI 的 `--db` 指定路径，不会把运行数据库写进仓库。
@@ -260,7 +264,7 @@ AI评车 2.0 不重写现有视频生产链，而是在现有生产能力上增�
 ### 当前验证状态与边界
 
 - 代码已写入 GitHub 分支，并配置了标准库 unittest。
-- GitHub Actions workflow 文件已登记为 active；由于当前 GitHub 写入连接产生的提交未返回关联 workflow run，本轮不能宣称 CI 测试已通过。
+- GitHub Actions workflow 文件已登记为 active，并支持 workflow_dispatch 手动触发；由于当前 GitHub 写入连接产生的提交未返回关联 workflow run，本轮不能宣称 CI 测试已通过。
 - 尚未在用户 Windows 本机的项目虚拟环境运行测试。
 - 尚未接入真实周生产、TTS、FFmpeg 或视频号发布流程。
 - 工作流执行器采用 at-least-once 语义：如果外部副作用完成后、结果落库前进程崩溃，恢复时会再次调用该步骤。接入下载、生成、上传等副作用时，handler 必须按上下文中的稳定 `idempotency_key` 做幂等保护。
