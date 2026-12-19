@@ -36,6 +36,24 @@ class PhotoCompositionTests(unittest.TestCase):
         self.assertEqual(frame.getpixel((200, 200)), (180, 90, 30))
         self.assertEqual(self.photo.size, (640, 420))
 
+    def test_photo_motion_changes_between_early_and_late_progress(self):
+        gradient = Image.new("RGB", (640, 420))
+        pixels = gradient.load()
+        for y in range(420):
+            for x in range(640):
+                pixels[x, y] = (x % 256, y % 256, (x + y) % 256)
+        early = compose_scene_with_photo(
+            FakeScene(), gradient, 0.0, (40, 60, 360, 360),
+            photo_progress=0.2, motion="push_in")
+        late = compose_scene_with_photo(
+            FakeScene(), gradient, 0.0, (40, 60, 360, 360),
+            photo_progress=0.8, motion="push_in")
+        early_region = early.crop((40, 60, 360, 360)).tobytes()
+        late_region = late.crop((40, 60, 360, 360)).tobytes()
+        self.assertNotEqual(
+            early_region, late_region,
+            "Ken Burns 运镜必须随进度改变照片区域画面")
+
     def test_scene_output_is_normalized_to_rgb(self):
         class RGBAFakeScene(FakeScene):
             def frame(self, t):
