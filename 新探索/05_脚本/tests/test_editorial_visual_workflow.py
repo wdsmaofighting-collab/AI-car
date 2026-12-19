@@ -59,6 +59,33 @@ class VisualWorkflowTests(unittest.TestCase):
         self.assertEqual(frame.size, (360, 640))
         self.assertEqual(frame.mode, "RGB")
 
+    def test_photo_shot_uses_its_bound_asset_not_first_package_image(self):
+        second_path = os.path.join(self.root, "second.png")
+        Image.new("RGB", (320, 180), (0, 0, 200)).save(second_path)
+        with open(self.manifest, "r", encoding="utf-8") as stream:
+            manifest = json.load(stream)
+        manifest["assets"].append({
+            "asset_id": "front-02", "car": "另一测试车型", "year": "2026款",
+            "trim": "另一配置", "role": "exterior_front",
+            "media_type": "image", "path": "second.png",
+            "source": "test fixture", "rights": "user_owned",
+            "rights_evidence": "test authorization",
+        })
+        with open(self.manifest, "w", encoding="utf-8") as stream:
+            json.dump(manifest, stream, ensure_ascii=False)
+        subjects = self.subjects + [{
+            "subject_id": "car-b", "car": "另一测试车型", "year": "2026款",
+            "trim": "另一配置", "required_roles": ["exterior_front"],
+        }]
+        shots = self.shots + [{
+            "shot_id": "second", "start_ms": 3000, "duration_ms": 3000,
+            "visual_mode": "photo", "subject_id": "car-b",
+            "role": "exterior_front", "title": "第二辆车",
+        }]
+        package = build_visual_package(self.manifest, subjects, shots)
+        frame = render_photo_shot_frame(package, "second", 0.5, (120, 120))
+        self.assertEqual(frame.getpixel((60, 60)), (0, 0, 200))
+
 
     def test_timeline_router_renders_photo_at_absolute_time(self):
         package = build_visual_package(self.manifest, self.subjects, self.shots)
@@ -86,6 +113,17 @@ class VisualWorkflowTests(unittest.TestCase):
         package = build_visual_package(self.manifest, self.subjects, shots)
         with self.assertRaisesRegex(VisualAssetError, "必须提供 graphic_renderer"):
             render_storyboard_frame(package, 100, (320, 180))
+
+    def test_timeline_router_rejects_wrong_graphic_renderer_size(self):
+        shots = [{"shot_id": "chart", "start_ms": 0, "duration_ms": 2000,
+                  "visual_mode": "graphic"}]
+        package = build_visual_package(self.manifest, self.subjects, shots)
+        def wrong_size_renderer(_shot, _progress, _size):
+            return Image.new("RGB", (10, 10))
+        with self.assertRaisesRegex(VisualAssetError, "指定尺寸"):
+            render_storyboard_frame(
+                package, 1000, (320, 180),
+                graphic_renderer=wrong_size_renderer)
 
     def test_timeline_router_rejects_out_of_range_time(self):
         package = build_visual_package(self.manifest, self.subjects, self.shots)
