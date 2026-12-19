@@ -60,7 +60,13 @@ class VisualIntakePreflightTests(unittest.TestCase):
     def test_valid_image_is_technically_ready_but_still_requires_human_rights_review(self):
         self.write_manifest()
         before = self.digest()
+        with open(self.manifest, "rb") as stream:
+            manifest_before = stream.read()
         report = audit_visual_manifest(self.manifest)
+        with open(self.manifest, "rb") as stream:
+            manifest_after = stream.read()
+        self.assertEqual(manifest_after, manifest_before)
+        self.assertEqual(self.digest(), before)
         self.assertTrue(report["technical_ready"])
         self.assertTrue(report["human_rights_review_required"])
         self.assertFalse(report["rendered"])
@@ -77,6 +83,15 @@ class VisualIntakePreflightTests(unittest.TestCase):
         self.assertFalse(report["technical_ready"])
         self.assertIn("sha256_missing", report["assets"][0]["issues"])
         self.assertEqual(report["assets"][0]["computed_sha256"], self.digest())
+
+    def test_corrupt_image_fails_closed_even_when_manifest_hash_matches(self):
+        with open(self.image_path, "wb") as stream:
+            stream.write(b"not-an-image")
+        self.entry["sha256"] = self.digest()
+        self.write_manifest()
+        report = audit_visual_manifest(self.manifest)
+        self.assertFalse(report["technical_ready"])
+        self.assertIn("image_decode_failed", report["assets"][0]["issues"])
 
     def test_video_is_explicitly_unsupported_for_first_static_image_phase(self):
         video_path = os.path.join(self.root, "clip.mp4")
