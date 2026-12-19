@@ -162,6 +162,32 @@ print("OK")
         self.assertEqual(attempts, ["permission-error", "released"])
         self.assertFalse(os.path.exists(lock_path), "锁退出后不得残留")
 
+    def test_key_lock_retries_file_exists_even_if_lock_disappears(self):
+        lock_path = publish_gate.receipt_path(
+            PERIOD, WEEK, KEY, self.runtime) + publish_gate.LOCK_SUFFIX
+        os.makedirs(os.path.dirname(lock_path), exist_ok=True)
+        _write(lock_path, b"held-by-other-process")
+        real_open = os.open
+        attempts = []
+
+        def disappear_after_exclusive_conflict(path, flags, mode=0o777):
+            if path == lock_path and not attempts:
+                attempts.append("file-exists")
+                os.unlink(path)
+                raise FileExistsError(errno.EEXIST, "file exists", path)
+            if path == lock_path:
+                attempts.append("reacquired")
+            return real_open(path, flags, mode)
+
+        with mock.patch("core.publish_gate.os.open",
+                        side_effect=disappear_after_exclusive_conflict):
+            with publish_gate._key_lock(
+                    publish_gate.receipt_path(PERIOD, WEEK, KEY, self.runtime),
+                    self.runtime, timeout=1.0):
+                self.assertTrue(os.path.exists(lock_path))
+        self.assertEqual(attempts, ["file-exists", "reacquired"])
+        self.assertFalse(os.path.exists(lock_path), "锁退出后不得残留")
+
     def test_key_lock_permission_error_without_lock_path_fails_closed(self):
         lock_path = publish_gate.receipt_path(
             PERIOD, WEEK, KEY, self.runtime) + publish_gate.LOCK_SUFFIX
