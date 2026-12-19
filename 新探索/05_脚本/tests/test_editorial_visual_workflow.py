@@ -188,7 +188,7 @@ class VisualWorkflowTests(unittest.TestCase):
         broken = dict(package)
         storyboard = dict(package["storyboard"])
         broken_shots = [dict(row) for row in storyboard["shots"]]
-        broken_shots[1]["start_ms"] += 1
+        broken_shots[0]["start_ms"] = 1
         storyboard["shots"] = broken_shots
         broken["storyboard"] = storyboard
         with self.assertRaisesRegex(VisualAssetError, "时间线不连续"):
