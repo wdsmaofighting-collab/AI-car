@@ -22,7 +22,7 @@
 11. 新增 `core/editorial/shot_templates.py`：为 `same_price_ev`、`payback_hev`、`parking_fit` 三类选题提供照片优先、图形解释交替的 6 镜头模板；模板不硬编码车型参数，实拍角色必须由 manifest role 映射显式提供，每镜必须关联 evidence_ids、voiceover 和 overlay。
 12. `visual_storyboard.py` 保留每镜 `voiceover`、`overlay`、`evidence_ids`，并校验其类型与 evidence ID 唯一性；`core.editorial` 导出 `build_topic_shots`。新增模板连续时间线、照片/图形比例、素材角色缺失、证据缺失、口播缺失及 storyboard 字段保留测试。
 13. 新增 `EditorialStoryboardScene`：将整条 storyboard 封装为 `frame(progress)`，与现有 `core.motion.render.render_video(scene, ...)` 的 Scene 接口一致；按总时长映射照片/图形镜头，图形镜头缺少 renderer 时在构造阶段拒绝。未修改 FFmpeg 编码、原子临时文件和 no-overwrite 定稿逻辑。
-14. 新增 `运行_VISUAL-COPY-005_Windows.ps1`：在仓库外 detached worktree 中自动执行 8 组定向测试、compileall 和 3 轮全量 unittest；日志写入 `%TEMP%`，不污染仓库。新增 storyboard Scene adapter 的集成测试。
+14. 新增 `运行_VISUAL-COPY-005_Windows.ps1`：在仓库外 detached worktree 中自动执行 8 组定向测试、compileall、并发机制初始化测试连续 10 轮和 3 轮全量 unittest；日志写入 `%TEMP%`，不污染仓库。新增 storyboard Scene adapter 的集成测试。
 
 ## 测试步骤
 1. 仓库外 detached worktree，记录 OS、Python、HEAD。
@@ -36,7 +36,7 @@
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_photo_composition.py" -v`（含现有 Scene 合成、render_video 兼容适配器、照片不变性）
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_shot_templates.py" -v`（含三类选题模板、时间线、证据/口播/覆盖层字段与素材角色绑定）
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_workflow.py" -v` 新增 `EditorialStoryboardScene` 的整条 timeline `frame(progress)` 测试；也可运行 PowerShell 执行器 `运行_VISUAL-COPY-005_Windows.ps1` 一键执行上述 8 组定向测试、compileall 和 3 轮全量回归。
-3. 并发初始化测试单独连续运行 10 轮；每轮记录退出码。另对全量套件连续运行至少 3 轮，保留完整日志、失败用例名和 traceback。
+3. 并发初始化测试单独连续运行 10 轮；每轮记录退出码。PowerShell 执行器已自动重复该测试 10 轮。另对全量套件连续运行至少 3 轮，保留完整日志、失败用例名和 traceback。
 4. 做定向变异：
    - 移除 `enable_mechanism` 的机制锁/恢复旧 check-then-act 行为，并发初始化测试必须失败或稳定触发竞争；
    - 删除 plan 的 `asset_root_ref` 或把 path 改为反斜杠时，路径契约测试必须失败；
