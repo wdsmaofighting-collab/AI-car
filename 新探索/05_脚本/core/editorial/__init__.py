@@ -36,4 +36,6 @@ __all__ = [
     "scan", "scan_same_price_ev", "scan_payback_hev", "payback_km",
     "OIL_PRICE_DEFAULT", "MIN_EV_GAP_KM", "MAX_HEV_DIFF_YUAN", "build_visual_plan", "resolve_plan_assets", "open_image_asset",
     "cover_crop", "paste_photo_panel", "photo_motion_frame", "build_visual_storyboard", "build_visual_package", "render_photo_shot_frame", "render_storyboard_frame",
-]
+, "build_topic_shots"]
+
+from core.editorial.shot_templates import build_topic_shots
