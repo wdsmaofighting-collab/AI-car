@@ -30,7 +30,7 @@ class VisualPlanTests(unittest.TestCase):
                 stream.write(asset_id.encode("utf-8"))
             self.entries.append({
                 "asset_id": asset_id, "car": car, "year": year, "trim": trim,
-                "role": role, "media_type": "image", "path": filename,
+                "role": role, "media_type": "image", "path": "sub/" + filename,
                 "source": "测试夹具", "rights": "user_owned",
                 "rights_evidence": "测试中明确授权",
             })
