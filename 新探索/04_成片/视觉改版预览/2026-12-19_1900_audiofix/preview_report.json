@@ -1,0 +1,101 @@
+{
+  "key": "2026-12-19_1900",
+  "generated_at": "2026-12-19T14:24:54.064924+08:00",
+  "repository_base": "D:\\work\\wt\\visualpreview_audiofix\\新探索",
+  "schedule": "D:\\work\\副业\\ai_-car\\新探索\\02_参数库\\排期台账_2026-12-14至12-20.csv",
+  "source_video": "D:\\work\\副业\\ai_-car\\新探索\\04_成片\\本周_2026-12-14至12-20\\新形态\\2026-12-19_1900_三车横评参考_8s.mp4",
+  "record": {
+    "日期": "2026-12-19",
+    "时点": "19:00",
+    "标题": "吉利星瑞大出66匹 这台值得先看",
+    "车A": "起亚K3",
+    "车B": "本田思域",
+    "车C": "吉利星瑞",
+    "视频文件名": "2026-12-19_1900_三车横评参考_8s.mp4"
+  },
+  "render": {
+    "cars": [
+      "起亚K3",
+      "本田思域",
+      "吉利星瑞"
+    ],
+    "trims": [
+      "2027款 1.5L CVT舒适版",
+      "2026款 180TURBO CVT 智趣版",
+      "2026款 东方曜 1.5TD 惊鸿版"
+    ],
+    "photos": [
+      "01_素材库\\车图\\起亚_起亚K3_45.png",
+      "01_素材库\\车图\\本田_思域_45.png",
+      "01_素材库\\车图\\吉利星瑞_2026款_45.png"
+    ],
+    "metric_rows": [
+      "轴距",
+      "动力",
+      "座位",
+      "中控屏"
+    ],
+    "energy_classes": [
+      "ICE",
+      "ICE",
+      "ICE"
+    ],
+    "same_energy": true
+  },
+  "outputs": {
+    "png": "D:\\work\\wt\\visualpreview_audiofix\\新探索\\04_成片\\视觉改版预览\\2026-12-19_1900_audiofix\\visual_upgrade.png",
+    "png_sha256": "a27ba3df145712fed106ecfa6f9a64a4410fd22f32cafe9f911780eb31c5cdc4",
+    "mp4": "D:\\work\\wt\\visualpreview_audiofix\\新探索\\04_成片\\视觉改版预览\\2026-12-19_1900_audiofix\\visual_upgrade.mp4",
+    "mp4_sha256": "d986ef2c1f892edf8cc2c21e23c29ec3389cf19f994836c8ce63ea68d2095c6d"
+  },
+  "video_result": {
+    "command": [
+      "C:\\ffmpeg\\bin\\ffmpeg.exe",
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-y",
+      "-loop",
+      "1",
+      "-framerate",
+      "30",
+      "-i",
+      "D:\\work\\wt\\visualpreview_audiofix\\新探索\\04_成片\\视觉改版预览\\2026-12-19_1900_audiofix\\visual_upgrade.png",
+      "-i",
+      "D:\\work\\副业\\ai_-car\\新探索\\04_成片\\本周_2026-12-14至12-20\\新形态\\2026-12-19_1900_三车横评参考_8s.mp4",
+      "-map",
+      "0:v:0",
+      "-map",
+      "1:a:0",
+      "-vf",
+      "zoompan=z='min(zoom+0.00025,1.06)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30,format=yuv420p",
+      "-af",
+      "apad",
+      "-t",
+      "8.0",
+      "-r",
+      "30",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "medium",
+      "-crf",
+      "20",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "128k",
+      "-movflags",
+      "+faststart",
+      "D:\\work\\wt\\visualpreview_audiofix\\新探索\\04_成片\\视觉改版预览\\2026-12-19_1900_audiofix\\visual_upgrade.mp4"
+    ],
+    "duration_seconds": 8.0,
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "audio_padding": "apad：原配音播放完毕后补静音至8秒"
+  },
+  "video_error": null,
+  "python": "3.13.18 (main, Nov 11 2026, 00:19:14) [MSC v.1944 64 bit (AMD64)]",
+  "ffmpeg": "C:\\ffmpeg\\bin\\ffmpeg.EXE"
+}
