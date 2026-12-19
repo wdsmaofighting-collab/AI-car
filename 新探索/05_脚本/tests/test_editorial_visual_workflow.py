@@ -177,6 +177,38 @@ class VisualWorkflowTests(unittest.TestCase):
         self.assertEqual(scene.frame(0.25).size, (320, 180))
         self.assertEqual(calls, [("chart", 0.25)])
 
+    def test_editorial_scene_adapter_rejects_nan_progress(self):
+        package = build_visual_package(self.manifest, self.subjects, self.shots)
+        scene = EditorialStoryboardScene(package, (360, 640))
+        with self.assertRaisesRegex(VisualAssetError, "有限"):
+            scene.frame(float("nan"))
+
+    def test_editorial_scene_adapter_validates_timeline_and_photo_assets_up_front(self):
+        package = build_visual_package(self.manifest, self.subjects, self.shots)
+        broken = dict(package)
+        storyboard = dict(package["storyboard"])
+        broken_shots = [dict(row) for row in storyboard["shots"]]
+        broken_shots[1]["start_ms"] += 1
+        storyboard["shots"] = broken_shots
+        broken["storyboard"] = storyboard
+        with self.assertRaisesRegex(VisualAssetError, "时间线不连续"):
+            EditorialStoryboardScene(broken, (360, 640))
+        broken = dict(package)
+        broken_images = dict(package["images"])
+        broken_images.clear()
+        broken["images"] = broken_images
+        with self.assertRaisesRegex(VisualAssetError, "照片素材未解码"):
+            EditorialStoryboardScene(broken, (360, 640))
+
+    def test_editorial_scene_adapter_rejects_duration_mismatch(self):
+        package = build_visual_package(self.manifest, self.subjects, self.shots)
+        broken = dict(package)
+        storyboard = dict(package["storyboard"])
+        storyboard["duration_ms"] += 1
+        broken["storyboard"] = storyboard
+        with self.assertRaisesRegex(VisualAssetError, "总时长"):
+            EditorialStoryboardScene(broken, (360, 640))
+
     def test_editorial_scene_adapter_rejects_invalid_progress(self):
         package = build_visual_package(self.manifest, self.subjects, self.shots)
         scene = EditorialStoryboardScene(package, (360, 640))
