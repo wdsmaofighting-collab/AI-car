@@ -29,9 +29,8 @@ def _read_json(path: str) -> Dict[str, Any]:
     return value
 
 def _valid_uses(value) -> bool:
-    return (isinstance(value, list) and REQUIRED_USE in value
-            and all(isinstance(item, str) and item.strip() for item in value)
-            and len(value) == len(set(value)))
+    # Least privilege: this task accepts exactly one scope, not a superset.
+    return value == [REQUIRED_USE]
 
 def _reviewed_timestamp(value) -> bool:
     if not isinstance(value, str) or not value.strip():
