@@ -31,7 +31,7 @@ INGEST-001 证明图片可读、SHA 可核对、路径和像素边界安全，�
 
 约束：
 - 收据必须覆盖 manifest 中全部素材，不能缺少、重复或额外添加 asset_id。
-- manifest SHA 与每张素材 SHA 必须逐一匹配；车型身份字段必须逐项相等。
+- manifest SHA、分镜请求 SHA 与每张素材 SHA 必须逐一匹配；车型身份字段必须逐项相等。分镜请求 SHA 覆盖 subjects 与 shots 的规范化 JSON，任何镜头时长、顺序、主体或绑定变化都使旧收据失效。
 - identity_confirmed 和 rights_confirmed 必须是 JSON 布尔值 true。
 - reviewed_at 必须包含时区；重复 JSON 键拒绝。
 - 当前只接受 pre_render_validation 用途。此标记只允许进入下一步独立设计/审批，不等于授权静态帧生成、视频渲染、商业发布。
