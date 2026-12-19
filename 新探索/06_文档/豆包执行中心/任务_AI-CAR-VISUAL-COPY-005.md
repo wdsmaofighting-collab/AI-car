@@ -21,6 +21,8 @@
 10. 新增 `core/motion/photo_composition.py`：`compose_scene_with_photo` 将真实照片按显式画面区域合成到既有 `Scene.frame()` 输出，照片使用 Ken Burns 动态裁切并保留圆角/描边；`PhotoCompositeScene` 提供与现有 `render_video(scene, ...)` 一致的 `frame(progress)` 接口，使照片主视觉层可直接接入现有逐帧 FFmpeg 编码管线，不改变原有安全落盘逻辑。新增合成、尺寸/类型校验、原图不变性和 render-compatible adapter 测试。
 11. 新增 `core/editorial/shot_templates.py`：为 `same_price_ev`、`payback_hev`、`parking_fit` 三类选题提供照片优先、图形解释交替的 6 镜头模板；模板不硬编码车型参数，实拍角色必须由 manifest role 映射显式提供，每镜必须关联 evidence_ids、voiceover 和 overlay。
 12. `visual_storyboard.py` 保留每镜 `voiceover`、`overlay`、`evidence_ids`，并校验其类型与 evidence ID 唯一性；`core.editorial` 导出 `build_topic_shots`。新增模板连续时间线、照片/图形比例、素材角色缺失、证据缺失、口播缺失及 storyboard 字段保留测试。
+13. 新增 `EditorialStoryboardScene`：将整条 storyboard 封装为 `frame(progress)`，与现有 `core.motion.render.render_video(scene, ...)` 的 Scene 接口一致；按总时长映射照片/图形镜头，图形镜头缺少 renderer 时在构造阶段拒绝。未修改 FFmpeg 编码、原子临时文件和 no-overwrite 定稿逻辑。
+14. 新增 `运行_VISUAL-COPY-005_Windows.ps1`：在仓库外 detached worktree 中自动执行 8 组定向测试、compileall 和 3 轮全量 unittest；日志写入 `%TEMP%`，不污染仓库。新增 storyboard Scene adapter 的集成测试。
 
 ## 测试步骤
 1. 仓库外 detached worktree，记录 OS、Python、HEAD。
@@ -33,6 +35,7 @@
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_workflow.py" -v`（含照片/图形镜头按绝对时间分派、回调契约、越界与布尔时间拒绝）
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_photo_composition.py" -v`（含现有 Scene 合成、render_video 兼容适配器、照片不变性）
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_shot_templates.py" -v`（含三类选题模板、时间线、证据/口播/覆盖层字段与素材角色绑定）
+   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_workflow.py" -v` 新增 `EditorialStoryboardScene` 的整条 timeline `frame(progress)` 测试；也可运行 PowerShell 执行器 `运行_VISUAL-COPY-005_Windows.ps1` 一键执行上述 8 组定向测试、compileall 和 3 轮全量回归。
 3. 并发初始化测试单独连续运行 10 轮；每轮记录退出码。另对全量套件连续运行至少 3 轮，保留完整日志、失败用例名和 traceback。
 4. 做定向变异：
    - 移除 `enable_mechanism` 的机制锁/恢复旧 check-then-act 行为，并发初始化测试必须失败或稳定触发竞争；
@@ -51,6 +54,7 @@
 6. 检查 worktree clean；报告脱敏，不包含本机绝对路径、用户名、素材内容或凭据。
 
 ## 报告
+PowerShell 执行器日志保存在系统 `%TEMP%` 目录。豆包汇总测试时将完整失败 traceback 和日志位置写入报告；不得把临时日志复制进仓库。
 只新增 `新探索/06_文档/本机测试报告/AI-CAR-VISUAL-COPY-005.md`。报告须记录环境、基线 SHA、所有定向结果（含 visual_media、visual_storyboard、visual_workflow）、10 轮并发初始化结果、3 轮全量结果、变异结果、compileall 和 worktree 状态。
 
 ## 严格禁止
