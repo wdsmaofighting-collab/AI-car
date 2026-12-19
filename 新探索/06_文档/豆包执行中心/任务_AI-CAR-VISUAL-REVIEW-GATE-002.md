@@ -10,11 +10,11 @@ ChatGPT 已推送实现与测试，等待豆包 Windows 独立验收。目标分
 
 ## 本批实现
 - 新增 core/editorial/visual_review_gate.py：验证人工复核收据是否与当前 manifest 原始字节 SHA、每张素材 SHA、车型/年款/配置/角色精确绑定；收据必须完整覆盖 manifest 素材集合；校验审核状态、审核人标识、带时区时间、用途范围、身份确认和权利确认。
-- 收据重复 JSON 键、缺项、多项、身份漂移、manifest/素材/分镜请求 SHA 漂移、时间无时区、用途不符均 fail closed。
+- 收据重复 JSON 键、缺项、多项、身份漂移、manifest/素材/分镜请求 SHA 漂移、校验期间并发修改、时间无时区、用途不符均 fail closed。
 - 校验完整视觉计划与分镜，保证 required roles 已精确匹配，photo shots 能绑定到当前计划。
 - 输出不得包含本机绝对路径、授权正文或素材二进制；始终声明 legal_authorization_verified=false、rendered=false、files_modified=false。
 - 新增 tools/visual_review_preflight.py：读取 manifest、review、subjects、shots 四个输入，输出只读 JSON 摘要；退出码 0=ready、3=gate 未通过、2=request JSON 输入错误。
-- 新增 tests/test_editorial_visual_review_gate.py，仅使用程序生成合成图片；覆盖 CLI 退出码、manifest/素材/分镜指纹、身份/权利确认、重复键、用途最小权限等路径。
+- 新增 tests/test_editorial_visual_review_gate.py，仅使用程序生成合成图片；覆盖 CLI 退出码、manifest/素材/分镜指纹、身份/权利确认、重复键、用途最小权限、校验期间 manifest/素材并发变更等路径。
 
 ## Windows 验收
 在仓库外 detached worktree 执行。主工作区若有未提交改动，不 stash/reset/clean，不切换主工作区分支。
@@ -38,7 +38,7 @@ ChatGPT 已推送实现与测试，等待豆包 Windows 独立验收。目标分
 4. 人工身份/权利确认必须严格为布尔 true。
 5. 收据素材集合必须与 manifest 精确相等；重复/缺失/额外 asset_id 拒绝。用途必须严格等于 pre_render_validation，不能附带更宽权限。
 6. 时间戳必须含时区；重复 JSON 键拒绝。
-7. 缺 SHA、缺照片角色、错误分镜均 fail closed。
+7. 缺 SHA、缺照片角色、错误分镜均 fail closed；校验期间 manifest 或素材发生并发修改时必须拒绝。
 8. 测试前后 manifest 和素材 SHA 不变，无媒体输出，worktree clean。
 
 ## 报告
