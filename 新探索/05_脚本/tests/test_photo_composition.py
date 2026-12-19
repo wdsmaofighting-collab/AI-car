@@ -1,0 +1,66 @@
+# -*- coding: utf-8 -*-
+"""真实车型照片与既有数据场景的合成测试。"""
+import os
+import sys
+import unittest
+
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from core.editorial.visual_assets import VisualAssetError
+from core.motion.photo_composition import compose_scene_with_photo
+
+
+class FakeScene:
+    def __init__(self, size=(400, 700)):
+        self.size = size
+        self.calls = []
+
+    def frame(self, t):
+        self.calls.append(t)
+        return Image.new("RGB", self.size, (20, 30, 40))
+
+
+class PhotoCompositionTests(unittest.TestCase):
+    def setUp(self):
+        self.scene = FakeScene()
+        self.photo = Image.new("RGB", (640, 420), (180, 90, 30))
+
+    def test_composes_real_photo_into_explicit_scene_region(self):
+        frame = compose_scene_with_photo(
+            self.scene, self.photo, 1.25, (40, 60, 360, 360),
+            photo_progress=0.5, motion="push_in")
+        self.assertEqual(frame.size, (400, 700))
+        self.assertEqual(frame.mode, "RGB")
+        self.assertEqual(self.scene.calls, [1.25])
+        self.assertEqual(frame.getpixel((200, 200)), (180, 90, 30))
+        self.assertEqual(self.photo.size, (640, 420))
+
+    def test_scene_output_is_normalized_to_rgb(self):
+        class RGBAFakeScene(FakeScene):
+            def frame(self, t):
+                return Image.new("RGBA", self.size, (1, 2, 3, 255))
+        frame = compose_scene_with_photo(
+            RGBAFakeScene(), self.photo, 0.0, (10, 10, 100, 100))
+        self.assertEqual(frame.mode, "RGB")
+
+    def test_rejects_invalid_photo_region(self):
+        with self.assertRaisesRegex(VisualAssetError, "photo_box"):
+            compose_scene_with_photo(self.scene, self.photo, 0.0, (-1, 0, 100, 100))
+
+    def test_rejects_scene_without_frame_method(self):
+        with self.assertRaisesRegex(VisualAssetError, "scene 必须提供"):
+            compose_scene_with_photo(object(), self.photo, 0.0, (0, 0, 100, 100))
+
+    def test_rejects_non_image_photo(self):
+        with self.assertRaisesRegex(VisualAssetError, "photo 必须"):
+            compose_scene_with_photo(self.scene, "not-image", 0.0, (0, 0, 100, 100))
+
+    def test_rejects_invalid_border_parameters(self):
+        with self.assertRaisesRegex(VisualAssetError, "border_width"):
+            compose_scene_with_photo(
+                self.scene, self.photo, 0.0, (0, 0, 100, 100), border_width=True)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
