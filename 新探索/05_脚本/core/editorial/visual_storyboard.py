@@ -81,6 +81,9 @@ def build_visual_storyboard(
             "visual_mode": mode,
             "title": _optional_text(shot.get("title"), where + " title"),
             "caption": _optional_text(shot.get("caption"), where + " caption"),
+            "voiceover": _optional_text(shot.get("voiceover"), where + " voiceover"),
+            "evidence_ids": _string_list(shot.get("evidence_ids", []), where + " evidence_ids"),
+            "overlay": _optional_text(shot.get("overlay"), where + " overlay"),
         }
         if mode == "photo":
             subject_id = shot.get("subject_id")
@@ -127,6 +130,19 @@ def _optional_text(value: Any, field: str):
     if not isinstance(value, str):
         raise VisualAssetError("%s 必须是字符串" % field)
     return value.strip()
+
+
+def _string_list(value: Any, field: str):
+    if not isinstance(value, (list, tuple)) or isinstance(value, (str, bytes)):
+        raise VisualAssetError("%s 必须是字符串数组" % field)
+    result = []
+    for item in value:
+        if not isinstance(item, str) or not item.strip():
+            raise VisualAssetError("%s 含空或非字符串元素" % field)
+        if item in result:
+            raise VisualAssetError("%s 含重复元素：%s" % (field, item))
+        result.append(item)
+    return result
 
 
 __all__ = ["build_visual_storyboard"]
