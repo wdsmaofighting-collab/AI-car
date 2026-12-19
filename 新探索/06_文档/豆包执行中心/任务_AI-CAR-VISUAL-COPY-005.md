@@ -85,3 +85,24 @@ PowerShell 执行器日志保存在系统 `%TEMP%` 目录。豆包汇总测试�
 - 检查 `git status --porcelain` 为 0 行；不运行真实渲染或发布。
 - 只新增报告：`新探索/06_文档/本机测试报告/AI-CAR-VISUAL-COPY-005-R1.md`。不得覆盖旧报告，不得修改源码、测试或任务文件。
 - 保持所有既有安全边界：不触碰 main、009-R2、010，不 stash/reset/clean/force push，不创建或合并 PR。
+## R2 并发锁修复与复验（基于 AI-CAR-VISUAL-COPY-005-R1）
+
+R1 的定向测试与变异测试通过，但全量第 3 轮发生 P1：`test_multiprocess_same_key_no_history_loss` 在 Windows 创建 `.lock` 时收到 `PermissionError [Errno 13]`。不能将其视为可忽略的偶发失败。
+
+ChatGPT 已在本分支实施以下修复与测试增强：
+1. `core/publish_gate.py::_key_lock`：将 `PermissionError` 作为潜在锁竞争处理，但只有锁路径确实存在时才重试；若锁路径不存在，立即重新抛出原始权限错误，保持 fail-closed。重试仍受 `LOCK_TIMEOUT_SECONDS` 限制，超时抛出既有锁超时异常。
+2. `test_key_lock_retries_windows_permission_error_during_contention`：模拟 Windows 共享冲突，验证竞争锁释放后能够重试并进入临界区，退出后锁文件清理。
+3. `test_key_lock_permission_error_without_lock_path_fails_closed`：验证没有竞争锁文件时，真实权限错误不会被吞掉或误进入临界区。
+4. M1 测试在启动子进程前预建 runtime 目录。移除机制锁的变异体应真正让多个 writer 进入写入临界区，最终由 writer 数量断言失败，而不是因父目录不存在而提前 `FileNotFoundError`。
+5. Windows 执行器增加 `test_multiprocess_same_key_no_history_loss` 连续 30 轮压力测试，单独记录步骤结果。
+
+### R2 豆包复验要求
+
+- 拉取本分支最新 HEAD，在仓库外 detached worktree 运行；记录完整 SHA、Windows、PowerShell、Python、Pillow 版本和测试前后 `git status --porcelain`。
+- 必须先运行更新后的 `运行_VISUAL-COPY-005_Windows.ps1`，不得以手工命令替代。执行器应包含 8 组定向测试、compileall、同 key 并发写入 30 轮、机制初始化 10 轮、全量回归 3 轮。
+- 确认两个新增 PermissionError 测试被发现并通过；保留 30 轮每轮结果、3 轮全量回归的完整失败 traceback（如有）。
+- 在临时副本复验 M1：移除 `enable_mechanism` 的跨进程锁，确认 runtime 目录预建后多个 writer marker 被写入，并且测试因 writer 数量断言失败；不能接受 `FileNotFoundError` 作为击杀证据。
+- 复验 M3、M11、N4、N6；继续对其余有效变异做回归抽查。所有变异只在临时副本执行。
+- 验收条件：8 组定向测试全过、compileall 通过、同 key 压力 30/30、机制初始化 10/10、全量回归 3/3、目标变异均由行为断言 KILLED、worktree clean。任一全量回归并发失败均不得标记通过。
+- 只新增报告 `新探索/06_文档/本机测试报告/AI-CAR-VISUAL-COPY-005-R2.md`；不覆盖 R1，不修改源码/测试/任务文件，不下载素材，不运行真实渲染或发布。
+- 继续遵守既有边界：不触碰 main、009-R2、010；不 stash/reset/clean/force push；不创建或合并 PR。
