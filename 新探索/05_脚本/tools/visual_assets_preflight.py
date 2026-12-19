@@ -31,11 +31,11 @@ def main(argv=None):
             "files_modified": False,
             "error": str(exc),
         }, sys.stdout, ensure_ascii=False, indent=2)
-        sys.stdout.write("\\n")
+        sys.stdout.write("\n")
         return 2
 
     json.dump(report, sys.stdout, ensure_ascii=False, indent=2)
-    sys.stdout.write("\\n")
+    sys.stdout.write("\n")
     return 0 if report["technical_ready"] else 3
 
 
