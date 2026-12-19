@@ -31,8 +31,12 @@ class TopicShotTemplateTests(unittest.TestCase):
                                  package["duration_ms"])
                 self.assertTrue(all(s["evidence_ids"] for s in shots))
                 self.assertTrue(all(s["voiceover"] and s["overlay"] for s in shots))
-                self.assertEqual(sum(s["visual_mode"] == "photo" for s in shots), 3)
-                self.assertEqual(sum(s["visual_mode"] == "graphic" for s in shots), 3)
+                expected_photos = {"same_price_ev": 3, "payback_hev": 2,
+                                   "parking_fit": 3}[kind]
+                self.assertEqual(sum(s["visual_mode"] == "photo" for s in shots),
+                                 expected_photos)
+                self.assertEqual(sum(s["visual_mode"] == "graphic" for s in shots),
+                                 6 - expected_photos)
 
     def test_photo_and_graphic_shots_alternate_for_editorial_rhythm(self):
         package = build_topic_shots("same_price_ev", "car-main", self.roles, self.script)
