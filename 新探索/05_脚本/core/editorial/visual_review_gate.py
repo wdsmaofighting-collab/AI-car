@@ -28,6 +28,13 @@ def _read_json(path: str) -> Dict[str, Any]:
         raise ValueError("根对象必须是 JSON object")
     return value
 
+def _sha256_file(path: str) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
 def _valid_uses(value) -> bool:
     # Least privilege: this task accepts exactly one scope, not a superset.
     return value == [REQUIRED_USE]
@@ -57,11 +64,11 @@ def validate_visual_review(manifest_path: str, review_path: str, subjects, shots
             allow_nan=False,
         ).encode("utf-8")
         request_sha = hashlib.sha256(request_bytes).hexdigest()
+        with open(manifest_path, "rb") as stream:
+            manifest_sha = hashlib.sha256(stream.read()).hexdigest()
         technical = audit_visual_manifest(manifest_path)
         if technical.get("technical_ready") is not True:
             issues.append("manifest_technical_preflight_failed")
-        with open(manifest_path, "rb") as stream:
-            manifest_sha = hashlib.sha256(stream.read()).hexdigest()
         _, assets = load_manifest(manifest_path)
         if any(not asset.sha256 for asset in assets):
             issues.append("manifest_asset_sha256_required")
@@ -138,6 +145,23 @@ def validate_visual_review(manifest_path: str, review_path: str, subjects, shots
                 issues.append("rights_not_confirmed")
             if not _valid_uses(row.get("permitted_uses")):
                 issues.append("asset_pre_render_validation_scope_missing")
+
+    # Recheck inputs at the end to detect concurrent edits during validation.
+    if manifest_sha is not None:
+        try:
+            with open(manifest_path, "rb") as stream:
+                final_manifest_sha = hashlib.sha256(stream.read()).hexdigest()
+            if final_manifest_sha != manifest_sha:
+                issues.append("manifest_changed_during_review")
+        except OSError:
+            issues.append("manifest_unreadable_after_review")
+    for asset in assets:
+        if asset.sha256:
+            try:
+                if _sha256_file(asset.path) != asset.sha256:
+                    issues.append("asset_changed_during_review")
+            except OSError:
+                issues.append("asset_unreadable_after_review")
 
     issues = list(dict.fromkeys(issues))
     return {
