@@ -45,6 +45,9 @@ foreach ($Pattern in $Patterns) {
 
 Invoke-Logged -Name "compileall" -Arguments @("-m", "compileall", "-q", "core", "tests")
 
+$ConcurrencyCode = "import sys,unittest; sys.path.insert(0, 'tests'); name='test_receipt_history_and_move.ReceiptHistoryTests.test_mechanism_marker_initialization_is_multiprocess_safe'; runner=unittest.TextTestRunner(verbosity=2); exec(\"for i in range(10):\\n print('CONCURRENCY ROUND', i+1)\\n result=runner.run(unittest.defaultTestLoader.loadTestsFromName(name))\\n if not result.wasSuccessful(): sys.exit(1)\")"
+Invoke-Logged -Name "concurrency-init-10-rounds" -Arguments @("-c", $ConcurrencyCode)
+
 for ($Round = 1; $Round -le 3; $Round++) {
     Invoke-Logged -Name ("full-suite-round-" + $Round) -Arguments @("-m", "unittest", "discover", "-s", "tests", "-v")
 }
