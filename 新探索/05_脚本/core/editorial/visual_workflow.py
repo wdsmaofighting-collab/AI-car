@@ -2,6 +2,7 @@
 """把素材规划、照片解码和分镜时间线串成单一渲染前工作流。"""
 from __future__ import annotations
 
+import math
 from typing import Any, Callable, Dict, Iterable, Mapping, Sequence
 
 from PIL import Image
@@ -144,14 +145,45 @@ class EditorialStoryboardScene:
                 or any(type(v) is not int or v <= 0 for v in size)):
             raise VisualAssetError("size 必须是正整数宽高元组")
         storyboard = package.get("storyboard")
-        if not isinstance(storyboard, Mapping):
-            raise VisualAssetError("visual package 缺少 storyboard")
+        images = package.get("images")
+        if not isinstance(storyboard, Mapping) or not isinstance(images, Mapping):
+            raise VisualAssetError("visual package 缺少 storyboard/images")
         duration = storyboard.get("duration_ms")
         shots = storyboard.get("shots")
         if type(duration) is not int or duration <= 0 or not isinstance(shots, list) or not shots:
             raise VisualAssetError("storyboard 时间线无效")
-        if any(s.get("visual_mode") == "graphic" for s in shots
-               if isinstance(s, Mapping)) and not callable(graphic_renderer):
+        cursor = 0
+        seen_ids = set()
+        has_graphics = False
+        for index, shot in enumerate(shots):
+            where = "storyboard.shots[%d]" % index
+            if not isinstance(shot, Mapping):
+                raise VisualAssetError("%s 必须是对象" % where)
+            shot_id = shot.get("shot_id")
+            if not isinstance(shot_id, str) or not shot_id.strip() or shot_id in seen_ids:
+                raise VisualAssetError("%s shot_id 缺失或重复" % where)
+            seen_ids.add(shot_id)
+            start = shot.get("start_ms")
+            shot_duration = shot.get("duration_ms")
+            end = shot.get("end_ms")
+            if (type(start) is not int or type(shot_duration) is not int
+                    or type(end) is not int or shot_duration <= 0
+                    or start != cursor or end != start + shot_duration):
+                raise VisualAssetError("%s 时间线不连续或边界无效" % where)
+            mode = shot.get("visual_mode")
+            if mode == "photo":
+                asset_id = shot.get("asset_id")
+                image = images.get(asset_id) if isinstance(asset_id, str) else None
+                if not isinstance(image, Image.Image):
+                    raise VisualAssetError("%s 照片素材未解码" % where)
+            elif mode == "graphic":
+                has_graphics = True
+            else:
+                raise VisualAssetError("%s visual_mode 无效" % where)
+            cursor = end
+        if cursor != duration:
+            raise VisualAssetError("storyboard duration_ms 与镜头总时长不一致")
+        if has_graphics and not callable(graphic_renderer):
             raise VisualAssetError("存在 graphic 镜头，必须提供 graphic_renderer")
         self.package = package
         self.size = size
@@ -162,8 +194,8 @@ class EditorialStoryboardScene:
         if isinstance(progress, bool) or not isinstance(progress, (int, float)):
             raise VisualAssetError("progress 必须是 0~1 数值")
         progress = float(progress)
-        if progress < 0.0 or progress > 1.0:
-            raise VisualAssetError("progress 必须在 0~1")
+        if not math.isfinite(progress) or progress < 0.0 or progress > 1.0:
+            raise VisualAssetError("progress 必须是有限的 0~1 数值")
         time_ms = min(self.duration_ms - 1, int(progress * self.duration_ms))
         return render_storyboard_frame(
             self.package, time_ms, self.size,
