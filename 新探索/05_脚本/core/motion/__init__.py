@@ -6,5 +6,6 @@
 - 渲染只依赖 Pillow + NumPy + FFmpeg，无前端框架、无浏览器。
 """
 from core.motion import draw, render, scenes, theme
+from core.motion.photo_composition import compose_scene_with_photo
 
-__all__ = ["theme", "draw", "scenes", "render"]
+__all__ = ["theme", "draw", "scenes", "render", "compose_scene_with_photo"]
