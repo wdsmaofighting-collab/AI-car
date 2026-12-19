@@ -10,6 +10,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core.editorial.visual_review_gate import validate_visual_review
+from tools.visual_review_preflight import main as review_cli_main
 
 class VisualReviewGateTests(unittest.TestCase):
     def setUp(self):
@@ -20,6 +21,8 @@ class VisualReviewGateTests(unittest.TestCase):
         Image.new("RGB", (80, 40), (12, 34, 56)).save(self.image)
         self.manifest = os.path.join(self.tmp.name, "manifest.json")
         self.review = os.path.join(self.tmp.name, "review.json")
+        self.subjects_path = os.path.join(self.tmp.name, "subjects.json")
+        self.shots_path = os.path.join(self.tmp.name, "shots.json")
         self.subjects = [{"subject_id": "car-a", "car": "测试车型", "year": "2026款",
                           "trim": "测试配置", "required_roles": ["exterior_front"]}]
         self.shots = [{"shot_id": "hero", "start_ms": 0, "duration_ms": 1000,
@@ -75,6 +78,12 @@ class VisualReviewGateTests(unittest.TestCase):
                                       self.subjects if subjects is None else subjects,
                                       self.shots if shots is None else shots)
 
+    def write_request_files(self):
+        with open(self.subjects_path, "w", encoding="utf-8") as stream:
+            json.dump(self.subjects, stream, ensure_ascii=False)
+        with open(self.shots_path, "w", encoding="utf-8") as stream:
+            json.dump(self.shots, stream, ensure_ascii=False)
+
     def test_exact_human_attestation_passes_without_rendering_or_writes(self):
         self.write_receipt()
         before_manifest, before_asset = self.digest(self.manifest), self.digest(self.image)
@@ -87,6 +96,44 @@ class VisualReviewGateTests(unittest.TestCase):
         self.assertEqual(result["shot_count"], 1)
         self.assertEqual(before_manifest, self.digest(self.manifest))
         self.assertEqual(before_asset, self.digest(self.image))
+
+    def test_cli_returns_zero_for_valid_review_receipt(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        self.write_receipt()
+        self.write_request_files()
+        output = StringIO()
+        with redirect_stdout(output):
+            code = review_cli_main(["--manifest", self.manifest, "--review", self.review,
+                                    "--subjects", self.subjects_path, "--shots", self.shots_path])
+        self.assertEqual(code, 0)
+        self.assertIn('"ready": true', output.getvalue())
+
+    def test_cli_returns_three_for_review_gate_failure(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        self.write_request_files()
+        output = StringIO()
+        with redirect_stdout(output):
+            code = review_cli_main(["--manifest", self.manifest, "--review", self.review,
+                                    "--subjects", self.subjects_path, "--shots", self.shots_path])
+        self.assertEqual(code, 3)
+        self.assertIn("review_receipt_unreadable", output.getvalue())
+
+    def test_cli_returns_two_for_invalid_request_json(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        self.write_receipt()
+        with open(self.subjects_path, "w", encoding="utf-8") as stream:
+            stream.write("{not-json")
+        with open(self.shots_path, "w", encoding="utf-8") as stream:
+            json.dump(self.shots, stream)
+        output = StringIO()
+        with redirect_stdout(output):
+            code = review_cli_main(["--manifest", self.manifest, "--review", self.review,
+                                    "--subjects", self.subjects_path, "--shots", self.shots_path])
+        self.assertEqual(code, 2)
+        self.assertIn("input_json_invalid", output.getvalue())
 
     def test_missing_receipt_fails_closed(self):
         result = self.validate()
