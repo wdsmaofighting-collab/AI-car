@@ -63,3 +63,25 @@ PowerShell 执行器日志保存在系统 `%TEMP%` 目录。豆包汇总测试�
 - 不运行 editorial_lab 真实生产、samples、--run、数据刷新、渲染或发布。
 - 不覆盖009-R2评审素材，不启动010。
 - 不 stash、reset、clean、force push；不合并 main，不创建或合并 PR。
+
+## R1 增量复验（基于 2026-12-19 修复）
+
+上轮独立报告 AI-CAR-VISUAL-COPY-005.md 已归档，不覆盖。ChatGPT 根据该报告完成以下修复/测试增强，豆包本轮只复验，不修改代码：
+
+1. 修复 Windows 执行器 `$ConcurrencyCode` 的 PowerShell 字符串闭合问题，改为单引号 here-string，将完整 Python 多行脚本传给 `python -c`。注意：这只是代码修复，尚未在 PowerShell 上执行成功，必须由本轮 Windows 实测确认。
+2. M1：并发初始化测试在每个子进程中包装 `_atomic_write_json`，在机制标记写入前写入独立进程标记并延迟 0.4 秒；所有子进程启动后断言只有一个进程进入标记写入临界区。移除机制锁的变异体必须被该测试杀死。
+3. M3：素材计划夹具改为 `sub/<filename>` 嵌套路径，断言输出严格为 `sub/wish.jpg` 且不含任何反斜杠。必须在 Windows 环境验证。
+4. M11：workflow 集成测试增加第二辆车型、第二张蓝色照片和独立 shot_id，渲染第二镜头时断言输出像素来自第二张照片，而非 package 中第一张照片。
+5. N4：增加 graphic_renderer 返回 `(10, 10)` 错误尺寸图像的测试，必须抛出 `VisualAssetError`。
+6. N6：增加有空间纹理的渐变照片，比较 push_in 在 progress 0.2 与 0.8 的照片区域帧，必须不同；同时保留原图不变测试。
+
+### R1 执行要求
+
+- 先确认当前分支 HEAD，记录完整 SHA；必须是本任务修复后的最新 HEAD，不得沿用旧基线 `2c37115`。
+- 在仓库外 detached worktree 执行，先运行 `运行_VISUAL-COPY-005_Windows.ps1`。不得再以手工命令替代执行器；如果执行器失败，保留错误并单独定位。
+- 8 组定向测试、compileall、并发初始化 10 轮、全量 3 轮全部记录。重点记录新增测试用例是否实际被发现。
+- 在临时副本重新执行五个目标变异体 M1、M3、M11、N4、N6，必须全部 KILLED；另对上轮其余有效变异体做回归抽查。不得只写“预计会失败”，必须提供真实变异结果和触发的测试名。
+- 对 M1，明确记录移除锁后 marker writer 数量与失败断言；对 M3，记录 Windows 输出分隔符；对 M11，记录第二镜头像素断言；对 N4/N6，记录对应断言。
+- 检查 `git status --porcelain` 为 0 行；不运行真实渲染或发布。
+- 只新增报告：`新探索/06_文档/本机测试报告/AI-CAR-VISUAL-COPY-005-R1.md`。不得覆盖旧报告，不得修改源码、测试或任务文件。
+- 保持所有既有安全边界：不触碰 main、009-R2、010，不 stash/reset/clean/force push，不创建或合并 PR。
