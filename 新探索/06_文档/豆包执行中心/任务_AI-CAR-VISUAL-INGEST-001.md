@@ -16,19 +16,23 @@ VISUAL-COPY-005-R4 已通过。真实车型素材接入进入下一阶段，但�
 5. 不改变现有 manifest schema v1，不改变 `render_video`、FFmpeg、no-overwrite、atomic finalize 或生产路径。
 
 ## 豆包 Windows 验收
+
 - 在仓库外 detached worktree 执行，记录 OS、PowerShell、Python、Pillow、完整 HEAD SHA、测试前后 worktree 状态。
-- 运行新增定向测试：
-  `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_intake.py" -v`
-- 运行既有素材/视觉回归：
-  - `test_editorial_visual_assets.py`
-  - `test_editorial_visual_plan.py`
-  - `test_editorial_visual_media.py`
-  - `test_editorial_visual_storyboard.py`
-  - `test_editorial_visual_workflow.py`
-  - `test_editorial_shot_templates.py`
-- 运行 `python -m compileall -q core tests tools`。
+- 在 worktree 内先执行 `Set-Location "新探索/05_脚本"`，以下命令均从该目录运行。
+- 新增定向测试：
+  `python -m unittest discover -s tests -p "test_editorial_visual_intake.py" -v`
+- 既有素材/视觉回归，逐项运行：
+  ```powershell
+  python -m unittest discover -s tests -p "test_editorial_visual_assets.py" -v
+  python -m unittest discover -s tests -p "test_editorial_visual_plan.py" -v
+  python -m unittest discover -s tests -p "test_editorial_visual_media.py" -v
+  python -m unittest discover -s tests -p "test_editorial_visual_storyboard.py" -v
+  python -m unittest discover -s tests -p "test_editorial_visual_workflow.py" -v
+  python -m unittest discover -s tests -p "test_editorial_shot_templates.py" -v
+  python -m compileall -q core tests tools
+  ```
 - 确认合法合成图片返回技术预检通过，但仍标记需要人工权利审核。
-- 确认缺失 SHA、视频素材、超像素图片均 fail closed；CLI 退出码符合约定。
+- 确认缺失 SHA、视频素材、超像素图片均 fail closed；CLI 退出码符合约定。新增测试会调用 CLI 的 `main()` 并验证退出码 0/3。
 - 确认报告 JSON 不含临时素材根目录绝对路径；预检前后 manifest 和素材 SHA 不变；没有生成图片或视频。
 - 不运行完整 `render_video`，不启动 FFmpeg，不执行 editorial_lab samples/--run，不刷新数据，不发布。
 
