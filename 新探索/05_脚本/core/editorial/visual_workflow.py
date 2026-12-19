@@ -130,4 +130,45 @@ def render_photo_shot_frame(
         image, size, progress, motion=shot.get("motion", "push_in"))
 
 
-__all__ = ["build_visual_package", "render_photo_shot_frame", "render_storyboard_frame"]
+class EditorialStoryboardScene:
+    """适配既有 render_video(scene, ...) 的整条分镜 Scene。
+
+    render_video 将 0~1 归一化进度传给 frame(progress)。本适配器按 storyboard
+    总时长映射到唯一镜头，不改变 FFmpeg 管线、输出路径或原子防覆盖逻辑。
+    graphic 镜头的绘制仍必须由调用方提供 graphic_renderer。
+    """
+    def __init__(self, package, size, *, graphic_renderer=None):
+        if not isinstance(package, Mapping) or package.get("ready") is not True:
+            raise VisualAssetError("visual package 未就绪")
+        if (not isinstance(size, tuple) or len(size) != 2
+                or any(type(v) is not int or v <= 0 for v in size)):
+            raise VisualAssetError("size 必须是正整数宽高元组")
+        storyboard = package.get("storyboard")
+        if not isinstance(storyboard, Mapping):
+            raise VisualAssetError("visual package 缺少 storyboard")
+        duration = storyboard.get("duration_ms")
+        shots = storyboard.get("shots")
+        if type(duration) is not int or duration <= 0 or not isinstance(shots, list) or not shots:
+            raise VisualAssetError("storyboard 时间线无效")
+        if any(s.get("visual_mode") == "graphic" for s in shots
+               if isinstance(s, Mapping)) and not callable(graphic_renderer):
+            raise VisualAssetError("存在 graphic 镜头，必须提供 graphic_renderer")
+        self.package = package
+        self.size = size
+        self.duration_ms = duration
+        self.graphic_renderer = graphic_renderer
+
+    def frame(self, progress):
+        if isinstance(progress, bool) or not isinstance(progress, (int, float)):
+            raise VisualAssetError("progress 必须是 0~1 数值")
+        progress = float(progress)
+        if progress < 0.0 or progress > 1.0:
+            raise VisualAssetError("progress 必须在 0~1")
+        time_ms = min(self.duration_ms - 1, int(progress * self.duration_ms))
+        return render_storyboard_frame(
+            self.package, time_ms, self.size,
+            graphic_renderer=self.graphic_renderer)
+
+
+
+__all__ = ["build_visual_package", "render_photo_shot_frame", "render_storyboard_frame", "EditorialStoryboardScene"]
