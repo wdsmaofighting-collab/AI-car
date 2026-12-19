@@ -163,7 +163,7 @@ def draw_preview(rec, idx, out_png):
         rounded(d, (x, card_top, x + 342, card_bottom), 24, WHITE, LINE, 2)
         rounded(d, (x + 18, card_top + 18, x + 324, card_top + 270), 18, (241, 245, 249))
         photo = Image.open(item["_photo"]).convert("RGBA")
-        photo.thumbnail((300, 245), Image.Resampling.LANCZOS)
+        photo.thumbnail((300, 245), getattr(Image, "Resampling", Image).LANCZOS)
         px = x + (342 - photo.width) // 2
         py = card_top + 28 + (235 - photo.height) // 2
         im.paste(photo, (px, py), photo)
@@ -236,7 +236,7 @@ def render_video(still, source_video, out_mp4):
           "d=240:s=1080x1920:fps=30,format=yuv420p")
     cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
            "-loop", "1", "-framerate", "30", "-i", still,
-           "-i", source_video, "-map", "0:v:0", "-map", "1:a:0?",
+           "-i", source_video, "-map", "0:v:0", "-map", "1:a:0",
            "-vf", vf, "-t", "8.0", "-r", "30",
            "-c:v", "libx264", "-preset", "medium", "-crf", "20",
            "-c:a", "aac", "-b:a", "128k", "-shortest",
