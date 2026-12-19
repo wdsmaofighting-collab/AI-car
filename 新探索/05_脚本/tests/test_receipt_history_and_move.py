@@ -90,16 +90,29 @@ class ReceiptHistoryTests(unittest.TestCase):
         runtime = self.runtime
         root = ROOT
         script = r"""
+import os
 import sys
+import time
 sys.path.insert(0, r"{root}")
 from core import publish_gate
 runtime = sys.argv[1]
+original = publish_gate._atomic_write_json
+def delayed_atomic_write(path, payload):
+    if path == publish_gate.mechanism_path(runtime):
+        marker = os.path.join(runtime, "mechanism-writer-" + str(os.getpid()))
+        with open(marker, "w", encoding="ascii") as stream:
+            stream.write("entered")
+        time.sleep(0.4)
+    return original(path, payload)
+publish_gate._atomic_write_json = delayed_atomic_write
 try:
     publish_gate.enable_mechanism(runtime)
     assert publish_gate.mechanism_state(runtime) == "enabled"
 except Exception as exc:
     print("ERR", type(exc).__name__, exc)
     sys.exit(3)
+finally:
+    publish_gate._atomic_write_json = original
 print("OK")
 """.format(root=root)
         processes = [
@@ -112,6 +125,11 @@ print("OK")
         codes = [proc.returncode for proc in processes]
         self.assertEqual(codes, [0] * len(processes), results)
         self.assertEqual(publish_gate.mechanism_state(runtime), "enabled")
+        writers = [name for name in os.listdir(runtime)
+                   if name.startswith("mechanism-writer-")]
+        self.assertEqual(
+            len(writers), 1,
+            "并发初始化必须只有一个进程进入标记写入临界区：%r" % writers)
 
     def test_first_write_has_no_history(self):
         self._write_receipt()
