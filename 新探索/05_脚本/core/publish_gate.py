@@ -207,11 +207,17 @@ def _key_lock(path, runtime=None, timeout=LOCK_TIMEOUT_SECONDS):
             fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY
                          | getattr(os, "O_BINARY", 0), 0o666)
             break
-        except (FileExistsError, PermissionError):
-            # Windows may report EACCES/PermissionError for O_EXCL when another
-            # process has just created/opened the same lock path. Only treat it
-            # as contention when the lock entry is actually present; otherwise
-            # preserve genuine permission/I/O failures (fail closed).
+        except FileExistsError:
+            # O_EXCL reporting EEXIST is definitive contention even if the
+            # owner releases the lock before this process gets scheduled again.
+            # Never re-check path existence here: that creates a TOCTOU race.
+            if time.monotonic() >= deadline:
+                raise RuntimeError("回执写入锁超时（%s）：可能有并发写入或残留锁" % lock)
+            time.sleep(0.02)
+        except PermissionError:
+            # Windows may report EACCES for O_EXCL while another process owns
+            # the lock. Retry only when the lock entry exists; otherwise keep
+            # genuine permission failures fail-closed.
             if not os.path.exists(lock):
                 raise
             if time.monotonic() >= deadline:
