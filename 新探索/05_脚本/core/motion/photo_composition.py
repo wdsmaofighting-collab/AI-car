@@ -7,7 +7,6 @@ from typing import Tuple
 from PIL import Image, ImageDraw
 
 from core.editorial.visual_assets import VisualAssetError
-from core.motion import theme as T
 from core.editorial.visual_media import photo_motion_frame, paste_photo_panel
 
 
