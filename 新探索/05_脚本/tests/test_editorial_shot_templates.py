@@ -72,6 +72,21 @@ class TopicShotTemplateTests(unittest.TestCase):
         self.assertEqual(timeline["shots"][0]["overlay"], "画面标注：hero")
         self.assertEqual(timeline["shots"][0]["evidence_ids"], ["ev-hero"])
 
+    def test_duplicate_evidence_ids_after_whitespace_normalization_rejected(self):
+        script = dict(self.script)
+        script["hero"] = {"voiceover": "口播", "overlay": "实车",
+                          "evidence_ids": ["ev-1", " ev-1 "]}
+        with self.assertRaisesRegex(VisualAssetError, "不允许重复"):
+            build_topic_shots("same_price_ev", "car-main", self.roles, script)
+
+    def test_evidence_ids_are_trimmed_without_silent_deduplication(self):
+        script = dict(self.script)
+        script["hero"] = {"voiceover": "口播", "overlay": "实车",
+                          "evidence_ids": [" ev-hero "]}
+        package = build_topic_shots("same_price_ev", " car-main ", self.roles, script)
+        self.assertEqual(package["subject_id"], "car-main")
+        self.assertEqual(package["shots"][0]["evidence_ids"], ["ev-hero"])
+
     def test_unknown_template_rejected(self):
         with self.assertRaisesRegex(VisualAssetError, "未知选题模板"):
             build_topic_shots("made_up", "car-main", self.roles, self.script)
