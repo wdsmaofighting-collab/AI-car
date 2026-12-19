@@ -45,6 +45,20 @@ foreach ($Pattern in $Patterns) {
 
 Invoke-Logged -Name "compileall" -Arguments @("-m", "compileall", "-q", "core", "tests")
 
+$LockContentionCode = @'
+import sys
+import unittest
+sys.path.insert(0, 'tests')
+name = 'test_receipt_history_and_move.ReceiptHistoryTests.test_multiprocess_same_key_no_history_loss'
+runner = unittest.TextTestRunner(verbosity=1)
+for round_number in range(30):
+    result = runner.run(unittest.defaultTestLoader.loadTestsFromName(name))
+    if not result.wasSuccessful():
+        print('lock-contention stress failed on round', round_number + 1)
+        sys.exit(1)
+'@
+Invoke-Logged -Name "same-key-lock-contention-30-rounds" -Arguments @("-c", $LockContentionCode)
+
 $ConcurrencyCode = @'
 import sys
 import unittest
