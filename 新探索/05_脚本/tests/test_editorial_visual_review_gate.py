@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from PIL import Image
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core.editorial.visual_review_gate import validate_visual_review
@@ -147,6 +148,32 @@ class VisualReviewGateTests(unittest.TestCase):
         result = self.validate()
         self.assertFalse(result["ready"])
         self.assertIn("manifest_fingerprint_mismatch", result["issues"])
+
+    def test_manifest_mutation_during_validation_fails_closed(self):
+        from core.editorial.visual_intake import audit_visual_manifest as original_audit
+        self.write_receipt()
+        def mutate_then_audit(path):
+            with open(self.manifest, "a", encoding="utf-8") as stream:
+                stream.write(" ")
+            return original_audit(path)
+        with patch("core.editorial.visual_review_gate.audit_visual_manifest",
+                   side_effect=mutate_then_audit):
+            result = self.validate()
+        self.assertFalse(result["ready"])
+        self.assertIn("manifest_changed_during_review", result["issues"])
+
+    def test_asset_mutation_during_validation_fails_closed(self):
+        from core.editorial.visual_storyboard import build_visual_storyboard as original_build
+        self.write_receipt()
+        def mutate_then_build(plan, shots):
+            with open(self.image, "ab") as stream:
+                stream.write(b"changed")
+            return original_build(plan, shots)
+        with patch("core.editorial.visual_review_gate.build_visual_storyboard",
+                   side_effect=mutate_then_build):
+            result = self.validate()
+        self.assertFalse(result["ready"])
+        self.assertIn("asset_changed_during_review", result["issues"])
 
     def test_changed_storyboard_request_invalidates_receipt(self):
         self.write_receipt()
