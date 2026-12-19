@@ -19,6 +19,8 @@
 8. `visual_media.py` 新增 `photo_motion_frame`：提供 static/push_in/pull_out/pan_left/pan_right/drift_up 六种确定性 Ken Burns 单帧生成；校验进度、尺寸和运动预设，不拉伸图像、不改写照片内容。照片镜头可声明 motion，默认 push_in；`render_photo_shot_frame` 按 shot_id、progress 和输出尺寸直接生成指定镜头帧。
 9. 修复 `visual_workflow.py` 照片帧入口缺少 `PIL.Image` 导入的问题；新增 `render_storyboard_frame(package, time_ms, size, graphic_renderer=...)`，按绝对时间定位唯一镜头，照片镜头走真实照片运镜，图形镜头走显式回调；拒绝越界时间、布尔时间、缺失图形回调及回调输出尺寸错误。新增对应集成测试并从 `core.editorial` 导出。
 10. 新增 `core/motion/photo_composition.py`：`compose_scene_with_photo` 将真实照片按显式画面区域合成到既有 `Scene.frame()` 输出，照片使用 Ken Burns 动态裁切并保留圆角/描边；`PhotoCompositeScene` 提供与现有 `render_video(scene, ...)` 一致的 `frame(progress)` 接口，使照片主视觉层可直接接入现有逐帧 FFmpeg 编码管线，不改变原有安全落盘逻辑。新增合成、尺寸/类型校验、原图不变性和 render-compatible adapter 测试。
+11. 新增 `core/editorial/shot_templates.py`：为 `same_price_ev`、`payback_hev`、`parking_fit` 三类选题提供照片优先、图形解释交替的 6 镜头模板；模板不硬编码车型参数，实拍角色必须由 manifest role 映射显式提供，每镜必须关联 evidence_ids、voiceover 和 overlay。
+12. `visual_storyboard.py` 保留每镜 `voiceover`、`overlay`、`evidence_ids`，并校验其类型与 evidence ID 唯一性；`core.editorial` 导出 `build_topic_shots`。新增模板连续时间线、照片/图形比例、素材角色缺失、证据缺失、口播缺失及 storyboard 字段保留测试。
 
 ## 测试步骤
 1. 仓库外 detached worktree，记录 OS、Python、HEAD。
@@ -30,6 +32,7 @@
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_storyboard.py" -v`
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_workflow.py" -v`（含照片/图形镜头按绝对时间分派、回调契约、越界与布尔时间拒绝）
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_photo_composition.py" -v`（含现有 Scene 合成、render_video 兼容适配器、照片不变性）
+   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_shot_templates.py" -v`（含三类选题模板、时间线、证据/口播/覆盖层字段与素材角色绑定）
 3. 并发初始化测试单独连续运行 10 轮；每轮记录退出码。另对全量套件连续运行至少 3 轮，保留完整日志、失败用例名和 traceback。
 4. 做定向变异：
    - 移除 `enable_mechanism` 的机制锁/恢复旧 check-then-act 行为，并发初始化测试必须失败或稳定触发竞争；
@@ -42,6 +45,7 @@
    - 删除 render_storyboard_frame 的绝对时间定位、将 graphic 镜头跳过回调、允许越界时间或接受错误尺寸回调输出，新增 timeline router 测试必须失败；
    - 绕过 `PhotoCompositeScene.frame(progress)` 的底层场景渲染、照片运镜、照片区域校验或原图保护，`test_photo_composition.py` 对应测试必须失败；
    - 删除 photo motion 的 progress 边界或允许未知 motion preset，媒体测试必须失败；
+   - 删除模板的 evidence_ids 强制校验、移除 photo role 映射校验或让 storyboard 丢弃 voiceover/overlay/evidence_ids，`test_editorial_shot_templates.py` 必须失败；
    - 任一变异均在临时副本执行，不改正式 worktree。
 5. 运行 compileall，记录退出码。
 6. 检查 worktree clean；报告脱敏，不包含本机绝对路径、用户名、素材内容或凭据。
