@@ -48,7 +48,16 @@ def validate_visual_review(manifest_path: str, review_path: str, subjects, shots
     收据是人工声明，不是数字签名，也不证明声明真实或许可有效。
     """
     issues = []
+    request_sha = None
     try:
+        subject_rows = list(subjects)
+        shot_rows = list(shots)
+        request_bytes = json.dumps(
+            {"subjects": subject_rows, "shots": shot_rows},
+            ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+            allow_nan=False,
+        ).encode("utf-8")
+        request_sha = hashlib.sha256(request_bytes).hexdigest()
         technical = audit_visual_manifest(manifest_path)
         if technical.get("technical_ready") is not True:
             issues.append("manifest_technical_preflight_failed")
@@ -57,10 +66,10 @@ def validate_visual_review(manifest_path: str, review_path: str, subjects, shots
         _, assets = load_manifest(manifest_path)
         if any(not asset.sha256 for asset in assets):
             issues.append("manifest_asset_sha256_required")
-        plan = build_visual_plan(manifest_path, subjects)
+        plan = build_visual_plan(manifest_path, subject_rows)
         if plan.get("ready") is not True:
             issues.append("visual_plan_not_ready")
-        storyboard = build_visual_storyboard(plan, shots) if plan.get("ready") else None
+        storyboard = build_visual_storyboard(plan, shot_rows) if plan.get("ready") else None
         if storyboard is None:
             issues.append("storyboard_not_ready")
     except (VisualAssetError, OSError, ValueError, TypeError):
@@ -90,6 +99,8 @@ def validate_visual_review(manifest_path: str, review_path: str, subjects, shots
             issues.append("pre_render_validation_scope_missing")
         if manifest_sha is not None and review.get("manifest_sha256") != manifest_sha:
             issues.append("manifest_fingerprint_mismatch")
+        if request_sha is not None and review.get("request_sha256") != request_sha:
+            issues.append("storyboard_request_fingerprint_mismatch")
 
         rows = review.get("assets")
         if not isinstance(rows, list):
@@ -135,6 +146,7 @@ def validate_visual_review(manifest_path: str, review_path: str, subjects, shots
         "ready": not issues,
         "requested_use": REQUIRED_USE,
         "manifest_sha256": manifest_sha,
+        "request_sha256": request_sha,
         "asset_count": len(assets),
         "subject_count": plan.get("subject_count", 0) if plan else 0,
         "shot_count": storyboard.get("shot_count", 0) if storyboard else 0,
