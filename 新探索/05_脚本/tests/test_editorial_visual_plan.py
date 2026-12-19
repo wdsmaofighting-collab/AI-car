@@ -24,7 +24,8 @@ class VisualPlanTests(unittest.TestCase):
             ("xingrui-front", "吉利星瑞", "2026款", "2.0TD尊贵型",
              "exterior_front", "xingrui.jpg"),
         ):
-            path = os.path.join(self.root, filename)
+            path = os.path.join(self.root, "sub", filename)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "wb") as stream:
                 stream.write(asset_id.encode("utf-8"))
             self.entries.append({
@@ -67,7 +68,7 @@ class VisualPlanTests(unittest.TestCase):
         self.assertEqual(plan["asset_path_base"], "manifest_asset_root")
         path = plan["subjects"][0]["assets"]["exterior_front"]["path"]
         self.assertNotIn("\\\\", path)
-        self.assertEqual(path, "wish.jpg")
+        self.assertEqual(path, "sub/wish.jpg")
 
     def test_mixed_subject_readiness_is_false(self):
         plan = build_visual_plan(self.manifest, [
