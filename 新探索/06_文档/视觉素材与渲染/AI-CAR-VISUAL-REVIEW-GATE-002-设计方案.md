@@ -37,6 +37,10 @@ INGEST-001 证明图片可读、SHA 可核对、路径和像素边界安全，�
 - 当前只接受 pre_render_validation 用途。此标记只允许进入下一步独立设计/审批，不等于授权静态帧生成、视频渲染、商业发布。
 - 收据是人工声明，不是数字签名，不证明审核人身份、证据材料真实性或法律许可有效性。
 
+## 命令行入口
+
+新增 tools/visual_review_preflight.py，接收 manifest、review 收据、subjects JSON 数组和 shots JSON 数组四个路径参数。退出码 0 表示 gate ready，3 表示复核/素材/分镜不满足，2 表示请求 JSON 输入错误。输出只包含审核摘要与问题代码。
+
 ## 输出
 validate_visual_review(...) 返回不含本机路径的报告：ready、manifest SHA、素材/主体/镜头数量、问题代码、legal_authorization_verified=false、rendered=false、files_modified=false。任何问题均 fail closed。
 
