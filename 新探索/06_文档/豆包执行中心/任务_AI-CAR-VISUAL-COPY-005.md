@@ -128,3 +128,26 @@ ChatGPT 已在本分支实施以下修复与测试增强：
 - 验收标准不变：定向测试、compileall、30/30 锁竞争、10/10 机制初始化、3/3 全量回归、变异和 clean worktree 全部满足，才可判定通过。
 - 只新增报告 新探索/06_文档/本机测试报告/AI-CAR-VISUAL-COPY-005-R3.md；不得覆盖 R1/R2 历史报告。
 - 豆包只负责独立验证和报告，不得修改源代码、测试代码或任务规范；不得执行真实素材渲染、发布、数据刷新，不触碰 main、009-R2、010，不 stash/reset/clean/force push，不创建或合并 PR。
+
+
+## R4：修复 R3 两个阻塞缺陷后的统一 Windows 复验
+
+R3 报告确认两个问题：时间线测试夹具只有一个镜头却访问第二个镜头；_key_lock 将 FileExistsError 与 PermissionError 合并处理，锁文件在异常处理前被释放时会错误抛出 FileExistsError。
+
+ChatGPT 已在本分支修复：
+1. 时间线夹具改为直接将唯一镜头的 start_ms 改为 1，使构造器因 start_ms 不等于 cursor=0 而稳定触发“时间线不连续”断言。照片素材缺失断言仍独立执行。
+2. _key_lock 将 FileExistsError 与 PermissionError 分开处理。FileExistsError 直接按竞争重试，不再检查 lock 路径是否仍存在，消除异常发生后锁刚好被释放的 TOCTOU 竞态；PermissionError 仍仅在锁路径存在时重试，否则原样 fail closed。
+3. 新增 test_key_lock_retries_file_exists_even_if_lock_disappears：模拟 O_EXCL 首次抛 FileExistsError 前竞争进程已删除锁文件，验证当前进程仍继续重试并成功获得锁；退出后锁文件必须清理。
+4. 保留原有两个 PermissionError 回归测试，分别验证竞争重试与无锁文件时 fail closed。
+
+### R4 执行要求
+
+- 拉取 feat/ai-car-visual-copy-upgrade 最新 HEAD，在仓库外 detached worktree 执行；报告完整 SHA、Windows/PowerShell/Python/Pillow 版本和测试前后 worktree 状态。
+- 必须运行官方运行_VISUAL-COPY-005_Windows.ps1，不得以手工测试替代。
+- 先确认 test_editorial_visual_workflow 定向测试全绿；新增时间线夹具必须分别进入时间线连续性断言和照片缺失断言，不得再出现 IndexError。
+- 确认 test_receipt_history_and_move 中三个锁相关用例均被发现并通过：PermissionError 竞争重试、PermissionError 无锁文件 fail closed、FileExistsError 锁释放竞态重试。
+- 同 key 并发压力必须 30/30；机制初始化必须 10/10；全量 unittest 必须连续 3/3 全绿；compileall 通过。
+- R3 变异结果中有效的 M1、M3、M11、N4、N6 及新增边界变异继续在临时副本复验。任何测试自身报错不得计为变异击杀；必须由预期行为断言击杀。
+- 任一失败轮次均不得被后续通过轮次抵消；若有失败，停止验收并如实报告，不修改源码/测试/任务文件。
+- 只新增报告 新探索/06_文档/本机测试报告/AI-CAR-VISUAL-COPY-005-R4.md，不覆盖 R1/R2/R3。
+- 豆包仅负责独立测试和报告，不得修改源码、测试或任务文件；不得执行真实素材渲染、发布或数据刷新；不触碰 main、009-R2、010；不 stash/reset/clean/force push，不创建或合并 PR。
