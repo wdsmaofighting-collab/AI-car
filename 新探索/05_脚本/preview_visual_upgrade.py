@@ -222,6 +222,53 @@ def draw_preview(rec, idx, out_png):
             "energy_classes": energy_classes, "same_energy": same_energy}
 
 
+def _ease01(value):
+    value = max(0.0, min(1.0, value))
+    return 1.0 - (1.0 - value) ** 3
+
+
+def _story_frame(base, frame_index, fps=30):
+    """Build one staged-reveal frame from the real rendered comparison card.
+
+    Timeline: headline (0.0-0.9s), three vehicle cards in sequence
+    (0.9-3.0s), comparison rows (3.0-5.8s), verdict/CTA (5.8-7.0s),
+    then a clean full-card hold. No synthetic vehicle imagery or altered copy.
+    """
+    w, h = base.size
+    t = frame_index / float(fps)
+    bg = base.getpixel((4, 4))
+    mask = Image.new("L", (w, h), 0)
+    md = ImageDraw.Draw(mask)
+
+    # Headline block: reveal downward.
+    p = _ease01(t / 0.9)
+    md.rectangle((0, 0, w, int(300 * p)), fill=255)
+
+    # Vehicle cards: reveal one at a time, left-to-right.
+    card_start, card_end = 0.9, 3.0
+    card_span = (card_end - card_start) / 3.0
+    for i, (x0, x1) in enumerate(((20, 360), (365, 705), (710, 1060))):
+        p = _ease01((t - (card_start + i * card_span)) / (card_span * 0.88))
+        if p > 0:
+            md.rectangle((x0, 320, int(x0 + (x1 - x0) * p), 805), fill=255)
+
+    # Comparison table: wipe each row in sequence; preserve the actual values.
+    table_start, table_end = 3.0, 5.8
+    table_p = _ease01((t - table_start) / (table_end - table_start))
+    table_bottom = int(1450 * table_p)
+    if table_bottom > 805:
+        md.rectangle((0, 805, w, table_bottom), fill=255)
+
+    # Verdict and CTA enter last.
+    footer_p = _ease01((t - 5.8) / 1.2)
+    if footer_p > 0:
+        md.rectangle((0, 1450, w, int(1450 + (h - 1450) * footer_p)), fill=255)
+
+    frame = Image.new("RGB", (w, h), bg)
+    frame.paste(base, (0, 0), mask)
+    return frame
+
+
 def render_video(still, source_video, out_mp4):
     ffmpeg = C.FF
     if not (os.path.isfile(ffmpeg) or shutil.which(ffmpeg)):
@@ -234,29 +281,38 @@ def render_video(still, source_video, out_mp4):
     if not ffprobe:
         raise RuntimeError("找不到 FFprobe，无法验证输出视频规格。")
 
-    # The preview deliverable is fixed at 8 seconds. Keep the original audio
-    # samples unchanged, then pad its tail with silence when the narration is shorter.
-    duration = 8.0
-    vf = ("zoompan=z='min(zoom+0.00025,1.06)':"
-          "x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-          "d=1:s=1080x1920:fps=30,format=yuv420p")
+    duration, fps = 8.0, 30
     cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
-           "-loop", "1", "-framerate", "30", "-i", still,
-           "-i", source_video, "-map", "0:v:0", "-map", "1:a:0",
-           "-vf", vf, "-af", "apad", "-t", str(duration), "-r", "30",
+           "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (W, H),
+           "-framerate", str(fps), "-i", "-", "-i", source_video,
+           "-map", "0:v:0", "-map", "1:a:0", "-af", "apad",
+           "-t", str(duration), "-r", str(fps),
            "-c:v", "libx264", "-preset", "medium", "-crf", "20",
-           "-c:a", "aac", "-b:a", "128k",
+           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k",
            "-movflags", "+faststart", out_mp4]
     os.makedirs(os.path.dirname(out_mp4), exist_ok=True)
-    p = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
-    if p.returncode:
-        raise RuntimeError("FFmpeg 合成失败：%s" % (p.stderr or p.stdout)[-1200:])
+    base = Image.open(still).convert("RGB")
+    if base.size != (W, H):
+        raise RuntimeError("静态成图尺寸异常：%s；要求 %sx%s" % (base.size, W, H))
 
-    # Do not report success unless the encoded artifact itself passes duration,
-    # resolution and frame-rate checks. Tolerance allows MP4 time-base rounding.
+    # Stream frames directly to FFmpeg; memory remains bounded to a few frames.
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.PIPE)
+    try:
+        for i in range(int(duration * fps)):
+            p.stdin.write(_story_frame(base, i, fps).tobytes())
+        p.stdin.close()
+        stderr = p.stderr.read().decode("utf-8", "ignore")
+        code = p.wait(timeout=240)
+    except Exception:
+        p.kill()
+        raise
+    if code:
+        raise RuntimeError("FFmpeg 合成失败（%s）：%s" % (code, stderr[-1200:]))
+
     check = subprocess.run(
         [ffprobe, "-v", "error", "-select_streams", "v:0",
-         "-show_entries", "stream=width,height,r_frame_rate",
+         "-show_entries", "stream=width,height,r_frame_rate,nb_frames",
          "-show_entries", "format=duration", "-of", "json", out_mp4],
         capture_output=True, text=True, timeout=30)
     if check.returncode:
@@ -266,18 +322,25 @@ def render_video(still, source_video, out_mp4):
         stream = meta["streams"][0]
         actual_duration = float(meta["format"]["duration"])
         num, den = stream["r_frame_rate"].split("/")
-        fps = float(num) / float(den)
+        actual_fps = float(num) / float(den)
     except (KeyError, IndexError, ValueError, ZeroDivisionError) as exc:
         raise RuntimeError("输出 MP4 的探测信息不完整：" + str(exc))
     if (stream.get("width") != W or stream.get("height") != H
-            or abs(fps - 30.0) > 0.01 or abs(actual_duration - duration) > 0.15):
+            or abs(actual_fps - fps) > 0.01 or abs(actual_duration - duration) > 0.15):
         raise RuntimeError(
             "输出 MP4 未达到验收规格：%sx%s, %.3ffps, %.3fs；要求 1080x1920、30fps、%.1fs"
-            % (stream.get("width"), stream.get("height"), fps, actual_duration, duration))
+            % (stream.get("width"), stream.get("height"), actual_fps, actual_duration, duration))
     return {"command": cmd, "duration_seconds": actual_duration,
-            "width": stream["width"], "height": stream["height"], "fps": fps,
-            "audio_padding": "apad：原配音播放完毕后补静音至8秒"}
-
+            "width": stream["width"], "height": stream["height"], "fps": actual_fps,
+            "frames": int(stream.get("nb_frames") or duration * fps),
+            "audio_padding": "apad：原配音播放完毕后补静音至8秒",
+            "visual_timeline": [
+                {"start": 0.0, "end": 0.9, "action": "标题区向下揭示"},
+                {"start": 0.9, "end": 3.0, "action": "三辆车卡片依次从左至右出现"},
+                {"start": 3.0, "end": 5.8, "action": "参数对照区逐步揭示"},
+                {"start": 5.8, "end": 7.0, "action": "结论与评论CTA揭示"},
+                {"start": 7.0, "end": 8.0, "action": "完整画面停留"}
+            ]}
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
