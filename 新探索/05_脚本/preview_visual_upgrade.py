@@ -232,32 +232,51 @@ def render_video(still, source_video, out_mp4):
         raise RuntimeError("未找到台账对应的原成片，无法复用原配音；请用 --source-video 指定。")
     ffprobe = C.FP if os.path.isfile(C.FP) else shutil.which("ffprobe")
     if not ffprobe:
-        raise RuntimeError("找不到 FFprobe，无法读取原视频时长。")
-    probe = subprocess.run(
-        [ffprobe, "-v", "error", "-show_entries", "format=duration",
-         "-of", "default=noprint_wrappers=1:nokey=1", source_video],
-        capture_output=True, text=True, timeout=30)
-    if probe.returncode:
-        raise RuntimeError("FFprobe 无法读取原视频：" + (probe.stderr or "")[-500:])
-    duration = min(9.8, float(probe.stdout.strip()))
-    if duration < 1.0:
-        raise RuntimeError("原视频时长异常：%s 秒" % duration)
-    # Slow, restrained push-in. Reuses the original video's audio stream without re-synthesizing it.
+        raise RuntimeError("找不到 FFprobe，无法验证输出视频规格。")
+
+    # The preview deliverable is fixed at 8 seconds. Keep the original audio
+    # samples unchanged, then pad its tail with silence when the narration is shorter.
+    duration = 8.0
     vf = ("zoompan=z='min(zoom+0.00025,1.06)':"
           "x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
           "d=1:s=1080x1920:fps=30,format=yuv420p")
     cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
            "-loop", "1", "-framerate", "30", "-i", still,
            "-i", source_video, "-map", "0:v:0", "-map", "1:a:0",
-           "-vf", vf, "-t", str(duration), "-r", "30",
+           "-vf", vf, "-af", "apad", "-t", str(duration), "-r", "30",
            "-c:v", "libx264", "-preset", "medium", "-crf", "20",
-           "-c:a", "aac", "-b:a", "128k", "-shortest",
+           "-c:a", "aac", "-b:a", "128k",
            "-movflags", "+faststart", out_mp4]
     os.makedirs(os.path.dirname(out_mp4), exist_ok=True)
     p = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
     if p.returncode:
         raise RuntimeError("FFmpeg 合成失败：%s" % (p.stderr or p.stdout)[-1200:])
-    return cmd
+
+    # Do not report success unless the encoded artifact itself passes duration,
+    # resolution and frame-rate checks. Tolerance allows MP4 time-base rounding.
+    check = subprocess.run(
+        [ffprobe, "-v", "error", "-select_streams", "v:0",
+         "-show_entries", "stream=width,height,r_frame_rate",
+         "-show_entries", "format=duration", "-of", "json", out_mp4],
+        capture_output=True, text=True, timeout=30)
+    if check.returncode:
+        raise RuntimeError("FFprobe 无法验证输出 MP4：" + (check.stderr or "")[-800:])
+    try:
+        meta = json.loads(check.stdout)
+        stream = meta["streams"][0]
+        actual_duration = float(meta["format"]["duration"])
+        num, den = stream["r_frame_rate"].split("/")
+        fps = float(num) / float(den)
+    except (KeyError, IndexError, ValueError, ZeroDivisionError) as exc:
+        raise RuntimeError("输出 MP4 的探测信息不完整：" + str(exc))
+    if (stream.get("width") != W or stream.get("height") != H
+            or abs(fps - 30.0) > 0.01 or abs(actual_duration - duration) > 0.15):
+        raise RuntimeError(
+            "输出 MP4 未达到验收规格：%sx%s, %.3ffps, %.3fs；要求 1080x1920、30fps、%.1fs"
+            % (stream.get("width"), stream.get("height"), fps, actual_duration, duration))
+    return {"command": cmd, "duration_seconds": actual_duration,
+            "width": stream["width"], "height": stream["height"], "fps": fps,
+            "audio_padding": "apad：原配音播放完毕后补静音至8秒"}
 
 
 def main():
@@ -304,7 +323,7 @@ def main():
         "outputs": {"png": png, "png_sha256": sha256(png),
                     "mp4": mp4 if os.path.isfile(mp4) else None,
                     "mp4_sha256": sha256(mp4) if os.path.isfile(mp4) else None},
-        "video_command": video_command,
+        "video_result": video_command,
         "video_error": video_error,
         "python": sys.version,
         "ffmpeg": shutil.which("ffmpeg") or C.FF,
