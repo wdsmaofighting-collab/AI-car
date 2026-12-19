@@ -46,11 +46,19 @@ class VisualReviewGateTests(unittest.TestCase):
                       stream, ensure_ascii=False)
         self.entry = entry
 
+    def request_sha(self, subjects=None, shots=None):
+        payload = {"subjects": self.subjects if subjects is None else subjects,
+                   "shots": self.shots if shots is None else shots}
+        encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True,
+                             separators=(",", ":"), allow_nan=False).encode("utf-8")
+        return hashlib.sha256(encoded).hexdigest()
+
     def valid_receipt(self):
         with open(self.manifest, "rb") as stream:
             manifest_sha = hashlib.sha256(stream.read()).hexdigest()
         return {"schema_version": 1, "review_status": "approved", "reviewer": "human-reviewer",
                 "reviewed_at": "2026-12-19T10:00:00+08:00", "manifest_sha256": manifest_sha,
+                "request_sha256": self.request_sha(),
                 "permitted_uses": ["pre_render_validation"],
                 "assets": [{"asset_id": self.entry["asset_id"], "sha256": self.entry["sha256"],
                             "car": self.entry["car"], "year": self.entry["year"],
@@ -62,9 +70,10 @@ class VisualReviewGateTests(unittest.TestCase):
         with open(self.review, "w", encoding="utf-8") as stream:
             json.dump(self.valid_receipt() if receipt is None else receipt, stream, ensure_ascii=False)
 
-    def validate(self, subjects=None):
+    def validate(self, subjects=None, shots=None):
         return validate_visual_review(self.manifest, self.review,
-                                      self.subjects if subjects is None else subjects, self.shots)
+                                      self.subjects if subjects is None else subjects,
+                                      self.shots if shots is None else shots)
 
     def test_exact_human_attestation_passes_without_rendering_or_writes(self):
         self.write_receipt()
@@ -91,6 +100,13 @@ class VisualReviewGateTests(unittest.TestCase):
         result = self.validate()
         self.assertFalse(result["ready"])
         self.assertIn("manifest_fingerprint_mismatch", result["issues"])
+
+    def test_changed_storyboard_request_invalidates_receipt(self):
+        self.write_receipt()
+        changed_shots = [dict(self.shots[0], duration_ms=1500)]
+        result = self.validate(shots=changed_shots)
+        self.assertFalse(result["ready"])
+        self.assertIn("storyboard_request_fingerprint_mismatch", result["issues"])
 
     def test_asset_identity_mismatch_fails_closed(self):
         receipt = self.valid_receipt()
