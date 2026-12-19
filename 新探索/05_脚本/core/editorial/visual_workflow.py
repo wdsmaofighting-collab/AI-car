@@ -193,7 +193,10 @@ class EditorialStoryboardScene:
     def frame(self, progress):
         if isinstance(progress, bool) or not isinstance(progress, (int, float)):
             raise VisualAssetError("progress 必须是 0~1 数值")
-        progress = float(progress)
+        try:
+            progress = float(progress)
+        except (OverflowError, ValueError) as exc:
+            raise VisualAssetError("progress 必须是有限的 0~1 数值") from exc
         if not math.isfinite(progress) or progress < 0.0 or progress > 1.0:
             raise VisualAssetError("progress 必须是有限的 0~1 数值")
         time_ms = min(self.duration_ms - 1, int(progress * self.duration_ms))
