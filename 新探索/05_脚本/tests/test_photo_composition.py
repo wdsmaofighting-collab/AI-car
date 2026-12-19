@@ -8,7 +8,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core.editorial.visual_assets import VisualAssetError
-from core.motion.photo_composition import compose_scene_with_photo
+from core.motion.photo_composition import compose_scene_with_photo, PhotoCompositeScene
 
 
 class FakeScene:
@@ -55,6 +55,28 @@ class PhotoCompositionTests(unittest.TestCase):
     def test_rejects_non_image_photo(self):
         with self.assertRaisesRegex(VisualAssetError, "photo 必须"):
             compose_scene_with_photo(self.scene, "not-image", 0.0, (0, 0, 100, 100))
+
+
+    def test_adapter_matches_render_video_scene_frame_contract(self):
+        adapter = PhotoCompositeScene(
+            self.scene, self.photo, (40, 60, 360, 360), motion="pan_left")
+        frame = adapter.frame(0.5)
+        self.assertEqual(frame.size, (400, 700))
+        self.assertEqual(frame.mode, "RGB")
+        self.assertEqual(self.scene.calls, [0.5])
+
+    def test_adapter_rejects_progress_outside_render_contract(self):
+        adapter = PhotoCompositeScene(
+            self.scene, self.photo, (40, 60, 360, 360))
+        with self.assertRaisesRegex(VisualAssetError, "progress"):
+            adapter.frame(1.1)
+
+    def test_adapter_does_not_mutate_original_photo(self):
+        before = self.photo.tobytes()
+        adapter = PhotoCompositeScene(
+            self.scene, self.photo, (40, 60, 360, 360))
+        adapter.frame(0.75)
+        self.assertEqual(self.photo.tobytes(), before)
 
     def test_rejects_invalid_border_parameters(self):
         with self.assertRaisesRegex(VisualAssetError, "border_width"):
