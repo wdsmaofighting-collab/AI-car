@@ -2,7 +2,9 @@
 """把素材规划、照片解码和分镜时间线串成单一渲染前工作流。"""
 from __future__ import annotations
 
-from typing import Any, Dict, Iterable, Mapping, Sequence
+from typing import Any, Callable, Dict, Iterable, Mapping, Sequence
+
+from PIL import Image
 
 from core.editorial.visual_assets import VisualAssetError
 from core.editorial.visual_plan import build_visual_plan
@@ -56,6 +58,47 @@ def build_visual_package(
     }
 
 
+def render_storyboard_frame(
+    package: Mapping[str, Any],
+    time_ms: int,
+    size: tuple,
+    *,
+    graphic_renderer: Callable[[Mapping[str, Any], float, tuple], Image.Image] = None,
+):
+    """按时间线定位当前镜头并渲染；图形镜头交由现有场景渲染器回调。
+
+    time_ms 使用从 0 开始的整数毫秒；镜头区间为 [start_ms, end_ms)。
+    不静默跳过缺失的图形渲染器，也不允许回调返回错误尺寸/类型。
+    """
+    if not isinstance(package, Mapping) or package.get("ready") is not True:
+        raise VisualAssetError("visual package 未就绪")
+    if type(time_ms) is not int or time_ms < 0:
+        raise VisualAssetError("time_ms 必须是非负整数")
+    storyboard = package.get("storyboard")
+    shots = storyboard.get("shots") if isinstance(storyboard, Mapping) else None
+    if not isinstance(shots, list):
+        raise VisualAssetError("visual package shots 无效")
+    duration = storyboard.get("duration_ms")
+    if type(duration) is not int or time_ms >= duration:
+        raise VisualAssetError("time_ms 超出分镜时间线范围")
+    matches = [shot for shot in shots if isinstance(shot, Mapping)
+               and shot.get("start_ms", -1) <= time_ms < shot.get("end_ms", -1)]
+    if len(matches) != 1:
+        raise VisualAssetError("时间线未能唯一定位当前镜头")
+    shot = matches[0]
+    progress = (time_ms - shot["start_ms"]) / float(shot["duration_ms"])
+    if shot.get("visual_mode") == "photo":
+        return render_photo_shot_frame(package, shot["shot_id"], progress, size)
+    if shot.get("visual_mode") != "graphic":
+        raise VisualAssetError("当前镜头 visual_mode 无效")
+    if not callable(graphic_renderer):
+        raise VisualAssetError("graphic 镜头必须提供 graphic_renderer")
+    frame = graphic_renderer(shot, progress, size)
+    if not isinstance(frame, Image.Image) or frame.size != size:
+        raise VisualAssetError("graphic_renderer 必须返回指定尺寸的 PIL Image")
+    return frame.convert("RGB")
+
+
 def render_photo_shot_frame(
     package: Mapping[str, Any],
     shot_id: str,
@@ -87,4 +130,4 @@ def render_photo_shot_frame(
         image, size, progress, motion=shot.get("motion", "push_in"))
 
 
-__all__ = ["build_visual_package", "render_photo_shot_frame"]
+__all__ = ["build_visual_package", "render_photo_shot_frame", "render_storyboard_frame"]
