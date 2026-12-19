@@ -190,6 +190,31 @@ class VisualReviewGateTests(unittest.TestCase):
         self.assertFalse(result["ready"])
         self.assertIn("review_asset_identity_mismatch", result["issues"])
 
+    def test_vehicle_identity_confirmation_must_be_explicit_true(self):
+        receipt = self.valid_receipt()
+        receipt["assets"][0]["identity_confirmed"] = False
+        self.write_receipt(receipt)
+        result = self.validate()
+        self.assertFalse(result["ready"])
+        self.assertIn("vehicle_identity_not_confirmed", result["issues"])
+
+    def test_duplicate_review_asset_id_is_rejected(self):
+        receipt = self.valid_receipt()
+        receipt["assets"].append(dict(receipt["assets"][0]))
+        self.write_receipt(receipt)
+        result = self.validate()
+        self.assertFalse(result["ready"])
+        self.assertIn("review_asset_id_duplicate", result["issues"])
+
+    def test_extra_review_asset_id_is_rejected(self):
+        receipt = self.valid_receipt()
+        extra = dict(receipt["assets"][0], asset_id="not-in-manifest")
+        receipt["assets"].append(extra)
+        self.write_receipt(receipt)
+        result = self.validate()
+        self.assertFalse(result["ready"])
+        self.assertIn("review_asset_set_mismatch", result["issues"])
+
     def test_rights_confirmation_must_be_explicit_true(self):
         receipt = self.valid_receipt()
         receipt["assets"][0]["rights_confirmed"] = False
