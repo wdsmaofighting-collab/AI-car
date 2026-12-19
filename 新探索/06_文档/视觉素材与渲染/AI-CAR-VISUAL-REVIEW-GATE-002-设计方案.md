@@ -15,6 +15,7 @@ INGEST-001 证明图片可读、SHA 可核对、路径和像素边界安全，�
       "reviewer": "人工审核人标识",
       "reviewed_at": "2026-12-19T10:00:00+08:00",
       "manifest_sha256": "<manifest 文件原始字节 SHA-256>",
+      "request_sha256": "<subjects 与 shots 规范化 JSON 的 SHA-256>",
       "permitted_uses": ["pre_render_validation"],
       "assets": [{
         "asset_id": "稳定素材 ID",
@@ -39,7 +40,7 @@ INGEST-001 证明图片可读、SHA 可核对、路径和像素边界安全，�
 
 ## 命令行入口
 
-新增 tools/visual_review_preflight.py，接收 manifest、review 收据、subjects JSON 数组和 shots JSON 数组四个路径参数。退出码 0 表示 gate ready，3 表示复核/素材/分镜不满足，2 表示请求 JSON 输入错误。输出只包含审核摘要与问题代码。
+新增 tools/visual_review_preflight.py，接收 manifest、review 收据、subjects JSON 数组和 shots JSON 数组四个路径参数。退出码 0 表示 gate ready，3 表示复核/素材/分镜不满足，2 表示请求 JSON 输入错误。输出只包含审核摘要与问题代码。首次准备收据时，可将 review 参数指向一个尚不存在的仓库外路径运行一次；虽然退出码为 3，但输出中的 manifest_sha256、request_sha256 可用于填写人工收据。
 
 ## 输出
 validate_visual_review(...) 返回不含本机路径的报告：ready、manifest SHA、素材/主体/镜头数量、问题代码、legal_authorization_verified=false、rendered=false、files_modified=false。任何问题均 fail closed。
