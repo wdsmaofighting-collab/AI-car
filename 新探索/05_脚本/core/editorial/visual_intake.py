@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 from typing import Any, Dict
 
 from core.editorial.visual_assets import VisualAssetError, load_manifest
@@ -38,8 +39,8 @@ def audit_visual_manifest(
     all_ready = bool(assets)
 
     for asset in assets:
-        relative_path = __import__("os").path.relpath(
-            asset.path, asset_root).replace(__import__("os").sep, "/")
+        relative_path = os.path.relpath(
+            asset.path, asset_root).replace(os.sep, "/")
         actual_sha = _sha256_file(asset.path)
         issues = []
         dimensions = None
