@@ -11,7 +11,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core.editorial.visual_assets import VisualAssetError
 from core.editorial.visual_workflow import (build_visual_package, render_photo_shot_frame,
-                                             render_storyboard_frame)
+                                             render_storyboard_frame, EditorialStoryboardScene)
 
 
 class VisualWorkflowTests(unittest.TestCase):
@@ -114,6 +114,38 @@ class VisualWorkflowTests(unittest.TestCase):
         shots = [dict(self.shots[0], role="interior")]
         with self.assertRaisesRegex(VisualAssetError, "缺少所需照片角色"):
             build_visual_package(self.manifest, self.subjects, shots)
+
+    def test_editorial_scene_adapter_renders_whole_photo_timeline(self):
+        package = build_visual_package(self.manifest, self.subjects, self.shots)
+        scene = EditorialStoryboardScene(package, (360, 640))
+        self.assertEqual(scene.duration_ms, 3000)
+        self.assertEqual(scene.frame(0.0).size, (360, 640))
+        self.assertEqual(scene.frame(1.0).size, (360, 640))
+
+    def test_editorial_scene_adapter_requires_graphic_renderer_up_front(self):
+        shots = [{"shot_id": "chart", "start_ms": 0, "duration_ms": 2000, "visual_mode": "graphic"}]
+        package = build_visual_package(self.manifest, self.subjects, shots)
+        with self.assertRaisesRegex(VisualAssetError, "必须提供 graphic_renderer"):
+            EditorialStoryboardScene(package, (320, 180))
+
+    def test_editorial_scene_adapter_maps_progress_to_graphic_timeline(self):
+        shots = [{"shot_id": "chart", "start_ms": 0, "duration_ms": 2000, "visual_mode": "graphic"}]
+        package = build_visual_package(self.manifest, self.subjects, shots)
+        calls = []
+        def renderer(shot, progress, size):
+            calls.append((shot["shot_id"], progress))
+            return Image.new("RGB", size, (50, 60, 70))
+        scene = EditorialStoryboardScene(package, (320, 180), graphic_renderer=renderer)
+        self.assertEqual(scene.frame(0.25).size, (320, 180))
+        self.assertEqual(calls, [("chart", 0.25)])
+
+    def test_editorial_scene_adapter_rejects_invalid_progress(self):
+        package = build_visual_package(self.manifest, self.subjects, self.shots)
+        scene = EditorialStoryboardScene(package, (360, 640))
+        with self.assertRaisesRegex(VisualAssetError, "progress"):
+            scene.frame(True)
+        with self.assertRaisesRegex(VisualAssetError, "progress"):
+            scene.frame(1.01)
 
 
 if __name__ == "__main__":
