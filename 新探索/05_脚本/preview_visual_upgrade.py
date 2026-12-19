@@ -230,14 +230,27 @@ def render_video(still, source_video, out_mp4):
         raise RuntimeError("找不到 FFmpeg。请设置 FFMPEG 或把 ffmpeg 加入 PATH。")
     if not source_video:
         raise RuntimeError("未找到台账对应的原成片，无法复用原配音；请用 --source-video 指定。")
+    ffprobe = C.FP if os.path.isfile(C.FP) else shutil.which("ffprobe")
+    if not ffprobe:
+        raise RuntimeError("找不到 FFprobe，无法读取原视频时长。")
+    probe = subprocess.run(
+        [ffprobe, "-v", "error", "-show_entries", "format=duration",
+         "-of", "default=noprint_wrappers=1:nokey=1", source_video],
+        capture_output=True, text=True, timeout=30)
+    if probe.returncode:
+        raise RuntimeError("FFprobe 无法读取原视频：" + (probe.stderr or "")[-500:])
+    duration = min(9.8, float(probe.stdout.strip()))
+    if duration < 1.0:
+        raise RuntimeError("原视频时长异常：%s 秒" % duration)
+    frames = int(round(duration * 30))
     # Slow, restrained push-in. Reuses the original video's audio stream without re-synthesizing it.
     vf = ("zoompan=z='min(zoom+0.00025,1.06)':"
           "x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-          "d=240:s=1080x1920:fps=30,format=yuv420p")
+          "d=%d:s=1080x1920:fps=30,format=yuv420p" % frames)
     cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
            "-loop", "1", "-framerate", "30", "-i", still,
            "-i", source_video, "-map", "0:v:0", "-map", "1:a:0",
-           "-vf", vf, "-t", "8.0", "-r", "30",
+           "-vf", vf, "-t", str(duration), "-r", "30",
            "-c:v", "libx264", "-preset", "medium", "-crf", "20",
            "-c:a", "aac", "-b:a", "128k", "-shortest",
            "-movflags", "+faststart", out_mp4]
