@@ -1,0 +1,160 @@
+# -*- coding: utf-8 -*-
+"""人工复核收据绑定门：只读、无媒体输出。"""
+import hashlib
+import json
+import os
+import sys
+import tempfile
+import unittest
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from core.editorial.visual_review_gate import validate_visual_review
+
+class VisualReviewGateTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix="ai_car_review_gate_")
+        self.root = os.path.join(self.tmp.name, "assets")
+        os.makedirs(self.root)
+        self.image = os.path.join(self.root, "front.png")
+        Image.new("RGB", (80, 40), (12, 34, 56)).save(self.image)
+        self.manifest = os.path.join(self.tmp.name, "manifest.json")
+        self.review = os.path.join(self.tmp.name, "review.json")
+        self.subjects = [{"subject_id": "car-a", "car": "测试车型", "year": "2026款",
+                          "trim": "测试配置", "required_roles": ["exterior_front"]}]
+        self.shots = [{"shot_id": "hero", "start_ms": 0, "duration_ms": 1000,
+                       "visual_mode": "photo", "subject_id": "car-a", "role": "exterior_front"}]
+        self.write_manifest()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def digest(self, path):
+        h = hashlib.sha256()
+        with open(path, "rb") as stream:
+            for chunk in iter(lambda: stream.read(65536), b""):
+                h.update(chunk)
+        return h.hexdigest()
+
+    def write_manifest(self):
+        entry = {"asset_id": "front-01", "car": "测试车型", "year": "2026款",
+                 "trim": "测试配置", "role": "exterior_front", "media_type": "image",
+                 "path": "front.png", "source": "synthetic fixture", "rights": "user_owned",
+                 "rights_evidence": "synthetic evidence", "sha256": self.digest(self.image)}
+        with open(self.manifest, "w", encoding="utf-8") as stream:
+            json.dump({"schema_version": 1, "asset_root": "assets", "assets": [entry]},
+                      stream, ensure_ascii=False)
+        self.entry = entry
+
+    def valid_receipt(self):
+        with open(self.manifest, "rb") as stream:
+            manifest_sha = hashlib.sha256(stream.read()).hexdigest()
+        return {"schema_version": 1, "review_status": "approved", "reviewer": "human-reviewer",
+                "reviewed_at": "2026-12-19T10:00:00+08:00", "manifest_sha256": manifest_sha,
+                "permitted_uses": ["pre_render_validation"],
+                "assets": [{"asset_id": self.entry["asset_id"], "sha256": self.entry["sha256"],
+                            "car": self.entry["car"], "year": self.entry["year"],
+                            "trim": self.entry["trim"], "role": self.entry["role"],
+                            "identity_confirmed": True, "rights_confirmed": True,
+                            "permitted_uses": ["pre_render_validation"]}]}
+
+    def write_receipt(self, receipt=None):
+        with open(self.review, "w", encoding="utf-8") as stream:
+            json.dump(self.valid_receipt() if receipt is None else receipt, stream, ensure_ascii=False)
+
+    def validate(self, subjects=None):
+        return validate_visual_review(self.manifest, self.review,
+                                      self.subjects if subjects is None else subjects, self.shots)
+
+    def test_exact_human_attestation_passes_without_rendering_or_writes(self):
+        self.write_receipt()
+        before_manifest, before_asset = self.digest(self.manifest), self.digest(self.image)
+        result = self.validate()
+        self.assertTrue(result["ready"])
+        self.assertTrue(result["human_attestation_required"])
+        self.assertFalse(result["legal_authorization_verified"])
+        self.assertFalse(result["rendered"])
+        self.assertFalse(result["files_modified"])
+        self.assertEqual(result["shot_count"], 1)
+        self.assertEqual(before_manifest, self.digest(self.manifest))
+        self.assertEqual(before_asset, self.digest(self.image))
+
+    def test_missing_receipt_fails_closed(self):
+        result = self.validate()
+        self.assertFalse(result["ready"])
+        self.assertIn("review_receipt_unreadable", result["issues"])
+
+    def test_manifest_change_invalidates_receipt(self):
+        self.write_receipt()
+        with open(self.manifest, "a", encoding="utf-8") as stream:
+            stream.write(" ")
+        result = self.validate()
+        self.assertFalse(result["ready"])
+        self.assertIn("manifest_fingerprint_mismatch", result["issues"])
+
+    def test_asset_identity_mismatch_fails_closed(self):
+        receipt = self.valid_receipt()
+        receipt["assets"][0]["trim"] = "其他配置"
+        self.write_receipt(receipt)
+        result = self.validate()
+        self.assertFalse(result["ready"])
+        self.assertIn("review_asset_identity_mismatch", result["issues"])
+
+    def test_rights_confirmation_must_be_explicit_true(self):
+        receipt = self.valid_receipt()
+        receipt["assets"][0]["rights_confirmed"] = False
+        self.write_receipt(receipt)
+        result = self.validate()
+        self.assertFalse(result["ready"])
+        self.assertIn("rights_not_confirmed", result["issues"])
+
+    def test_asset_sha_mismatch_fails_closed(self):
+        receipt = self.valid_receipt()
+        receipt["assets"][0]["sha256"] = "0" * 64
+        self.write_receipt(receipt)
+        result = self.validate()
+        self.assertFalse(result["ready"])
+        self.assertIn("review_asset_sha256_mismatch", result["issues"])
+
+    def test_naive_timestamp_is_rejected(self):
+        receipt = self.valid_receipt()
+        receipt["reviewed_at"] = "2026-12-19T10:00:00"
+        self.write_receipt(receipt)
+        result = self.validate()
+        self.assertFalse(result["ready"])
+        self.assertIn("reviewed_at_timezone_required", result["issues"])
+
+    def test_duplicate_json_keys_are_rejected(self):
+        with open(self.review, "w", encoding="utf-8") as stream:
+            stream.write('{"schema_version":1,"schema_version":1}')
+        result = self.validate()
+        self.assertFalse(result["ready"])
+        self.assertIn("review_receipt_unreadable", result["issues"])
+
+    def test_review_asset_set_must_match_manifest_exactly(self):
+        receipt = self.valid_receipt()
+        receipt["assets"] = []
+        self.write_receipt(receipt)
+        result = self.validate()
+        self.assertFalse(result["ready"])
+        self.assertIn("review_asset_set_mismatch", result["issues"])
+
+    def test_missing_manifest_sha_is_not_accepted(self):
+        self.entry.pop("sha256")
+        with open(self.manifest, "w", encoding="utf-8") as stream:
+            json.dump({"schema_version": 1, "asset_root": "assets", "assets": [self.entry]}, stream)
+        self.write_receipt(self.valid_receipt())
+        result = self.validate()
+        self.assertFalse(result["ready"])
+        self.assertIn("manifest_technical_preflight_failed", result["issues"])
+        self.assertIn("manifest_asset_sha256_required", result["issues"])
+
+    def test_missing_required_photo_role_keeps_gate_closed(self):
+        self.write_receipt()
+        subjects = [dict(self.subjects[0], required_roles=["interior"])]
+        result = self.validate(subjects)
+        self.assertFalse(result["ready"])
+        self.assertIn("visual_plan_not_ready", result["issues"])
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
