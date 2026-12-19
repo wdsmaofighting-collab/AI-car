@@ -18,6 +18,7 @@
 7. 新增 `visual_workflow.py`：串联 build_visual_plan、resolve_plan_assets、build_visual_storyboard 和 open_image_asset，统一构建渲染前 package；缺图/配置不匹配/镜头绑定错误/图片解码失败均 fail closed，不写文件、不渲染。
 8. `visual_media.py` 新增 `photo_motion_frame`：提供 static/push_in/pull_out/pan_left/pan_right/drift_up 六种确定性 Ken Burns 单帧生成；校验进度、尺寸和运动预设，不拉伸图像、不改写照片内容。照片镜头可声明 motion，默认 push_in；`render_photo_shot_frame` 按 shot_id、progress 和输出尺寸直接生成指定镜头帧。
 9. 修复 `visual_workflow.py` 照片帧入口缺少 `PIL.Image` 导入的问题；新增 `render_storyboard_frame(package, time_ms, size, graphic_renderer=...)`，按绝对时间定位唯一镜头，照片镜头走真实照片运镜，图形镜头走显式回调；拒绝越界时间、布尔时间、缺失图形回调及回调输出尺寸错误。新增对应集成测试并从 `core.editorial` 导出。
+10. 新增 `core/motion/photo_composition.py`：`compose_scene_with_photo` 将真实照片按显式画面区域合成到既有 `Scene.frame()` 输出，照片使用 Ken Burns 动态裁切并保留圆角/描边；`PhotoCompositeScene` 提供与现有 `render_video(scene, ...)` 一致的 `frame(progress)` 接口，使照片主视觉层可直接接入现有逐帧 FFmpeg 编码管线，不改变原有安全落盘逻辑。新增合成、尺寸/类型校验、原图不变性和 render-compatible adapter 测试。
 
 ## 测试步骤
 1. 仓库外 detached worktree，记录 OS、Python、HEAD。
@@ -28,6 +29,7 @@
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_media.py" -v`
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_storyboard.py" -v`
    - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_editorial_visual_workflow.py" -v`（含照片/图形镜头按绝对时间分派、回调契约、越界与布尔时间拒绝）
+   - `python -m unittest discover -s "新探索/05_脚本/tests" -p "test_photo_composition.py" -v`（含现有 Scene 合成、render_video 兼容适配器、照片不变性）
 3. 并发初始化测试单独连续运行 10 轮；每轮记录退出码。另对全量套件连续运行至少 3 轮，保留完整日志、失败用例名和 traceback。
 4. 做定向变异：
    - 移除 `enable_mechanism` 的机制锁/恢复旧 check-then-act 行为，并发初始化测试必须失败或稳定触发竞争；
@@ -38,6 +40,7 @@
    - 在 workflow 中绕过 manifest 回查/图片解码，或在缺少必需照片时仍返回 ready，workflow 对应测试必须失败；
    - 绕过 shot_id 到 asset_id 的照片帧解析，或允许 graphic 镜头进入照片帧渲染入口，workflow 对应测试必须失败；
    - 删除 render_storyboard_frame 的绝对时间定位、将 graphic 镜头跳过回调、允许越界时间或接受错误尺寸回调输出，新增 timeline router 测试必须失败；
+   - 绕过 `PhotoCompositeScene.frame(progress)` 的底层场景渲染、照片运镜、照片区域校验或原图保护，`test_photo_composition.py` 对应测试必须失败；
    - 删除 photo motion 的 progress 边界或允许未知 motion preset，媒体测试必须失败；
    - 任一变异均在临时副本执行，不改正式 worktree。
 5. 运行 compileall，记录退出码。
