@@ -139,9 +139,10 @@ def _string_list(value: Any, field: str):
     for item in value:
         if not isinstance(item, str) or not item.strip():
             raise VisualAssetError("%s 含空或非字符串元素" % field)
-        if item in result:
-            raise VisualAssetError("%s 含重复元素：%s" % (field, item))
-        result.append(item)
+        normalized = item.strip()
+        if normalized in result:
+            raise VisualAssetError("%s 含重复元素：%s" % (field, normalized))
+        result.append(normalized)
     return result
 
 
