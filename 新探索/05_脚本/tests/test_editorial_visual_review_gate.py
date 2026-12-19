@@ -132,6 +132,14 @@ class VisualReviewGateTests(unittest.TestCase):
         self.assertFalse(result["ready"])
         self.assertIn("review_asset_sha256_mismatch", result["issues"])
 
+    def test_extra_review_scope_is_rejected(self):
+        receipt = self.valid_receipt()
+        receipt["permitted_uses"] = ["pre_render_validation", "commercial_publish"]
+        self.write_receipt(receipt)
+        result = self.validate()
+        self.assertFalse(result["ready"])
+        self.assertIn("pre_render_validation_scope_missing", result["issues"])
+
     def test_naive_timestamp_is_rejected(self):
         receipt = self.valid_receipt()
         receipt["reviewed_at"] = "2026-12-19T10:00:00"
