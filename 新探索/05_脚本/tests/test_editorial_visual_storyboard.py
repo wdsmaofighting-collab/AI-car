@@ -81,6 +81,15 @@ class VisualStoryboardTests(unittest.TestCase):
         with self.assertRaisesRegex(VisualAssetError, "photo motion 不支持"):
             build_visual_storyboard(self.plan, shots)
 
+    def test_evidence_ids_are_trimmed_and_normalized_unique(self):
+        shots = [dict(row) for row in self.shots]
+        shots[0]["evidence_ids"] = [" ev-1 ", "ev-2"]
+        result = build_visual_storyboard(self.plan, shots)
+        self.assertEqual(result["shots"][0]["evidence_ids"], ["ev-1", "ev-2"])
+        shots[0]["evidence_ids"] = ["ev-1", " ev-1 "]
+        with self.assertRaisesRegex(VisualAssetError, "重复元素"):
+            build_visual_storyboard(self.plan, shots)
+
     def test_rejects_bool_duration(self):
         shots = [dict(row) for row in self.shots]
         shots[0]["duration_ms"] = True
