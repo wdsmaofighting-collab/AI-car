@@ -106,3 +106,25 @@ ChatGPT 已在本分支实施以下修复与测试增强：
 - 验收条件：8 组定向测试全过、compileall 通过、同 key 压力 30/30、机制初始化 10/10、全量回归 3/3、目标变异均由行为断言 KILLED、worktree clean。任一全量回归并发失败均不得标记通过。
 - 只新增报告 `新探索/06_文档/本机测试报告/AI-CAR-VISUAL-COPY-005-R2.md`；不覆盖 R1，不修改源码/测试/任务文件，不下载素材，不运行真实渲染或发布。
 - 继续遵守既有边界：不触碰 main、009-R2、010；不 stash/reset/clean/force push；不创建或合并 PR。
+
+## R3 集中开发批次与统一 Windows 验收（覆盖此前待执行的 R2 基线）
+
+本轮采用集中开发后一次性集成测试。此前 R2 若尚未执行，不再要求豆包对旧 HEAD 单独启动一次 Windows 测试；请以当前分支最新 HEAD 为唯一基线，统一执行 R3。若 R2 已经执行并产生报告，保留 R2 报告作为历史记录，R3 仍须在最新 HEAD 重新完整验收。
+
+### 本批追加代码与防御性校验
+
+1. core/editorial/visual_workflow.py：EditorialStoryboardScene 构造时逐镜校验对象类型、shot_id 唯一性、start/duration/end 类型与连续性、visual_mode 合法性、照片 asset_id 对应的 PIL 图片是否真实存在，并确认最后镜头终点与 duration_ms 一致。损坏 package 在视频渲染开始前即 fail closed。
+2. 同文件：frame(progress) 显式拒绝 NaN/Infinity 等非有限浮点值，避免 NaN 绕过普通大小比较后在时间换算阶段触发不透明异常。
+3. visual_storyboard.py：evidence_ids 先 trim 再检查唯一性，避免带空格的同一证据 ID 绕过重复检查。
+4. shot_templates.py：subject_id 与 evidence_ids 统一去除首尾空白；规范化后重复 evidence ID 直接拒绝，不再静默去重，避免证据关联被悄悄丢弃。
+5. 新增回归测试：畸形时间线、缺失照片解码、总时长不匹配、NaN 进度、证据 ID 空白规范化与重复检测。
+
+### R3 统一执行要求
+
+- 只在最新分支 HEAD 上执行一次完整 Windows 验收；记录完整 SHA、Windows/PowerShell/Python/Pillow 版本和测试前后 worktree 状态。
+- 必须执行 运行_VISUAL-COPY-005_Windows.ps1，保留全部日志；该脚本包括 8 组定向测试、compileall、同 key 并发 30 轮、机制初始化 10 轮、全量 unittest 连续 3 轮。
+- 重点确认新增 Scene 时间线/NaN 测试、证据规范化测试均被发现并通过；同时复验 R2 的两个 PermissionError 锁测试和并发压力测试。
+- 继续按本任务既有要求执行 M1、M3、M11、N4、N6 及有效变异回归抽查；变异只允许在临时副本执行，必须由行为断言击杀。
+- 验收标准不变：定向测试、compileall、30/30 锁竞争、10/10 机制初始化、3/3 全量回归、变异和 clean worktree 全部满足，才可判定通过。
+- 只新增报告 新探索/06_文档/本机测试报告/AI-CAR-VISUAL-COPY-005-R3.md；不得覆盖 R1/R2 历史报告。
+- 豆包只负责独立验证和报告，不得修改源代码、测试代码或任务规范；不得执行真实素材渲染、发布、数据刷新，不触碰 main、009-R2、010，不 stash/reset/clean/force push，不创建或合并 PR。
