@@ -14,6 +14,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -88,6 +89,9 @@ class ReceiptHistoryTests(unittest.TestCase):
 
     def test_mechanism_marker_initialization_is_multiprocess_safe(self):
         runtime = self.runtime
+        # The lock-free mutation must reach the writer-count assertion rather
+        # than fail earlier because the runtime parent directory is absent.
+        os.makedirs(runtime, exist_ok=True)
         root = ROOT
         script = r"""
 import os
@@ -130,6 +134,50 @@ print("OK")
         self.assertEqual(
             len(writers), 1,
             "并发初始化必须只有一个进程进入标记写入临界区：%r" % writers)
+
+    def test_key_lock_retries_windows_permission_error_during_contention(self):
+        lock_path = publish_gate.receipt_path(
+            PERIOD, WEEK, KEY, self.runtime) + publish_gate.LOCK_SUFFIX
+        os.makedirs(os.path.dirname(lock_path), exist_ok=True)
+        _write(lock_path, b"held-by-other-process")
+        real_open = os.open
+        attempts = []
+
+        def contend_once(path, flags, mode=0o777):
+            if path == lock_path and not attempts:
+                attempts.append("permission-error")
+                raise PermissionError(errno.EACCES, "sharing violation", path)
+            if path == lock_path and os.path.exists(path):
+                # Simulate the competing process releasing its lock between
+                # our retry attempts.
+                os.unlink(path)
+                attempts.append("released")
+            return real_open(path, flags, mode)
+
+        with mock.patch("core.publish_gate.os.open", side_effect=contend_once):
+            with publish_gate._key_lock(
+                    publish_gate.receipt_path(PERIOD, WEEK, KEY, self.runtime),
+                    self.runtime, timeout=1.0):
+                self.assertTrue(os.path.exists(lock_path))
+        self.assertEqual(attempts, ["permission-error", "released"])
+        self.assertFalse(os.path.exists(lock_path), "锁退出后不得残留")
+
+    def test_key_lock_permission_error_without_lock_path_fails_closed(self):
+        lock_path = publish_gate.receipt_path(
+            PERIOD, WEEK, KEY, self.runtime) + publish_gate.LOCK_SUFFIX
+        real_open = os.open
+
+        def denied_open(path, flags, mode=0o777):
+            if path == lock_path:
+                raise PermissionError(errno.EACCES, "access denied", path)
+            return real_open(path, flags, mode)
+
+        with mock.patch("core.publish_gate.os.open", side_effect=denied_open):
+            with self.assertRaises(PermissionError):
+                with publish_gate._key_lock(
+                        publish_gate.receipt_path(PERIOD, WEEK, KEY, self.runtime),
+                        self.runtime, timeout=0.1):
+                    self.fail("权限错误不得进入临界区")
 
     def test_first_write_has_no_history(self):
         self._write_receipt()
