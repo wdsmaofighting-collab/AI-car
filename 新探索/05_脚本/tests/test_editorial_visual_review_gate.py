@@ -140,10 +140,11 @@ class VisualReviewGateTests(unittest.TestCase):
         self.assertIn("review_asset_set_mismatch", result["issues"])
 
     def test_missing_manifest_sha_is_not_accepted(self):
+        receipt = self.valid_receipt()
         self.entry.pop("sha256")
         with open(self.manifest, "w", encoding="utf-8") as stream:
             json.dump({"schema_version": 1, "asset_root": "assets", "assets": [self.entry]}, stream)
-        self.write_receipt(self.valid_receipt())
+        self.write_receipt(receipt)
         result = self.validate()
         self.assertFalse(result["ready"])
         self.assertIn("manifest_technical_preflight_failed", result["issues"])
