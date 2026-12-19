@@ -10,7 +10,8 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core.editorial.visual_assets import VisualAssetError
-from core.editorial.visual_workflow import build_visual_package, render_photo_shot_frame
+from core.editorial.visual_workflow import (build_visual_package, render_photo_shot_frame,
+                                             render_storyboard_frame)
 
 
 class VisualWorkflowTests(unittest.TestCase):
@@ -57,6 +58,44 @@ class VisualWorkflowTests(unittest.TestCase):
         frame = render_photo_shot_frame(package, "hero", 0.5, (360, 640))
         self.assertEqual(frame.size, (360, 640))
         self.assertEqual(frame.mode, "RGB")
+
+
+    def test_timeline_router_renders_photo_at_absolute_time(self):
+        package = build_visual_package(self.manifest, self.subjects, self.shots)
+        frame = render_storyboard_frame(package, 1500, (360, 640))
+        self.assertEqual(frame.size, (360, 640))
+        self.assertEqual(frame.mode, "RGB")
+
+    def test_timeline_router_dispatches_graphic_renderer(self):
+        shots = [{"shot_id": "chart", "start_ms": 0, "duration_ms": 2000,
+                  "visual_mode": "graphic", "title": "数据图"}]
+        package = build_visual_package(self.manifest, self.subjects, shots)
+        seen = {}
+        def graphic_renderer(shot, progress, size):
+            seen.update({"shot_id": shot["shot_id"], "progress": progress})
+            return Image.new("RGBA", size, (10, 20, 30, 255))
+        frame = render_storyboard_frame(package, 1000, (320, 180),
+                                        graphic_renderer=graphic_renderer)
+        self.assertEqual(frame.mode, "RGB")
+        self.assertEqual(frame.size, (320, 180))
+        self.assertEqual(seen, {"shot_id": "chart", "progress": 0.5})
+
+    def test_timeline_router_requires_graphic_renderer(self):
+        shots = [{"shot_id": "chart", "start_ms": 0, "duration_ms": 2000,
+                  "visual_mode": "graphic"}]
+        package = build_visual_package(self.manifest, self.subjects, shots)
+        with self.assertRaisesRegex(VisualAssetError, "必须提供 graphic_renderer"):
+            render_storyboard_frame(package, 100, (320, 180))
+
+    def test_timeline_router_rejects_out_of_range_time(self):
+        package = build_visual_package(self.manifest, self.subjects, self.shots)
+        with self.assertRaisesRegex(VisualAssetError, "超出分镜时间线范围"):
+            render_storyboard_frame(package, 3000, (360, 640))
+
+    def test_timeline_router_rejects_boolean_time(self):
+        package = build_visual_package(self.manifest, self.subjects, self.shots)
+        with self.assertRaisesRegex(VisualAssetError, "非负整数"):
+            render_storyboard_frame(package, True, (360, 640))
 
     def test_rejects_graphic_shot_frame_request(self):
         shots = [dict(self.shots[0], visual_mode="graphic")]
