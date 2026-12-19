@@ -67,7 +67,7 @@ class VisualPlanTests(unittest.TestCase):
         self.assertEqual(plan["asset_root_ref"], "manifest.asset_root")
         self.assertEqual(plan["asset_path_base"], "manifest_asset_root")
         path = plan["subjects"][0]["assets"]["exterior_front"]["path"]
-        self.assertNotIn("\\\\", path)
+        self.assertNotIn("\\", path)
         self.assertEqual(path, "sub/wish.jpg")
 
     def test_mixed_subject_readiness_is_false(self):
