@@ -51,6 +51,7 @@ def build_topic_shots(
         raise VisualAssetError("未知选题模板：%s" % kind)
     if not isinstance(subject_id, str) or not subject_id.strip():
         raise VisualAssetError("subject_id 必须是非空字符串")
+    subject_id = subject_id.strip()
     if not isinstance(role_bindings, Mapping):
         raise VisualAssetError("role_bindings 必须是对象")
     if not isinstance(script, Mapping):
@@ -73,6 +74,9 @@ def build_topic_shots(
             raise VisualAssetError("%s 必须提供 evidence_ids" % script_key)
         if any(not isinstance(x, str) or not x.strip() for x in evidence_ids):
             raise VisualAssetError("%s evidence_ids 含非法值" % script_key)
+        normalized_evidence = [value.strip() for value in evidence_ids]
+        if len(set(normalized_evidence)) != len(normalized_evidence):
+            raise VisualAssetError("%s evidence_ids 不允许重复" % script_key)
 
         shot = {
             "shot_id": shot_id,
@@ -83,7 +87,7 @@ def build_topic_shots(
             "caption": overlay.strip(),
             "voiceover": voiceover.strip(),
             "overlay": overlay.strip(),
-            "evidence_ids": list(dict.fromkeys(evidence_ids)),
+            "evidence_ids": normalized_evidence,
         }
         if mode == "photo":
             role = role_bindings.get(role_key)
