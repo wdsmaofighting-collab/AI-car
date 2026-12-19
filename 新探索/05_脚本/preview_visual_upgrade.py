@@ -242,11 +242,10 @@ def render_video(still, source_video, out_mp4):
     duration = min(9.8, float(probe.stdout.strip()))
     if duration < 1.0:
         raise RuntimeError("原视频时长异常：%s 秒" % duration)
-    frames = int(round(duration * 30))
     # Slow, restrained push-in. Reuses the original video's audio stream without re-synthesizing it.
     vf = ("zoompan=z='min(zoom+0.00025,1.06)':"
           "x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-          "d=%d:s=1080x1920:fps=30,format=yuv420p" % frames)
+          "d=1:s=1080x1920:fps=30,format=yuv420p")
     cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
            "-loop", "1", "-framerate", "30", "-i", still,
            "-i", source_video, "-map", "0:v:0", "-map", "1:a:0",
